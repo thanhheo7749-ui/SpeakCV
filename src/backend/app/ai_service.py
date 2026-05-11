@@ -1,22 +1,94 @@
 """
 AI Service Module — Centralized AI API calls.
-Primary: OpenAI (newapi.ccfilm.online)
+Primary: Google Gemini (Gemini 2.0 Flash)
+Fallback: OpenAI (newapi.ccfilm.online)
 """
 
 import os
 import json
 import requests
+import google.generativeai as genai
 from dotenv import load_dotenv
 
 load_dotenv()
 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 OPENAI_BASE_URL = "https://newapi.ccfilm.online/v1/chat/completions"
 
+# --- Model mapping: OpenAI model names → Gemini equivalents ---
+GEMINI_MODEL_MAP = {
+    "gpt-4o-mini": "gemini-2.0-flash",
+    "gpt-4o": "gemini-2.0-flash",
+    "gpt-4": "gemini-2.0-flash",
+}
+
+# --- Configure Gemini SDK ---
+if GEMINI_API_KEY:
+    genai.configure(api_key=GEMINI_API_KEY)
+
+
+def _convert_messages_for_gemini(messages: list) -> tuple:
+    """
+    Convert OpenAI-style messages to Gemini format.
+    Returns (system_instruction, chat_history) tuple.
+    """
+    system_instruction = ""
+    chat_history = []
+
+    for msg in messages:
+        role = msg.get("role", "user")
+        content = msg.get("content", "")
+
+        if role == "system":
+            system_instruction += content + "\n"
+        elif role == "assistant":
+            chat_history.append({"role": "model", "parts": [content]})
+        else:  # "user"
+            chat_history.append({"role": "user", "parts": [content]})
+
+    return system_instruction.strip(), chat_history
+
+
+def _call_gemini(messages, model, temperature, max_tokens, response_format=None, timeout=90):
+    """Call Google Gemini API."""
+    gemini_model_name = GEMINI_MODEL_MAP.get(model, "gemini-2.0-flash")
+    system_instruction, chat_history = _convert_messages_for_gemini(messages)
+
+    generation_config = {
+        "temperature": temperature,
+    }
+    if max_tokens:
+        generation_config["max_output_tokens"] = max_tokens
+    if response_format and response_format.get("type") == "json_object":
+        generation_config["response_mime_type"] = "application/json"
+
+    model_instance = genai.GenerativeModel(
+        model_name=gemini_model_name,
+        system_instruction=system_instruction if system_instruction else None,
+        generation_config=generation_config,
+    )
+
+    # Build the conversation: all messages except the last one are history
+    if len(chat_history) > 1:
+        history = chat_history[:-1]
+        last_message = chat_history[-1]["parts"][0]
+    elif len(chat_history) == 1:
+        history = []
+        last_message = chat_history[0]["parts"][0]
+    else:
+        history = []
+        last_message = "Hello"
+
+    chat = model_instance.start_chat(history=history)
+    response = chat.send_message(last_message)
+
+    return response.text
+
 
 def _call_openai(messages, model, temperature, max_tokens, response_format=None, timeout=90):
-    """Call the primary OpenAI-compatible API."""
+    """Call the fallback OpenAI-compatible API."""
     headers = {
         "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json"
@@ -48,21 +120,33 @@ def call_ai_chat(
     timeout: int = 90,
 ) -> str:
     """
-    Call AI using OpenAI.
+    Call AI using Gemini (primary) or OpenAI (fallback).
     Returns the AI response text.
     """
-    # --- Try OpenAI first ---
+    # --- Try Gemini first ---
+    if GEMINI_API_KEY:
+        try:
+            gemini_model = GEMINI_MODEL_MAP.get(model, "gemini-2.0-flash")
+            print(f"🔄 Trying Gemini ({gemini_model})...")
+            result = _call_gemini(messages, model, temperature, max_tokens, response_format, timeout)
+            print(f"✅ Gemini responded successfully.")
+            return result
+        except Exception as e:
+            print(f"⚠️ Gemini failed: {e}")
+            # Fall through to OpenAI
+
+    # --- Fallback to OpenAI ---
     if OPENAI_API_KEY:
         try:
-            print(f"🔄 Trying OpenAI ({model})...")
+            print(f"🔄 Falling back to OpenAI ({model})...")
             result = _call_openai(messages, model, temperature, max_tokens, response_format, timeout)
             print(f"✅ OpenAI responded successfully.")
             return result
         except Exception as e:
-            print(f"⚠️ OpenAI failed: {e}")
-            raise Exception("OpenAI service failed: " + str(e))
+            print(f"⚠️ OpenAI also failed: {e}")
+            raise Exception("Both Gemini and OpenAI failed: " + str(e))
 
-    raise Exception("No AI API keys configured (OPENAI_API_KEY is missing).")
+    raise Exception("No AI API keys configured (GEMINI_API_KEY and OPENAI_API_KEY are both missing).")
 
 
 def call_ai_chat_stream(
@@ -72,12 +156,53 @@ def call_ai_chat_stream(
     timeout: int = 90,
 ):
     """
-    Generator that yields text chunks using OpenAI streaming.
+    Generator that yields text chunks.
+    Primary: Gemini streaming. Fallback: OpenAI streaming.
     """
-    # --- Try OpenAI streaming ---
+    # --- Try Gemini streaming first ---
+    if GEMINI_API_KEY:
+        try:
+            gemini_model_name = GEMINI_MODEL_MAP.get(model, "gemini-2.0-flash")
+            print(f"🔄 Trying Gemini streaming ({gemini_model_name})...")
+
+            system_instruction, chat_history = _convert_messages_for_gemini(messages)
+
+            generation_config = {
+                "temperature": temperature,
+            }
+
+            model_instance = genai.GenerativeModel(
+                model_name=gemini_model_name,
+                system_instruction=system_instruction if system_instruction else None,
+                generation_config=generation_config,
+            )
+
+            if len(chat_history) > 1:
+                history = chat_history[:-1]
+                last_message = chat_history[-1]["parts"][0]
+            elif len(chat_history) == 1:
+                history = []
+                last_message = chat_history[0]["parts"][0]
+            else:
+                history = []
+                last_message = "Hello"
+
+            chat = model_instance.start_chat(history=history)
+            response = chat.send_message(last_message, stream=True)
+
+            print(f"✅ Gemini streaming started.")
+            for chunk in response:
+                if chunk.text:
+                    yield chunk.text
+            return  # Success, don't fallback
+        except Exception as e:
+            print(f"⚠️ Gemini streaming failed: {e}")
+            # Fall through to OpenAI
+
+    # --- Fallback to OpenAI streaming ---
     if OPENAI_API_KEY:
         try:
-            print(f"🔄 Trying OpenAI streaming ({model})...")
+            print(f"🔄 Falling back to OpenAI streaming ({model})...")
             headers = {
                 "Authorization": f"Bearer {OPENAI_API_KEY}",
                 "Content-Type": "application/json"
@@ -106,7 +231,7 @@ def call_ai_chat_stream(
                                         yield delta
                             except json.JSONDecodeError:
                                 continue
-                return  # Success, don't fallback
+                return  # Success
             else:
                 print(f"⚠️ OpenAI streaming error (status {res.status_code})")
         except Exception as e:
@@ -115,4 +240,4 @@ def call_ai_chat_stream(
             return
 
     else:
-        yield "\n\n**Error: No AI API keys configured (OPENAI_API_KEY is missing).**"
+        yield "\n\n**Error: No AI API keys configured (GEMINI_API_KEY and OPENAI_API_KEY are both missing).**"
