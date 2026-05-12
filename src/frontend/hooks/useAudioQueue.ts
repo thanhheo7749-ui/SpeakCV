@@ -44,5 +44,5 @@ export const useAudioQueue = () => {
     }
   }, []);
 
-  return { isPlaying, playAudio, stopAudio };
+  return { isPlaying, playAudio, stopAudio, audioElement: audioRef.current };
 };

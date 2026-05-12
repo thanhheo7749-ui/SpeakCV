@@ -50,7 +50,7 @@ export default function SupportChatWidget() {
       const uId = data.info?.user_id;
       if (uId) setUserId(uId);
     } catch (e) {
-      console.error("Error fetching user ID:", e);
+      console.warn("Error fetching user ID:", e);
     }
   };
 

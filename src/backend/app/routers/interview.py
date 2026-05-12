@@ -300,6 +300,7 @@ async def end_interview(request: models.ReportRequest, current_user: sql_models.
         3. PHÂN BIỆT RÕ RÀNG TRẠNG THÁI TRẢ LỜI: BẠN CHỈ ĐƯỢC PHÉP ghi 'Ứng viên chưa trả lời' vào `candidate_answer` nếu trong lịch sử AI vừa hỏi mà ứng viên chưa có câu trả lời nào bên dưới, hoặc ứng viên CỐ TÌNH BỎ QUA (dùng từ 'next', 'không biết', 'bỏ qua'). Không trừ điểm câu đó nếu bị ngắt do lỗi hệ thống.
         4. NẾU ỨNG VIÊN CÓ ĐƯA RA CÂU TRẢ LỜI: Cho dù câu trả lời đó sai kiến thức, thiếu ý, lan man, hay ngô nghê, BẠN BẮT BUỘC PHẢI trích dẫn nguyên văn câu nói đó vào trường `candidate_answer`. TUYỆT ĐỐI KHÔNG ĐƯỢC gán nhãn là 'Ứng viên chưa trả lời' trong trường hợp này.
         5. Đối với các câu trả lời sai/thiếu đó, hãy chấm điểm thấp và ghi rõ lý do sai vào trường `evaluation`.
+        6. Bạn sẽ trả lời bằng ngôn ngữ mà người sử dụng đang dùng để làm phỏng vấn tiếng Anh hoặc tiếng Việt tùy xem người dùng đang sử dụng ngôn ngữ nào.
         
         QUY TẮC QUAN TRỌNG VỀ LỊCH SỬ BỊ GIÁN ĐOẠN: 
         Nếu ứng viên trả lời một câu hỏi cũ đã từng bị bỏ qua hoặc bị ngắt quãng trước đó, bạn PHẢI tự động ghép nối câu trả lời mới đó vào đúng câu hỏi tương ứng. GHI ĐÈ lên trạng thái 'Ứng viên chưa trả lời'. TUYỆT ĐỐI KHÔNG tạo ra 2 bản ghi trùng lặp cho cùng 1 câu hỏi.

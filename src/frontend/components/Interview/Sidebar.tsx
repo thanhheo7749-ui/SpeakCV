@@ -35,6 +35,7 @@ import {
   Calendar,
   BarChart3,
   HelpCircle,
+  Camera,
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
 
@@ -59,6 +60,7 @@ interface SidebarProps {
   onOpenSubscription?: () => void;
   isOpen?: boolean;
   onClose?: () => void;
+  onOpenCameraMode?: () => void;
 }
 
 export function Sidebar({
@@ -77,6 +79,7 @@ export function Sidebar({
   onOpenSubscription,
   isOpen = false,
   onClose,
+  onOpenCameraMode,
 }: SidebarProps) {
   const router = useRouter();
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -311,6 +314,16 @@ export function Sidebar({
                     className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded-lg flex items-center gap-3"
                   >
                     <HelpCircle size={16} /> Ngân hàng câu hỏi
+                  </button>
+                  <div className="border-t border-theme-border/50 my-1" />
+                  <button
+                    onClick={() => {
+                      if (onOpenCameraMode) onOpenCameraMode();
+                      setShowToolsMenu(false);
+                    }}
+                    className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-indigo-400 rounded-lg flex items-center gap-3"
+                  >
+                    <Camera size={16} /> Phỏng vấn Camera <span className="ml-auto text-[10px] bg-indigo-500/20 text-indigo-400 px-1.5 rounded">NEW</span>
                   </button>
                 </>
               )}

@@ -40,6 +40,7 @@ export default function InterviewRoom() {
   const [showSubscription, setShowSubscription] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isCameraModeOpen, setIsCameraModeOpen] = useState(false);
 
   const {
     modals,
@@ -69,7 +70,7 @@ export default function InterviewRoom() {
   const isEnglish = config.voice?.startsWith("en-");
   const micLang = isEnglish ? "en-US" : "vi-VN";
 
-  const { isPlaying, playAudio, stopAudio } = useAudioQueue();
+  const { isPlaying, playAudio, stopAudio, audioElement } = useAudioQueue();
 
   const {
     status,
@@ -206,6 +207,7 @@ export default function InterviewRoom() {
         onOpenSubscription={() => setShowSubscription(true)}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        onOpenCameraMode={() => setIsCameraModeOpen(true)}
       />
 
       <InterviewLayout
@@ -233,7 +235,13 @@ export default function InterviewRoom() {
           actions.onMicClick();
         }}
         startTimedInterview={actions.startTimedInterview}
+        isCameraModeOpen={isCameraModeOpen}
+        onCloseCamera={() => setIsCameraModeOpen(false)}
+        audioElement={audioElement}
+        isPlayingAudio={isPlaying}
       />
+
+
 
       <SettingsModal
         show={modals.settings}

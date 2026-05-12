@@ -15,6 +15,7 @@ import { MicroButton } from "@/components/Interview/MicroButton";
 import { ChatBox } from "@/components/Interview/ChatBox";
 import { SetupForm } from "@/components/Interview/SetupForm";
 import { TimerDisplay } from "@/components/Interview/TimerDisplay";
+import { InlineCameraWidget } from "@/components/Interview/InlineCameraWidget";
 
 interface InterviewLayoutProps {
   config: any;
@@ -39,6 +40,10 @@ interface InterviewLayoutProps {
   onClearText: () => void;
   onRefreshMic: () => void;
   startTimedInterview: () => void;
+  isCameraModeOpen: boolean;
+  onCloseCamera: () => void;
+  audioElement?: HTMLAudioElement | null;
+  isPlayingAudio: boolean;
 }
 
 export function InterviewLayout({
@@ -63,6 +68,10 @@ export function InterviewLayout({
   onClearText,
   onRefreshMic,
   startTimedInterview,
+  isCameraModeOpen,
+  onCloseCamera,
+  audioElement,
+  isPlayingAudio,
 }: InterviewLayoutProps) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
@@ -133,11 +142,21 @@ export function InterviewLayout({
         />
       ) : (
         <>
-          <div className="relative group z-10 mt-10 animate-in zoom-in">
+          {isCameraModeOpen && (
+            <div className="w-full px-4 z-20">
+              <InlineCameraWidget 
+                onClose={onCloseCamera}
+                audioElement={audioElement}
+                isPlayingAudio={isPlayingAudio}
+              />
+            </div>
+          )}
+          <div className={`relative group z-10 animate-in zoom-in transition-all ${isCameraModeOpen ? 'mt-2' : 'mt-2 md:mt-10'}`}>
             <MicroButton
               status={status}
               onClick={onMicClick}
               langLabel={isEnglish ? "English" : "Tiếng Việt"}
+              isCompact={isCameraModeOpen}
             />
             <div className="absolute right-0 -top-12 md:-right-20 md:top-0 flex flex-col gap-4 z-50">
               <button
