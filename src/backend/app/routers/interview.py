@@ -110,11 +110,11 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
         current_count = guest_ip_tracker.get(client_ip, 0)
         
         if current_count >= 20:
-            print(f"🚫 Blocked IP {client_ip} - exceeded 20 free turns.")
+            print(f"[!] Blocked IP {client_ip} - exceeded 20 free turns.")
             raise HTTPException(status_code=429, detail="Bạn đã dùng hết 20 lượt miễn phí. Vui lòng đăng nhập!")
             
         guest_ip_tracker[client_ip] = current_count + 1
-        print(f"👁️ IP {client_ip} using turn {guest_ip_tracker[client_ip]}/20")
+        print(f"[INFO] IP {client_ip} using turn {guest_ip_tracker[client_ip]}/20")
     else:
         token_str = auth_header.replace("Bearer ", "").strip()
         try:
@@ -130,10 +130,10 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
                         raise HTTPException(status_code=403, detail="Bạn đã hết số lượng token trong ngày. Vui lòng thử lại vào ngày mai hoặc nâng cấp Pro.")
         except Exception as e:
             print(f"Auth error in chat: {e}")
-    print(f"📩 User: {request.user_text} | Voice: {request.voice_id}")
+    print(f"[User Msg] User: {request.user_text} | Voice: {request.voice_id}")
     
     if not api_key: 
-        print("❌ CRITICAL ERROR: No AI API key found in .env (GEMINI_API_KEY or OPENAI_API_KEY)")
+        print("[CRITICAL ERROR] No AI API key found in .env (GEMINI_API_KEY or OPENAI_API_KEY)")
         raise HTTPException(status_code=500, detail="API Key not configured")
 
     ai_text = ""
@@ -210,7 +210,7 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
 
     for attempt in range(3):
         try:
-            print(f"⏳ Calling AI (attempt {attempt + 1})...")
+            print(f"[*] Calling AI (attempt {attempt + 1})...")
             ai_text = call_ai_chat(
                 messages=messages,
                 model="gpt-4o-mini",
@@ -225,11 +225,11 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
                 break
             time.sleep(2)
         except Exception as e:
-            print(f"⚠️ AI error (attempt {attempt+1}): {e}")
+            print(f"[Warning] AI error (attempt {attempt+1}): {e}")
             time.sleep(2)
 
     ai_text = str(ai_text).strip() or "Mạng đang lag, bạn nói lại giúp mình nhé."
-    print(f"✅ AI: {ai_text}")
+    print(f"[AI Reply] AI: {ai_text}")
 
     try:
         voice = request.voice_id if not request.voice_id.startswith("openai-") else "en-US-AndrewMultilingualNeural"
@@ -240,7 +240,7 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
         audio_stream.seek(0)
         return StreamingResponse(audio_stream, media_type="audio/mpeg", headers={"X-AI-Response-Text": urllib.parse.quote(ai_text)})
     except Exception as e:
-        print(f"❌ TTS error: {e}")
+        print(f"[Error] TTS error: {e}")
         return StreamingResponse(io.BytesIO(), media_type="audio/mpeg", headers={"X-AI-Response-Text": urllib.parse.quote("Lỗi âm thanh.")})
 
 @router.post("/api/hint")
@@ -352,7 +352,7 @@ async def end_interview(request: models.ReportRequest, current_user: sql_models.
             return {"report": {"score": 0, "overall_feedback": "AI Server error.", "details": []}}
             
     except Exception as e: 
-        print(f"❌ Report error: {e}")
+        print(f"[Error] Report error: {e}")
         return {"report": {"score": 0, "overall_feedback": "System error.", "details": []}}
 
 @router.get("/api/history")
