@@ -3,6 +3,12 @@
 # See the LICENSE file in the project root for more information.
 
 import os
+import sys
+
+# Force UTF-8 encoding for standard output to avoid UnicodeEncodeError on Windows
+if sys.stdout.encoding.lower() != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

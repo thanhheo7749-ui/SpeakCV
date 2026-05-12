@@ -7,6 +7,9 @@ import subprocess
 import sys
 
 def run_server():
+    # Fix UnicodeEncodeError for Windows console when printing emojis
+    os.environ["PYTHONIOENCODING"] = "utf-8"
+    
     port = os.environ.get("PORT", "8000")
     
     host = "0.0.0.0"
