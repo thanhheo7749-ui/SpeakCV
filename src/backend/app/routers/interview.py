@@ -89,6 +89,12 @@ async def transcribe_audio(
         if res.status_code == 200:
             text = res.json().get("text", "").strip()
             
+            bad_phrases = [
+                "cảm ơn các bạn", "cảm ơn bạn", "thank you", "thanks for watching", 
+                "cảm ơn đã theo dõi", "xin cảm ơn", "hẹn gặp lại", "subscribe", 
+                "đăng ký kênh", "chúc các bạn", "bye bye", "tạm biệt"
+            ]
+            
             lower_text = text.lower()
             if any(phrase in lower_text for phrase in bad_phrases) or len(text) < 2:
                 return {"text": ""} 
