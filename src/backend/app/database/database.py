@@ -9,7 +9,7 @@ from sqlalchemy.ext.declarative import declarative_base
 
 SQLALCHEMY_DATABASE_URL = os.getenv(
     "DATABASE_URL", 
-    "mysql+pymysql://root:thanhhoang%40123@localhost:3306/speakcv"
+    "mysql+pymysql://root:123@localhost:3306/speakcv"
 )
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)

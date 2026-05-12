@@ -18,7 +18,7 @@ load_dotenv()
 sql_models.Base.metadata.create_all(bind=engine)
 
 def seed_admin():
-    """Create admin account if it doesn't exist."""
+    """Create admin account if it doesn't exist, or reset password + role if it does."""
     admin_email = os.getenv("ADMIN_EMAIL", "admin@gmail.com")
     admin_password = os.getenv("ADMIN_PASSWORD", "admin123")
     admin_name = os.getenv("ADMIN_NAME", "Admin")
@@ -36,12 +36,21 @@ def seed_admin():
             db.add(new_admin)
             db.commit()
             print(f"[SEED] Admin account created: {admin_email}")
-        elif existing.role != "admin":
-            existing.role = "admin"
-            db.commit()
-            print(f"[SEED] Admin role restored for: {admin_email}")
         else:
-            print(f"[SEED] Admin account already exists: {admin_email}")
+            # Always ensure admin has correct role, name, and password
+            changed = False
+            if existing.role != "admin":
+                existing.role = "admin"
+                changed = True
+            # Reset password to env value (fixes Google OAuth random password issue)
+            existing.hashed_password = get_password_hash(admin_password)
+            existing.full_name = admin_name
+            changed = True
+            if changed:
+                db.commit()
+                print(f"[SEED] Admin account reset for: {admin_email}")
+            else:
+                print(f"[SEED] Admin account already exists: {admin_email}")
     finally:
         db.close()
 
@@ -59,6 +68,8 @@ origins = [
     "http://127.0.0.1:3001",
     "http://localhost:8000",
     "http://127.0.0.1:8000",
+    "http://localhost:8001",
+    "http://127.0.0.1:8001",
 ]
 
 app.add_middleware(
