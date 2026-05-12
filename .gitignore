@@ -54,7 +54,6 @@ next-env.d.ts
 db_data/
 mysql_data/
 postgres_data/
-backups/
 
 # ===== IDE / Editors =====
 .vscode/
