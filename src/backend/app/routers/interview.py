@@ -90,9 +90,8 @@ async def transcribe_audio(
             text = res.json().get("text", "").strip()
             
             bad_phrases = [
-                "cảm ơn các bạn", "cảm ơn bạn", "thank you", "thanks for watching", 
-                "cảm ơn đã theo dõi", "xin cảm ơn", "hẹn gặp lại", "subscribe", 
-                "đăng ký kênh", "chúc các bạn", "bye bye", "tạm biệt"
+                "cảm ơn", "thank you",
+                "hẹn gặp lại", "bye bye", "tạm biệt"
             ]
             
             lower_text = text.lower()
@@ -136,7 +135,9 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
                         raise HTTPException(status_code=403, detail="Bạn đã hết số lượng token trong ngày. Vui lòng thử lại vào ngày mai hoặc nâng cấp Pro.")
         except Exception as e:
             print(f"Auth error in chat: {e}")
-    print(f"[User Msg] User: {request.user_text} | Voice: {request.voice_id}")
+    
+    safe_user_text = request.user_text.encode('ascii', 'ignore').decode('ascii')
+    print(f"[User Msg] User: {safe_user_text} | Voice: {request.voice_id}")
     
     if not api_key: 
         print("[CRITICAL ERROR] No AI API key found in .env (GEMINI_API_KEY or OPENAI_API_KEY)")
@@ -235,7 +236,8 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
             time.sleep(2)
 
     ai_text = str(ai_text).strip() or "Mạng đang lag, bạn nói lại giúp mình nhé."
-    print(f"[AI Reply] AI: {ai_text}")
+    safe_ai_text = ai_text.encode('ascii', 'ignore').decode('ascii')
+    print(f"[AI Reply] AI: {safe_ai_text}")
 
     try:
         voice = request.voice_id if not request.voice_id.startswith("openai-") else "en-US-AndrewMultilingualNeural"
