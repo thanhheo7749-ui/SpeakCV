@@ -5,7 +5,14 @@
  */
 
 import { useState } from "react";
-import { X, Wand2, Loader2, CheckCircle, Target, AlertTriangle } from "lucide-react";
+import {
+  X,
+  Wand2,
+  Loader2,
+  CheckCircle,
+  Target,
+  AlertTriangle,
+} from "lucide-react";
 
 interface TailorJDModalProps {
   show: boolean;
@@ -38,7 +45,6 @@ export default function TailorJDModal({
   return (
     <div className="fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
       <div className="bg-slate-900 w-full max-w-2xl rounded-2xl border border-slate-700 shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
-        
         {/* Header */}
         <div className="flex justify-between items-center p-5 border-b border-slate-800 bg-slate-800/50">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
@@ -63,7 +69,9 @@ export default function TailorJDModal({
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/10 mb-4">
                   <CheckCircle className="text-emerald-500" size={32} />
                 </div>
-                <h4 className="text-2xl font-bold text-white">Tối ưu hoàn tất!</h4>
+                <h4 className="text-2xl font-bold text-white">
+                  Tối ưu hoàn tất!
+                </h4>
                 <p className="text-emerald-400 font-medium mt-1 text-lg">
                   Độ phù hợp: {tailorSummary.overall_score || 0}%
                 </p>
@@ -82,7 +90,9 @@ export default function TailorJDModal({
                       </li>
                     ))}
                     {!tailorSummary.strengths?.length && (
-                      <li className="text-slate-500 italic">Không có cải thiện đáng kể nào được thực hiện.</li>
+                      <li className="text-slate-500 italic">
+                        Không có cải thiện đáng kể nào được thực hiện.
+                      </li>
                     )}
                   </ul>
                 </div>
@@ -99,17 +109,23 @@ export default function TailorJDModal({
                       </li>
                     ))}
                     {!tailorSummary.weaknesses?.length && (
-                      <li className="text-slate-500 italic">CV đã chứa hầu hết các từ khóa quan trọng của JD!</li>
+                      <li className="text-slate-500 italic">
+                        CV đã chứa hầu hết các từ khóa quan trọng của JD!
+                      </li>
                     )}
                   </ul>
                 </div>
               </div>
 
               <div className="bg-blue-950/30 p-4 rounded-xl border border-blue-900/50 flex gap-3 text-sm text-blue-200">
-                <AlertTriangle className="text-blue-400 shrink-0 mt-0.5" size={18} />
+                <AlertTriangle
+                  className="text-blue-400 shrink-0 mt-0.5"
+                  size={18}
+                />
                 <div>
-                  Thay đổi đã được hiển thị tạm thời trên CV của bạn. Hãy kiểm tra lại bản xem trước ở phía sau.
-                  Bạn có muốn áp dụng các thay đổi này không?
+                  Thay đổi đã được hiển thị tạm thời trên CV của bạn. Hãy kiểm
+                  tra lại bản xem trước ở phía sau. Bạn có muốn áp dụng các thay
+                  đổi này không?
                 </div>
               </div>
 
@@ -135,13 +151,16 @@ export default function TailorJDModal({
                 <p className="flex items-start gap-2">
                   <Wand2 className="text-blue-400 shrink-0 mt-0.5" size={18} />
                   <span>
-                    Dán nội dung <strong>Job Description (JD)</strong> vào bên dưới.
-                    AI sẽ phân tích CV hiện tại của bạn và sắp xếp lại kinh nghiệm, tinh chỉnh từ khóa để tăng tỉ lệ vượt qua bộ lọc ATS của nhà tuyển dụng.
+                    Dán nội dung <strong>Job Description (JD)</strong> vào bên
+                    dưới. AI sẽ phân tích CV hiện tại của bạn và sắp xếp lại
+                    kinh nghiệm, tinh chỉnh từ khóa để tăng tỉ lệ vượt qua bộ
+                    lọc ATS của nhà tuyển dụng.
                   </span>
                 </p>
                 <p className="mt-2 text-xs text-blue-300/70 ml-6">
-                  * CV Copilot tuân thủ quy tắc Không Bịa Đặt (No Hallucination) - AI sẽ chỉ cấu trúc lại và tối ưu 
-                  những kỹ năng/kinh nghiệm bạn thực sự có trong CV gốc.
+                  * CV Copilot tuân thủ quy tắc Không Bịa Đặt (No Hallucination)
+                  - AI sẽ chỉ cấu trúc lại và tối ưu những kỹ năng/kinh nghiệm
+                  bạn thực sự có trong CV gốc.
                 </p>
               </div>
 
@@ -172,7 +191,8 @@ export default function TailorJDModal({
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" /> Đang tối ưu CV...
+                      <Loader2 size={18} className="animate-spin" /> Đang tối ưu
+                      CV...
                     </>
                   ) : (
                     <>

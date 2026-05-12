@@ -107,6 +107,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
   } = params;
 
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+  const [hasNewMessages, setHasNewMessages] = useState(false);
 
   const handleInterrupt = () => {
     interruptChat();
@@ -121,6 +122,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     setReportData(null);
     setCurrentHistoryId(null);
     setSavedReport(null);
+    setHasNewMessages(false);
     setHasStarted(false);
     resetTimer();
     toast.success("Bắt đầu buổi phỏng vấn mới!");
@@ -160,6 +162,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     if (savedReport) {
       setSavedReport(null);
     }
+    setHasNewMessages(true);
     if (config.interviewType === "timed") {
       if (questionCount >= config.questionLimit) {
         setStatus("Đang chấm điểm...");
@@ -201,7 +204,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     }
     toggleModal("report", true);
 
-    if (savedReport) {
+    if (savedReport && !hasNewMessages) {
       setReportData(savedReport);
       setStatus("Sẵn sàng");
       setIsGeneratingReport(false);
@@ -247,6 +250,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     setReportData(null);
     setCurrentHistoryId(null);
     setSavedReport(null);
+    setHasNewMessages(false);
     stopAudio();
     setHasStarted(false);
     resetTimer();
@@ -289,6 +293,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
   const handleConfirmResume = async (resumeSettings: any) => {
     const h = pendingResumeData;
     if (!h) return;
+    setHasNewMessages(false);
 
     let rawHistory = "";
     let lastQuestion = "";
