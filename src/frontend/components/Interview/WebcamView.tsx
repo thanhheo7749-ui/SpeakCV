@@ -83,7 +83,7 @@ export function WebcamView({ onStreamReady, className = "" }: WebcamViewProps) {
       ) : (
         <div className="flex flex-col items-center justify-center text-slate-500 animate-pulse">
           <User className="w-16 h-16 mb-2 opacity-50" />
-          <span className="text-xs font-semibold">Đang tải Camera...</span>
+          <span className="text-xs font-semibold">Loading Camera...</span>
         </div>
       )}
       

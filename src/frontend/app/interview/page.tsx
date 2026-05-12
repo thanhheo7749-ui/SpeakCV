@@ -177,13 +177,20 @@ export default function InterviewRoom() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  // Auto-activate camera in stress mode
+  useEffect(() => {
+    if (config.mode === "stress" && hasStarted) {
+      setIsCameraModeOpen(true);
+    }
+  }, [config.mode, hasStarted]);
+
   // Sync audio playing with status
-  if (!isPlaying && status === "AI đang nói") setStatus("Sẵn sàng");
+  if (!isPlaying && status === "AI Speaking") setStatus("Ready");
 
   if (isLoading)
     return (
       <div className="h-screen bg-slate-950 flex items-center justify-center text-white">
-        Đang tải...
+        Loading...
       </div>
     );
 
@@ -236,7 +243,9 @@ export default function InterviewRoom() {
         }}
         startTimedInterview={actions.startTimedInterview}
         isCameraModeOpen={isCameraModeOpen}
-        onCloseCamera={() => setIsCameraModeOpen(false)}
+        onCloseCamera={() => {
+          if (config.mode !== "stress") setIsCameraModeOpen(false);
+        }}
         audioElement={audioElement}
         isPlayingAudio={isPlaying}
       />

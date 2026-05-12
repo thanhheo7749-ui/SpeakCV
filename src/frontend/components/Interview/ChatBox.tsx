@@ -42,20 +42,20 @@ export const ChatBox = ({
       <div className="bg-theme-primary/60 border border-theme-border/30 rounded-3xl p-4 backdrop-blur-md shadow-xl flex flex-col hover:border-blue-500/20 transition-colors relative">
         <div className="flex justify-between items-center mb-2 px-2">
           <span className="text-xs font-bold text-blue-500 uppercase tracking-widest flex items-center gap-2">
-            Ứng viên (Bạn)
+            Candidate (You)
           </span>
           <div className="flex gap-2">
             <button
               onClick={onClear}
               className="p-1.5 hover:bg-theme-surface rounded-lg text-theme-muted hover:text-red-400"
-              title="Xóa"
+              title="Clear"
             >
               <Eraser size={16} />
             </button>
             <button
               onClick={onRefresh}
               className="p-1.5 hover:bg-theme-surface rounded-lg text-theme-muted hover:text-theme-text"
-              title="Làm mới Mic"
+              title="Refresh Mic"
             >
               <RefreshCcw size={16} />
             </button>
@@ -65,7 +65,7 @@ export const ChatBox = ({
           <textarea
             ref={textareaRef}
             className="w-full h-full bg-transparent p-4 outline-none resize-none text-theme-text-secondary text-lg leading-relaxed custom-scrollbar placeholder:text-theme-muted"
-            placeholder="Nói hoặc gõ câu trả lời..."
+            placeholder="Speak or type your answer..."
             value={userText + (tempText ? " " + tempText : "")}
             onChange={(e) => onUserTextChange(e.target.value)}
             onFocus={handleFocus}
@@ -78,7 +78,7 @@ export const ChatBox = ({
           />
           <button
             onClick={onSend}
-            disabled={(!userText && !tempText) || status === "Đang xử lý"}
+            disabled={(!userText && !tempText) || status === "Processing"}
             className="absolute bottom-3 right-3 bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg shadow-lg disabled:opacity-50 transition-all active:scale-95"
           >
             <Send size={20} />
@@ -90,7 +90,7 @@ export const ChatBox = ({
       <div className="bg-gradient-to-br from-theme-primary/80 to-blue-950/20 border border-theme-border/30 rounded-3xl p-6 backdrop-blur-md shadow-xl flex flex-col">
         <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-4 flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>{" "}
-          AI Phản hồi
+          AI Response
         </span>
         <p className="text-xl text-theme-text leading-relaxed overflow-y-auto custom-scrollbar flex-1 whitespace-pre-wrap">
           {aiText}

@@ -113,7 +113,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     interruptChat();
     stopAudio();
     if (isListening) toggleMic();
-    setStatus("Sẵn sàng");
+    setStatus("Ready");
   };
 
   const handleNewChat = () => {
@@ -125,7 +125,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     setHasNewMessages(false);
     setHasStarted(false);
     resetTimer();
-    toast.success("Bắt đầu buổi phỏng vấn mới!");
+    toast.success("Started a new interview session!");
   };
 
   const handleSend = async (isTimeout: boolean | React.MouseEvent = false) => {
@@ -135,7 +135,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
 
     if (timeoutFlag) {
       input =
-        "[HỆ THỐNG]: Đã hết thời gian trả lời. Hãy chuyển sang câu hỏi tiếp theo.";
+        "[SYSTEM]: Time's up. Please move to the next question.";
       if (isListening) toggleMic();
     } else {
       if (!input && timeLeft > 0) return;
@@ -147,7 +147,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
       );
       if (guestCount >= 10) {
         toast.error(
-          "Bạn đã dùng hết lượt tương tác miễn phí. Vui lòng đăng nhập để tiếp tục!",
+          "You've used all free interactions. Please log in to continue!",
           {
             duration: 5000,
           },
@@ -165,9 +165,9 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     setHasNewMessages(true);
     if (config.interviewType === "timed") {
       if (questionCount >= config.questionLimit) {
-        setStatus("Đang chấm điểm...");
+        setStatus("Scoring...");
         sendMessage(
-          input || "Tôi đã hoàn thành phần trả lời.",
+          input || "I have completed my answer.",
           config.jd,
           config.voice,
           config.mode,
@@ -180,7 +180,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     }
 
     sendMessage(
-      input || "Tôi xin lỗi, tôi chưa kịp trả lời câu này.",
+      input || "Sorry, I didn't have time to answer this one.",
       config.jd,
       config.voice,
       config.mode,
@@ -194,11 +194,11 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
 
     if (!isAutoFinish) handleInterrupt();
     if (!user) {
-      toast.error("Vui lòng đăng nhập để tiếp tục sử dụng tính năng này!", {
+      toast.error("Please log in to use this feature!", {
         duration: 5000,
         position: "top-center",
       });
-      setStatus("Sẵn sàng");
+      setStatus("Ready");
       setIsGeneratingReport(false);
       return;
     }
@@ -206,7 +206,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
 
     if (savedReport && !hasNewMessages) {
       setReportData(savedReport);
-      setStatus("Sẵn sàng");
+      setStatus("Ready");
       setIsGeneratingReport(false);
       return;
     }
@@ -230,15 +230,15 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
       );
       setReportData(d.report);
       if (d.history_id) setCurrentHistoryId(d.history_id);
-      setStatus("Sẵn sàng");
+      setStatus("Ready");
       if (user) {
         getHistory().then((data) =>
           setInterviewHistories(data.histories || []),
         );
       }
     } catch (error) {
-      console.log("Lỗi chấm điểm", error);
-      toast.error("Lỗi khi chấm điểm! Vui lòng thử lại");
+      console.log("Scoring error", error);
+      toast.error("Scoring failed! Please try again.");
     } finally {
       setIsGeneratingReport(false);
     }
@@ -260,7 +260,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     setHasStarted(true);
     resetTimer();
     setQuestionCount(1);
-    setStatus("Đang xử lý");
+    setStatus("Processing");
 
     const companyText = config.company ? `tại công ty ${config.company}` : "";
     const prompt = `Tôi ứng tuyển vị trí ${config.position} ${companyText}. Yêu cầu: ${config.jd}. Đóng vai HR chuyên nghiệp, BỎ QUA màn chào hỏi, hãy đặt NGAY MỘT CÂU HỎI ĐẦU TIÊN (xoáy sâu vào tình huống hoặc kỹ năng) để phỏng vấn tôi.`;
@@ -272,15 +272,15 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
 
   const onMicClick = () => {
     if (
-      status === "Đang xử lý" ||
-      status === "AI đang nói" ||
-      status === "Đang chấm điểm..."
+      status === "Processing" ||
+      status === "AI Speaking" ||
+      status === "Scoring..."
     )
       handleInterrupt();
     else {
       toggleMic();
-      if (!isListening) setStatus("Đang nghe");
-      else setStatus("Sẵn sàng");
+      if (!isListening) setStatus("Listening");
+      else setStatus("Ready");
     }
   };
 
@@ -306,7 +306,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
       reconstructedChat.push({ role: "assistant", content: d.question });
       if (
         d.candidate_answer &&
-        d.candidate_answer !== "Ứng viên chưa trả lời"
+        d.candidate_answer !== "Candidate did not answer"
       ) {
         reconstructedChat.push({ role: "user", content: d.candidate_answer });
       }
@@ -314,7 +314,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
 
     setConfig({
       ...config,
-      position: h.position || "Tự do",
+      position: h.position || "Free",
       interviewType: resumeSettings.interviewType,
       questionLimit: resumeSettings.questionLimit,
       timeLimit: resumeSettings.timeLimit,
@@ -327,7 +327,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
       score: h.score,
       overall_feedback: h.overall_feedback,
       details: h.details || [],
-      inferred_position: h.position || "Tự do",
+      inferred_position: h.position || "Free",
     });
 
     if (resumeSettings.interviewType === "timed") {
@@ -359,24 +359,24 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
 
     loadSession(
       rawHistory,
-      "Chào mừng bạn quay lại. " + lastQuestion,
+      "Welcome back. " + lastQuestion,
       reconstructedChat,
     );
     toggleModal("resumeConfig", false);
     setPendingResumeData(null);
     toast.success(
-      `Đã khôi phục buổi phỏng vấn vị trí: ${h.position || h.title}`,
+      `Restored interview session for: ${h.position || h.title}`,
     );
   };
 
   const handleHintClick = async () => {
-    setHint({ show: true, content: "Đang nghĩ..." });
+    setHint({ show: true, content: "Thinking..." });
     try {
       const d = await getHint(aiText, config.jd);
       setHint({ show: true, content: d.hint });
     } catch (error) {
-      setHint({ show: true, content: "Không lấy được gợi ý." });
-      toast.error("Không lấy được gợi ý lúc này");
+      setHint({ show: true, content: "Could not get hint." });
+      toast.error("Could not get hint at this time.");
     }
   };
 

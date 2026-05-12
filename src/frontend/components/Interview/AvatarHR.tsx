@@ -39,9 +39,9 @@ export function AvatarHR({ className = "", audioAmplitude = 0 }: AvatarHRProps) 
     return () => clearTimeout(timeoutId);
   }, []);
 
-  // Map audio amplitude to mouth scale Y (min 0.1 to max 2.0)
-  // Multiply audioAmplitude by 2.5 to make the mouth open wider when talking
-  const mouthScaleY = Math.max(0.1, Math.min(2.0, audioAmplitude * 2.5));
+  // Map audio amplitude to jaw offset (0 to 15px downward)
+  // Multiply by 2.5 for responsiveness, cap at 15px to stay within face bounds
+  const jawOffset = Math.min(15, audioAmplitude * 2.5 * 15);
   
   // A subtle breathing effect based on time
   const [breathingScale, setBreathingScale] = useState(1);
@@ -100,20 +100,29 @@ export function AvatarHR({ className = "", audioAmplitude = 0 }: AvatarHRProps) 
           {/* Nose */}
           <path d="M200 185 Q205 205 195 210" fill="none" stroke="#e2b88a" strokeWidth="4" strokeLinecap="round" />
 
-          {/* Mouth (Animated via audioAmplitude) */}
-          {/* We use a group centered around the mouth y-coordinate for scaling */}
-          <g style={{ transformOrigin: '200px 245px', transform: `scaleY(${mouthScaleY})`, transition: 'transform 0.05s linear' }}>
-            {/* Dark background inside mouth */}
-            <path d="M170 245 Q200 265 230 245 Q200 245 170 245 Z" fill="#742a2a" />
-            {/* Top lip */}
-            <path d="M165 245 Q200 235 235 245" fill="none" stroke="#c53030" strokeWidth="5" strokeLinecap="round" />
-            {/* Bottom lip */}
-            <path d="M170 245 Q200 265 230 245" fill="none" stroke="#c53030" strokeWidth="4" strokeLinecap="round" />
-            {/* Teeth hint (only visible when mouth is somewhat open) */}
-            {mouthScaleY > 0.3 && (
-               <path d="M175 248 Q200 252 225 248" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" />
-            )}
-          </g>
+          {/* Mouth (Animated via audioAmplitude using dynamic SVG coordinates) */}
+          
+          {/* Dark mouth interior - stretches from top lip down to bottom lip */}
+          <path 
+            d={`M170 245 L230 245 Q200 ${260 + jawOffset} 170 245 Z`} 
+            fill="#742a2a" 
+            style={{ transition: 'd 0.05s linear' }}
+          />
+
+          {/* Top lip (static) */}
+          <path d="M165 245 Q200 235 235 245" fill="none" stroke="#c53030" strokeWidth="5" strokeLinecap="round" />
+
+          {/* Teeth hint (just below top lip, visible when mouth opens) */}
+          {jawOffset > 3 && (
+            <path d="M175 249 Q200 253 225 249" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" />
+          )}
+
+          {/* Bottom lip (dynamic y position) */}
+          <path 
+            d={`M170 ${245 + jawOffset} Q200 ${258 + jawOffset} 230 ${245 + jawOffset}`} 
+            fill="none" stroke="#c53030" strokeWidth="4" strokeLinecap="round"
+            style={{ transition: 'd 0.05s linear' }}
+          />
 
           {/* Body/Suit */}
           <path d="M130 300 L90 400 L310 400 L270 300 Z" fill="#1e293b" /> {/* Jacket */}
@@ -126,7 +135,7 @@ export function AvatarHR({ className = "", audioAmplitude = 0 }: AvatarHRProps) 
       {/* Name Tag Overlay */}
       <div className="absolute bottom-4 left-4 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-lg text-slate-800 dark:text-white text-xs font-bold border border-slate-200 dark:border-slate-700 shadow-lg z-10 flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-        Chuyên viên AI HR
+        AI HR Specialist
       </div>
     </div>
   );

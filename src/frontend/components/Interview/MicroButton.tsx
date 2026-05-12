@@ -20,8 +20,8 @@ export const MicroButton = ({
   langLabel,
   isCompact = false,
 }: MicroButtonProps) => {
-  const isActive = status === "Đang xử lý" || status === "AI đang nói";
-  const isListening = status === "Đang nghe";
+  const isActive = status === "Processing" || status === "AI Speaking";
+  const isListening = status === "Listening";
 
   return (
     <div className="relative group z-10">
@@ -40,7 +40,7 @@ export const MicroButton = ({
         <span
           className={`${isCompact ? "text-[8px] mb-2" : "text-[10px] mb-6"} font-bold uppercase tracking-widest transition-colors ${isListening ? "text-red-400 animate-pulse" : "text-blue-400"}`}
         >
-          {isActive ? "BẤM ĐỂ DỪNG" : status}
+          {isActive ? "CLICK TO STOP" : status}
         </span>
 
         {isActive ? (

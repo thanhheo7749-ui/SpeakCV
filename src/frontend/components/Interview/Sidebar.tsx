@@ -101,30 +101,30 @@ export function Sidebar({
         ? {
             ...h,
             title: editTitle,
-            position: editTitle.replace("Phỏng vấn ", ""),
+            position: editTitle.replace("Interview ", ""),
           }
         : h,
     );
     setInterviewHistories(newHistories);
     setEditingId(null);
-    toast.success("Đổi tên thành công!");
+    toast.success("Renamed successfully!");
 
     try {
       await renameInterview(id, editTitle);
     } catch {
       // Rollback on failure
       setInterviewHistories(previousHistories);
-      toast.error("Lỗi khi đổi tên! Đã khôi phục lại.");
+      toast.error("Rename failed! Reverted.");
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa lịch sử này?")) return;
+    if (!confirm("Are you sure you want to delete this history?")) return;
     // Optimistic: remove item immediately
     const previousHistories = [...interviewHistories];
     const newHistories = interviewHistories.filter((h) => h.id !== id);
     setInterviewHistories(newHistories);
-    toast.success("Xóa thành công!");
+    toast.success("Deleted successfully!");
     if (currentHistoryId === id) {
       handleRetry();
     }
@@ -134,7 +134,7 @@ export function Sidebar({
     } catch {
       // Rollback on failure
       setInterviewHistories(previousHistories);
-      toast.error("Lỗi khi xóa! Đã khôi phục lại.");
+      toast.error("Delete failed! Reverted.");
     }
   };
 
@@ -174,7 +174,7 @@ export function Sidebar({
                   {myProfileData?.info?.avatar || myProfileData?.avatar ? (
                     <img
                       src={myProfileData?.info?.avatar || myProfileData?.avatar}
-                      alt={`Ảnh đại diện của ${myProfileData?.full_name || "người dùng"}`}
+                      alt={`Avatar of ${myProfileData?.full_name || "user"}`}
                       className="w-full h-full object-cover"
                       onError={(e) => {
                         const name = encodeURIComponent(
@@ -194,7 +194,7 @@ export function Sidebar({
                   <div className="flex text-[11px] items-center gap-1 mt-0.5 font-medium text-theme-text-secondary">
                     <Sparkles size={10} className="text-yellow-400" />
                     <span>
-                      Lượt tương tác:{" "}
+                      Interactions:{" "}
                       <span className="text-yellow-400 font-bold">
                         {tokens}
                       </span>{" "}
@@ -219,7 +219,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-4 py-2 text-sm text-theme-text hover:bg-theme-border hover:text-theme-accent rounded-lg flex items-center gap-3"
                   >
-                    <User size={16} /> Hồ sơ cá nhân
+                    <User size={16} /> My Profile
                   </button>
                   <button
                     onClick={() => {
@@ -228,7 +228,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-4 py-2 text-sm text-theme-text hover:bg-theme-border hover:text-cyan-400 rounded-lg flex items-center gap-3"
                   >
-                    <CreditCard size={16} /> Gói cước của tôi
+                    <CreditCard size={16} /> My Subscription
                   </button>
                   {isAdmin && (
                     <button
@@ -238,7 +238,7 @@ export function Sidebar({
                       }}
                       className="w-full text-left px-4 py-2 text-sm text-orange-400 hover:bg-theme-border rounded-lg flex items-center gap-3"
                     >
-                      <ShieldCheck size={16} /> Trang Quản Trị
+                      <ShieldCheck size={16} /> Admin Panel
                     </button>
                   )}
                   <button
@@ -248,7 +248,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-theme-border rounded-lg flex items-center gap-3 mt-1"
                   >
-                    <LogOut size={16} /> Đăng xuất
+                    <LogOut size={16} /> Log Out
                   </button>
                 </div>
               )}
@@ -258,7 +258,7 @@ export function Sidebar({
               onClick={() => router.push("/login")}
               className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 active:scale-95 transition-all"
             >
-              <LogIn size={18} /> Đăng nhập / Đăng ký
+              <LogIn size={18} /> Sign In / Sign Up
             </button>
           )}
         </div>
@@ -270,7 +270,7 @@ export function Sidebar({
             className="w-full flex items-center justify-between p-3 bg-theme-primary border border-theme-border hover:border-theme-text-secondary rounded-xl text-theme-text font-bold transition-colors"
           >
             <span className="flex items-center gap-2 text-sm">
-              <Briefcase size={18} className="text-yellow-500" /> Công cụ
+              <Briefcase size={18} className="text-yellow-500" /> Tools
             </span>
             {showToolsMenu ? (
               <ChevronUp size={16} className="text-slate-400" />
@@ -285,20 +285,20 @@ export function Sidebar({
                 onClick={() => toggleModal("cv", true)}
                 className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-yellow-400 rounded-lg flex items-center gap-3"
               >
-                <Sparkles size={16} /> Tạo CV (Demo)
+                <Sparkles size={16} /> Create CV (Demo)
               </button>
               <button
                 id="tour-step-cv"
                 onClick={() => toggleModal("review", true)}
                 className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-purple-400 rounded-lg flex items-center gap-3"
               >
-                <FileText size={16} /> Chấm điểm CV
+                <FileText size={16} /> Review CV
               </button>
               <button
                 onClick={() => toggleModal("makeover", true)}
                 className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-pink-400 rounded-lg flex items-center gap-3"
               >
-                <Wand2 size={16} /> Chỉnh sửa CV
+                <Wand2 size={16} /> Edit CV
               </button>
               {user && (
                 <>
@@ -307,13 +307,13 @@ export function Sidebar({
                     onClick={() => router.push("/dashboard")}
                     className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-blue-400 rounded-lg flex items-center gap-3"
                   >
-                    <BarChart3 size={16} /> Thống kê cá nhân
+                    <BarChart3 size={16} /> My Dashboard
                   </button>
                   <button
                     onClick={() => router.push("/questions")}
                     className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded-lg flex items-center gap-3"
                   >
-                    <HelpCircle size={16} /> Ngân hàng câu hỏi
+                    <HelpCircle size={16} /> Question Bank
                   </button>
                   <div className="border-t border-theme-border/50 my-1" />
                   <button
@@ -323,7 +323,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-indigo-400 rounded-lg flex items-center gap-3"
                   >
-                    <Camera size={16} /> Phỏng vấn Camera <span className="ml-auto text-[10px] bg-indigo-500/20 text-indigo-400 px-1.5 rounded">NEW</span>
+                    <Camera size={16} /> Camera Interview <span className="ml-auto text-[10px] bg-indigo-500/20 text-indigo-400 px-1.5 rounded">NEW</span>
                   </button>
                 </>
               )}
@@ -335,12 +335,12 @@ export function Sidebar({
         <div className="flex-1 overflow-y-auto custom-scrollbar relative">
           <div className="flex justify-between items-center sticky top-0 bg-theme-primary px-4 pt-4 pb-3 z-10 border-b border-theme-border/50">
             <h3 className="text-xs font-black text-theme-muted uppercase tracking-widest">
-              Lịch sử Luyện tập
+              Practice History
             </h3>
             <button
               onClick={handleRetry}
               className="text-blue-400 hover:text-white p-1.5 bg-blue-500/10 rounded-lg hover:bg-blue-500/20 transition-colors"
-              title="Bắt đầu bài phỏng vấn mới"
+              title="Start new interview"
             >
               <PlusCircle size={16} />
             </button>
@@ -370,10 +370,10 @@ export function Sidebar({
                     else olderItems.push(h);
                   });
 
-                  if (todayItems.length) groups.push({ label: "Hôm nay", items: todayItems });
-                  if (yesterdayItems.length) groups.push({ label: "Hôm qua", items: yesterdayItems });
-                  if (weekItems.length) groups.push({ label: "Tuần trước", items: weekItems });
-                  if (olderItems.length) groups.push({ label: "Cũ hơn", items: olderItems });
+                  if (todayItems.length) groups.push({ label: "Today", items: todayItems });
+                  if (yesterdayItems.length) groups.push({ label: "Yesterday", items: yesterdayItems });
+                  if (weekItems.length) groups.push({ label: "Last Week", items: weekItems });
+                  if (olderItems.length) groups.push({ label: "Older", items: olderItems });
 
                   return groups.map((group) => (
                     <div key={group.label} className="mb-3">
@@ -411,7 +411,7 @@ export function Sidebar({
                           className="font-bold text-sm truncate flex-1 text-theme-text group-hover:text-blue-400 transition-colors leading-snug"
                           title={h.title || h.position}
                         >
-                          {h.title || h.position || "Phỏng vấn mới"}
+                          {h.title || h.position || "New Interview"}
                         </span>
                       )}
 
@@ -449,11 +449,11 @@ export function Sidebar({
                               : "bg-theme-surface/80 text-theme-text-secondary border border-theme-border/50"
                           }`}
                         >
-                          {h.interview_type === "timed" ? "⚡ Áp lực" : "Tự do"}
+                          {h.interview_type === "timed" ? "⚡ Stress" : "Free"}
                         </span>
                         <span className="text-theme-muted">•</span>
                         <span>
-                          {new Date(h.created_at).toLocaleDateString("vi-VN")}
+                          {new Date(h.created_at).toLocaleDateString("en-US")}
                         </span>
                       </div>
 
@@ -464,7 +464,7 @@ export function Sidebar({
                             : "text-blue-400 opacity-0 group-hover:opacity-100"
                         }`}
                       >
-                        {currentHistoryId === h.id ? "Đang mở ●" : "Tiếp tục →"}
+                        {currentHistoryId === h.id ? "Active ●" : "Continue →"}
                       </span>
                     </div>
 
@@ -477,14 +477,14 @@ export function Sidebar({
                         <button
                           onClick={() => {
                             setEditTitle(
-                              h.title || h.position || "Phỏng vấn tự do",
+                              h.title || h.position || "Free Interview",
                             );
                             setEditingId(h.id);
                             setOpenMenuId(null);
                           }}
                           className="w-full text-left px-3 py-1.5 text-xs text-theme-text hover:bg-theme-border flex items-center gap-2"
                         >
-                          <Edit2 size={12} /> Đổi tên
+                          <Edit2 size={12} /> Rename
                         </button>
                         <button
                           onClick={() => {
@@ -493,7 +493,7 @@ export function Sidebar({
                           }}
                           className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-theme-border flex items-center gap-2"
                         >
-                          <Trash2 size={12} /> Xóa
+                          <Trash2 size={12} /> Delete
                         </button>
                       </div>
                     )}
@@ -506,15 +506,15 @@ export function Sidebar({
               </div>
             ) : (
               <div className="text-center text-theme-muted text-sm mt-10 italic">
-                Chưa có lịch sử nào.
+                No history yet.
                 <br />
-                Hãy bắt đầu bài test đầu tiên!
+                Start your first interview!
               </div>
             )
           ) : (
             <div className="text-center text-slate-600 text-sm mt-10">
               <LockIcon className="mx-auto mb-2 opacity-50" size={24} />
-              Đăng nhập để lưu lịch sử
+              Log in to save your history
             </div>
           )}
         </div>
@@ -524,17 +524,17 @@ export function Sidebar({
           <button
             onClick={() => toggleModal("settings", true)}
             className="flex-1 flex items-center justify-center gap-2 p-3 bg-theme-surface hover:bg-theme-border text-theme-text-secondary hover:text-theme-text rounded-xl transition-colors font-bold text-sm"
-            aria-label="Cài đặt"
+            aria-label="Settings"
           >
-            <Settings size={18} /> Cài đặt
+            <Settings size={18} /> Settings
           </button>
 
           <button
             onClick={() => handleOpenReport(false)}
             disabled={isGeneratingReport}
             className={`w-12 flex flex-shrink-0 items-center justify-center p-3 rounded-xl transition-all ${isGeneratingReport ? "bg-slate-700 text-slate-500 cursor-not-allowed" : "bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white"}`}
-            title="Kết thúc & Chấm điểm"
-            aria-label="Kết thúc và chấm điểm"
+            title="Finish & Score"
+            aria-label="Finish and score"
           >
             {isGeneratingReport ? (
               <div className="w-5 h-5 border-2 border-slate-500 border-t-white rounded-full animate-spin" />

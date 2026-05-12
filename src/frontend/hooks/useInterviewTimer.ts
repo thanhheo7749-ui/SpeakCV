@@ -29,7 +29,7 @@ export function useInterviewTimer({
   useEffect(() => {
     let interval: any;
     // Timer runs when the AI is not speaking/processing ("Ready" or "Listening" status)
-    const isUserTurn = status === "Sẵn sàng" || status === "Đang nghe";
+    const isUserTurn = status === "Ready" || status === "Listening";
     
     if (interviewType === "timed" && hasStarted && isUserTurn && timeLeft > 0) {
       interval = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);

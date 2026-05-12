@@ -30,7 +30,7 @@ export default function SettingsModal({
     if (show) {
       getJdTemplates()
         .then((data) => setTemplates(data.templates || []))
-        .catch((err) => console.log("Lỗi tải JD mẫu:", err));
+        .catch((err) => console.log("Error loading JD templates:", err));
     }
   }, [show]);
 
@@ -47,11 +47,11 @@ export default function SettingsModal({
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Cài đặt phỏng vấn">
+    <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Interview Settings">
       <div className="bg-slate-900 w-full max-w-xl rounded-3xl border border-slate-700 shadow-2xl overflow-hidden animate-in zoom-in-95">
         <div className="flex justify-between items-center px-6 py-4 border-b border-slate-800 bg-slate-800/50">
           <h2 className="text-xl font-bold flex items-center gap-2 text-white">
-            <Settings2 className="text-blue-400" /> Cài đặt Phỏng vấn
+            <Settings2 className="text-blue-400" /> Interview Settings
           </h2>
           <button
             onClick={onClose}
@@ -65,7 +65,7 @@ export default function SettingsModal({
           {/* MODE SETTINGS */}
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-              <Target size={16} /> Hình thức Phỏng vấn
+              <Target size={16} /> Interview Format
             </h3>
             <div className="flex gap-3">
               <button
@@ -76,7 +76,7 @@ export default function SettingsModal({
                     : "bg-slate-950 border-slate-700 text-slate-500 hover:border-slate-500"
                 }`}
               >
-                Tự do
+                Free
               </button>
               <button
                 onClick={() => setInterviewType("timed")}
@@ -86,7 +86,7 @@ export default function SettingsModal({
                     : "bg-slate-950 border-slate-700 text-slate-500 hover:border-slate-500"
                 }`}
               >
-                Áp lực (Tính giờ)
+                Stress (Timed)
               </button>
             </div>
 
@@ -96,10 +96,10 @@ export default function SettingsModal({
                 <div>
                   <div className="flex justify-between mb-2">
                     <label className="text-sm font-medium text-slate-300">
-                      Giới hạn số câu hỏi
+                      Question Limit
                     </label>
                     <span className="text-yellow-400 font-bold">
-                      {questionLimit} câu
+                      {questionLimit} questions
                     </span>
                   </div>
                   <input
@@ -114,10 +114,10 @@ export default function SettingsModal({
                 <div>
                   <div className="flex justify-between mb-2">
                     <label className="text-sm font-medium text-slate-300 flex items-center gap-1">
-                      <Clock size={14} /> Thời gian trả lời / câu
+                      <Clock size={14} /> Time per Question
                     </label>
                     <span className="text-red-400 font-bold">
-                      {timeLimit} giây
+                      {timeLimit}s
                     </span>
                   </div>
                   <input
@@ -139,13 +139,13 @@ export default function SettingsModal({
           {/* AI CONFIGURATION */}
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-              <Sliders size={16} /> Cấu hình AI
+              <Sliders size={16} /> AI Configuration
             </h3>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm text-slate-400 mb-1 block">
-                  Giọng đọc AI
+                  AI Voice
                 </label>
                 <select
                   className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white outline-none focus:border-blue-500"
@@ -153,28 +153,28 @@ export default function SettingsModal({
                   onChange={(e) => setVoice(e.target.value)}
                 >
                   <option value="en-US-AndrewMultilingualNeural">
-                    Tiếng Anh (Andrew - Nam)
+                    English (Andrew - Male)
                   </option>
                   <option value="vi-VN-HoaiMyNeural">
-                    Tiếng Việt (Hoài My - Nữ)
+                    Vietnamese (Hoài My - Female)
                   </option>
                   <option value="vi-VN-NamMinhNeural">
-                    Tiếng Việt (Nam Minh - Nam)
+                    Vietnamese (Nam Minh - Male)
                   </option>
                 </select>
               </div>
               <div>
                 <label className="text-sm text-slate-400 mb-1 block">
-                  Phong cách hỏi
+                  Interview Style
                 </label>
                 <select
                   className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white outline-none focus:border-blue-500"
                   value={mode}
                   onChange={(e) => setMode(e.target.value)}
                 >
-                  <option value="general">Thân thiện, tổng quan</option>
-                  <option value="technical">Kỹ thuật, chuyên sâu</option>
-                  <option value="behavioral">Tình huống (Behavioral)</option>
+                  <option value="general">Friendly, General</option>
+                  <option value="technical">Technical, In-depth</option>
+                  <option value="behavioral">Behavioral (Situational)</option>
                 </select>
               </div>
             </div>
@@ -183,7 +183,7 @@ export default function SettingsModal({
               <div className="flex items-center justify-between">
                 <label className="text-sm font-bold text-slate-300 flex items-center gap-2">
                   <Briefcase size={16} className="text-yellow-500" />
-                  Mô tả công việc (JD)
+                  Job Description (JD)
                 </label>
               </div>
 
@@ -194,9 +194,9 @@ export default function SettingsModal({
                 defaultValue=""
               >
                 <option value="" disabled>
-                  -- Chọn JD mẫu có sẵn (Tùy chọn) --
+                  -- Select a JD template (Optional) --
                 </option>
-                <option value="">Tự nhập</option>
+                <option value="">Custom Input</option>
                 {templates.map((tpl) => (
                   <option key={tpl.id} value={tpl.id}>
                     {tpl.title}
@@ -207,7 +207,7 @@ export default function SettingsModal({
               {/* Textarea */}
               <textarea
                 className="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg text-white h-32 outline-none focus:border-yellow-500 custom-scrollbar text-sm leading-relaxed placeholder:text-slate-600"
-                placeholder="Dán nội dung JD vào đây hoặc chọn từ mẫu có sẵn ở trên để AI phỏng vấn sát thực tế nhất..."
+                placeholder="Paste JD content here or select from templates above for more relevant AI questions..."
                 value={jd}
                 onChange={(e) => setJd(e.target.value)}
               />
@@ -219,7 +219,7 @@ export default function SettingsModal({
             onClick={onClose}
             className="bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded-xl text-white font-bold transition-all shadow-lg shadow-blue-600/20"
           >
-            Lưu Cài Đặt
+            Save Settings
           </button>
         </div>
       </div>

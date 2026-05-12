@@ -36,7 +36,7 @@ export function TimerDisplay({
   return (
     <div className="mt-4 flex gap-4 items-center animate-in slide-in-from-top-4">
       <div className="px-5 py-2 bg-slate-800 border border-slate-700 rounded-full text-sm font-bold flex items-center gap-2 text-slate-300 shadow-lg">
-        <Target size={16} className="text-blue-400" /> Câu:{" "}
+        <Target size={16} className="text-blue-400" /> Q:{" "}
         <span className="text-white">
           {questionCount}/{questionLimit}
         </span>

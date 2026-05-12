@@ -9,8 +9,8 @@ import { chatWithAI } from "@/services/api";
 import toast from "react-hot-toast";
 
 export const useChat = () => {
-  const [status, setStatus] = useState("Sẵn sàng");
-  const [aiText, setAiText] = useState("Chào bạn, tôi là AI Interviewer. Bạn đã sẵn sàng chưa?");
+  const [status, setStatus] = useState("Ready");
+  const [aiText, setAiText] = useState("Hello, I'm your AI Interviewer. Are you ready?");
   const [history, setHistory] = useState("");
   const [chatHistory, setChatHistory] = useState<any[]>([]);
   const abortCtrl = useRef<AbortController | null>(null);
@@ -24,8 +24,8 @@ export const useChat = () => {
   ) => {
     if (!userText.trim()) return;
 
-    setStatus("Đang xử lý");
-    setHistory(prev => prev + `\nỨng viên: ${userText}`);
+    setStatus("Processing");
+    setHistory(prev => prev + `\nCandidate: ${userText}`);
     
     const currentChatHistory = [...chatHistory];
     setChatHistory(prev => [...prev, { role: "user", content: userText }]);
@@ -38,11 +38,11 @@ export const useChat = () => {
       const res = await chatWithAI(userText, jd, voice, mode, currentChatHistory, abortCtrl.current.signal, lang);
       
       if (res.status === 429) {
-        toast.error("Bạn đã dùng hết số lượt miễn phí. Vui lòng đăng nhập để tiếp tục!", {
+        toast.error("You've used all free interactions. Please log in to continue!", {
           duration: 5000,
           position: "top-center"
         });
-        setStatus("Sẵn sàng");
+        setStatus("Ready");
         return;
       }
 
@@ -59,10 +59,10 @@ export const useChat = () => {
 
       const blob = await res.blob();
       if (blob.size > 0) {
-        setStatus("AI đang nói");
+        setStatus("AI Speaking");
         onAudioReceived(blob); 
       } else {
-        setStatus("Sẵn sàng");
+        setStatus("Ready");
       }
 
       // Automatically refresh tokens on successful AI reply
@@ -71,7 +71,7 @@ export const useChat = () => {
     } catch (e: any) {
       if (e.name !== 'AbortError') {
         toast.error("Connection error or server overloaded!");
-        setStatus("Sẵn sàng");
+        setStatus("Ready");
       }
     }
   };
@@ -79,21 +79,21 @@ export const useChat = () => {
   const resetChat = () => {
     setHistory("");
     setChatHistory([]);
-    setAiText("Bắt đầu lại nhé. Bạn hãy giới thiệu bản thân đi!");
-    setStatus("Sẵn sàng");
+    setAiText("Let's start over. Please introduce yourself!");
+    setStatus("Ready");
     if (abortCtrl.current) abortCtrl.current.abort();
   };
 
   const interrupt = () => {
       if (abortCtrl.current) abortCtrl.current.abort();
-      setStatus("Sẵn sàng");
+      setStatus("Ready");
   };
 
   const loadSession = (historyStr: string, lastQuestion: string, initialChatHistory: any[] = []) => {
     setHistory(historyStr);
     setChatHistory(initialChatHistory);
     setAiText(lastQuestion);
-    setStatus("Sẵn sàng");
+    setStatus("Ready");
   };
 
   return { 

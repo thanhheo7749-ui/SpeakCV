@@ -6,12 +6,13 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 
-export const useMicrophone = (lang: string = "vi-VN") => {
+export const useMicrophone = (lang: string = "en-US") => {
   const [text, setText] = useState("");
   const [temp, setTemp] = useState(""); 
   const [isListening, setIsListening] = useState(false);
   
   const recognitionRef = useRef<any>(null); 
+  const shouldRestartRef = useRef(false);
 
   // Initialize the browser's speech recognition instance
   useEffect(() => {
@@ -22,6 +23,7 @@ export const useMicrophone = (lang: string = "vi-VN") => {
         recognition.continuous = true;
         recognition.interimResults = true;
         recognition.lang = lang;
+        recognition.maxAlternatives = 3; // Consider more alternatives for better accuracy
 
         recognition.onresult = (event: any) => {
           let finalTxt = "";
@@ -29,6 +31,7 @@ export const useMicrophone = (lang: string = "vi-VN") => {
 
           for (let i = event.resultIndex; i < event.results.length; ++i) {
             if (event.results[i].isFinal) {
+              // Pick the highest-confidence alternative
               finalTxt += event.results[i][0].transcript;
             } else {
               interimTxt += event.results[i][0].transcript;
@@ -44,6 +47,17 @@ export const useMicrophone = (lang: string = "vi-VN") => {
         };
 
         recognition.onend = () => {
+          // Auto-restart if the user hasn't explicitly stopped
+          // (Chrome cuts off recognition after ~60s of silence or pauses)
+          if (shouldRestartRef.current) {
+            try {
+              recognition.start();
+              return; // Don't set isListening to false
+            } catch (e) {
+              // If restart fails, fall through to cleanup
+            }
+          }
+          
           setIsListening(false);
           // Flush remaining interim text into the main chat
           setTemp((prevTemp) => {
@@ -55,7 +69,10 @@ export const useMicrophone = (lang: string = "vi-VN") => {
         };
 
         recognition.onerror = (event: any) => {
+          // "no-speech" is common and not a real error - just keep going
+          if (event.error === "no-speech") return;
           console.error("Mic error:", event.error);
+          shouldRestartRef.current = false;
           setIsListening(false);
         };
 
@@ -67,6 +84,7 @@ export const useMicrophone = (lang: string = "vi-VN") => {
   const startRecording = () => {
     if (recognitionRef.current) {
       try {
+        shouldRestartRef.current = true;
         recognitionRef.current.start();
         setIsListening(true);
         setTemp("");
@@ -79,6 +97,7 @@ export const useMicrophone = (lang: string = "vi-VN") => {
   };
 
   const stopRecording = () => {
+    shouldRestartRef.current = false;
     if (recognitionRef.current && isListening) {
       recognitionRef.current.stop();
     }

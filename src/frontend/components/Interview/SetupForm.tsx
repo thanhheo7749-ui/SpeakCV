@@ -18,7 +18,7 @@ interface SetupFormProps {
 export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
   const handleStart = () => {
     if (config.interviewType === "timed" && !config.position.trim()) {
-      toast.error("Vui lòng nhập Vị trí ứng tuyển để AI biết bề hỏi nhé!");
+      toast.error("Please enter the position you're applying for!");
       return;
     }
     onStart();
@@ -28,31 +28,31 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
     <div className="mt-8 bg-slate-900/80 p-8 rounded-3xl border border-slate-700 w-full max-w-2xl shadow-2xl animate-in zoom-in flex flex-col gap-5">
       <div className="text-center mb-2">
         <h2 className="text-2xl font-black text-white flex items-center justify-center gap-2">
-          <Briefcase className="text-blue-400" /> Thiết Lập Bối Cảnh
+          <Briefcase className="text-blue-400" /> Interview Setup
         </h2>
         <p className="text-slate-400 text-sm mt-2">
-          Cung cấp thông tin để AI đưa ra câu hỏi sát thực tế nhất
+          Provide context for the AI to ask the most relevant questions
         </p>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="text-xs font-bold text-slate-400 uppercase block mb-2">
-            Vị trí ứng tuyển *
+            Position *
           </label>
           <input
             className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white focus:border-red-500 outline-none"
-            placeholder="VD: Frontend Dev..."
+            placeholder="E.g.: Frontend Dev..."
             value={config.position}
             onChange={(e) => setConfig({ ...config, position: e.target.value })}
           />
         </div>
         <div>
           <label className="text-xs font-bold text-slate-400 uppercase block mb-2">
-            Tên Công ty
+            Company Name
           </label>
           <input
             className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white focus:border-red-500 outline-none"
-            placeholder="VD: FPT..."
+            placeholder="E.g.: Google..."
             value={config.company}
             onChange={(e) => setConfig({ ...config, company: e.target.value })}
           />
@@ -60,11 +60,11 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
       </div>
       <div>
         <label className="text-xs font-bold text-slate-400 uppercase block mb-2">
-          Mô tả công việc (JD)
+          Job Description (JD)
         </label>
         <textarea
           className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white h-24 focus:border-red-500 outline-none custom-scrollbar"
-          placeholder="Dán nội dung JD vào đây..."
+          placeholder="Paste the JD content here..."
           value={config.jd}
           onChange={(e) => setConfig({ ...config, jd: e.target.value })}
         />
@@ -74,7 +74,7 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
         onClick={handleStart}
         className="mt-4 bg-red-600 hover:bg-red-500 text-white font-black py-4 px-8 rounded-xl text-lg shadow-[0_0_20px_rgba(220,38,38,0.3)] active:scale-95 transition-all flex items-center justify-center gap-3"
       >
-        <Play fill="currentColor" size={20} /> VÀO PHỎNG VẤN NGAY!
+        <Play fill="currentColor" size={20} /> START INTERVIEW!
       </button>
     </div>
   );

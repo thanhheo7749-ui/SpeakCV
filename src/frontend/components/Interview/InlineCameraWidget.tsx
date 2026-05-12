@@ -8,12 +8,14 @@ interface InlineCameraWidgetProps {
   onClose: () => void;
   audioElement?: HTMLAudioElement | null;
   isPlayingAudio: boolean;
+  isStressMode?: boolean;
 }
 
 export function InlineCameraWidget({
   onClose,
   audioElement,
   isPlayingAudio,
+  isStressMode = false,
 }: InlineCameraWidgetProps) {
   const [isMobile, setIsMobile] = useState(false);
   
@@ -29,14 +31,16 @@ export function InlineCameraWidget({
 
   return (
     <div className="relative w-full max-w-4xl mx-auto h-[250px] md:h-[300px] bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex md:flex-row flex-col animate-in slide-in-from-top-10 fade-in duration-300 mb-2">
-      {/* Close Button */}
-      <button 
-        onClick={onClose}
-        className="absolute top-3 right-3 z-50 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white backdrop-blur-md transition-colors"
-        aria-label="Đóng Camera"
-      >
-        <X size={16} />
-      </button>
+      {/* Close Button (hidden in Stress Mode) */}
+      {!isStressMode && (
+        <button 
+          onClick={onClose}
+          className="absolute top-3 right-3 z-50 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center text-white backdrop-blur-md transition-colors"
+          aria-label="Close Camera"
+        >
+          <X size={16} />
+        </button>
+      )}
 
       {/* Main Content Area */}
       {isMobile ? (
