@@ -60,7 +60,7 @@ export function InlineCameraWidget({
           </div>
           <div className="flex-1 bg-gradient-to-b from-slate-800 to-slate-900 relative">
             <AvatarHR 
-              className="w-full h-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 scale-125" 
+              className="w-full h-full" 
               audioAmplitude={amplitude}
             />
           </div>

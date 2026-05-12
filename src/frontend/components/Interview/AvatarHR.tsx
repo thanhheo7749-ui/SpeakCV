@@ -39,8 +39,9 @@ export function AvatarHR({ className = "", audioAmplitude = 0 }: AvatarHRProps) 
     return () => clearTimeout(timeoutId);
   }, []);
 
-  // Map audio amplitude to mouth scale Y (min 0.1 to max 1.0)
-  const mouthScaleY = Math.max(0.1, Math.min(1.0, audioAmplitude));
+  // Map audio amplitude to mouth scale Y (min 0.1 to max 2.0)
+  // Multiply audioAmplitude by 2.5 to make the mouth open wider when talking
+  const mouthScaleY = Math.max(0.1, Math.min(2.0, audioAmplitude * 2.5));
   
   // A subtle breathing effect based on time
   const [breathingScale, setBreathingScale] = useState(1);
@@ -68,12 +69,12 @@ export function AvatarHR({ className = "", audioAmplitude = 0 }: AvatarHRProps) 
       
       {/* Avatar Container with breathing animation */}
       <div 
-        className="w-full max-w-sm aspect-square relative z-10 transition-transform duration-75 ease-in-out"
+        className="h-[120%] max-h-[400px] aspect-square relative z-10 transition-transform duration-75 ease-in-out"
         style={{ transform: `scale(${breathingScale}) translateY(${(1 - breathingScale) * 100}px)` }}
       >
         <svg viewBox="0 0 400 400" className="w-full h-full drop-shadow-2xl">
           {/* Base Head/Face */}
-          <rect x="130" y="250" width="140" height="80" rx="40" fill="#fcdbb3" /> {/* Neck */}
+          <rect x="160" y="250" width="80" height="80" rx="20" fill="#fcdbb3" /> {/* Neck */}
           <path d="M120 180 Q120 300 200 300 Q280 300 280 180 Q280 80 200 80 Q120 80 120 180 Z" fill="#ffe0bd" /> {/* Face Base */}
           
           {/* Ears */}

@@ -151,7 +151,7 @@ export function InterviewLayout({
               />
             </div>
           )}
-          <div className={`relative group z-10 animate-in zoom-in transition-all ${isCameraModeOpen ? 'mt-2' : 'mt-2 md:mt-10'}`}>
+          <div className={`relative group z-10 animate-in zoom-in transition-all ${isCameraModeOpen ? 'mt-2 mb-8' : 'mt-2 mb-12 md:mt-10'}`}>
             <MicroButton
               status={status}
               onClick={onMicClick}
