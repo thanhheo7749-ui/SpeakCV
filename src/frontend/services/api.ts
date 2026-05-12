@@ -16,11 +16,19 @@ export async function apiRequest(url: string, options?: RequestInit): Promise<Re
   return res;
 }
 
-export const chatWithAI = async (text: string, jd: string, voice: string, mode: string, chatHistory: any[], signal: AbortSignal) => {
+export const chatWithAI = async (
+  text: string,
+  jd: string,
+  voice: string,
+  mode: string,
+  chatHistory: any[],
+  signal: AbortSignal,
+  lang: string = "vi"
+) => {
   const res = await fetch(`${API_URL}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_text: text, jd_text: jd, voice_id: voice, mode: mode, chat_history: chatHistory }),
+    body: JSON.stringify({ user_text: text, jd_text: jd, voice_id: voice, lang, mode: mode, chat_history: chatHistory }),
     signal: signal
   });
   if (!res.ok) throw new Error("API Error");

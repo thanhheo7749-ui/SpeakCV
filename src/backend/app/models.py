@@ -40,6 +40,7 @@ class ChatRequest(BaseModel):
     user_text: str
     jd_text: str = "" 
     voice_id: str = "en-US-AndrewMultilingualNeural"
+    lang: str = "vi"
     mode: str = "general"
     chat_history: list = []
 

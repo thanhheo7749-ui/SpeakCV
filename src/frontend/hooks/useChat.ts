@@ -34,7 +34,8 @@ export const useChat = () => {
     abortCtrl.current = new AbortController();
 
     try {
-      const res = await chatWithAI(userText, jd, voice, mode, currentChatHistory, abortCtrl.current.signal);
+      const lang = voice?.toLowerCase().startsWith("en-") ? "en" : "vi";
+      const res = await chatWithAI(userText, jd, voice, mode, currentChatHistory, abortCtrl.current.signal, lang);
       
       if (res.status === 429) {
         toast.error("Bạn đã dùng hết số lượt miễn phí. Vui lòng đăng nhập để tiếp tục!", {
