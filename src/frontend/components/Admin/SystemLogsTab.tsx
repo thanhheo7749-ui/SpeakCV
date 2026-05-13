@@ -32,7 +32,7 @@ export function SystemLogsTab() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Lỗi lấy logs:", err);
+        console.error("Error fetching logs:", err);
         setLoading(false);
       });
   }, []);
@@ -41,7 +41,7 @@ export function SystemLogsTab() {
     return (
       <div className="flex justify-center items-center h-64 text-slate-400">
         <Loader2 className="animate-spin mr-3 text-blue-500" size={28} />
-        Đang tải System Logs...
+        Loading System Logs...
       </div>
     );
   }
@@ -55,7 +55,7 @@ export function SystemLogsTab() {
             System Logs
           </h2>
           <p className="text-slate-400 mt-2 text-sm font-medium">
-            Lịch sử toàn bộ cuộc phỏng vấn trên hệ thống SpeakCV
+            Complete interview history across the SpeakCV system
           </p>
         </div>
       </div>
@@ -65,11 +65,11 @@ export function SystemLogsTab() {
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-800/80 text-slate-300 font-bold uppercase text-xs">
               <tr>
-                <th className="px-6 py-5">Người dùng</th>
-                <th className="px-6 py-5">Vị trí Phỏng vấn</th>
-                <th className="px-6 py-5">Ngày tạo</th>
-                <th className="px-6 py-5">Điểm</th>
-                <th className="px-6 py-5 text-right">Hành động</th>
+                <th className="px-6 py-5">User</th>
+                <th className="px-6 py-5">Interview Position</th>
+                <th className="px-6 py-5">Created At</th>
+                <th className="px-6 py-5">Score</th>
+                <th className="px-6 py-5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
@@ -108,7 +108,7 @@ export function SystemLogsTab() {
                     <button
                       onClick={() => setSelectedLog(log)}
                       className="p-2 bg-slate-800 hover:bg-blue-600 hover:text-white text-slate-300 rounded-lg transition-all shadow hover:shadow-blue-500/20"
-                      title="Xem chi tiết"
+                      title="View details"
                     >
                       <Eye size={18} />
                     </button>
@@ -118,7 +118,7 @@ export function SystemLogsTab() {
               {logs.length === 0 && (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-500">
-                    Chưa có lịch sử phỏng vấn nào.
+                    No interview history found.
                   </td>
                 </tr>
               )}
@@ -134,10 +134,10 @@ export function SystemLogsTab() {
             <div className="p-6 border-b border-slate-800 bg-slate-800/30 flex justify-between items-center">
               <div>
                 <h3 className="text-xl font-bold text-white mb-1">
-                  Đoạn chat: {selectedLog.user_name}
+                  Chat transcript: {selectedLog.user_name}
                 </h3>
                 <p className="text-sm border text-blue-400 border-blue-500/30 bg-blue-500/10 inline-block px-2 py-0.5 rounded-md">
-                  Vị trí: {selectedLog.position}
+                  Position: {selectedLog.position}
                 </p>
               </div>
               <button
@@ -191,7 +191,7 @@ export function SystemLogsTab() {
                 ))
               ) : (
                 <div className="text-center text-slate-500 py-10">
-                  Không tìm thấy chi tiết đoạn chat.
+                  Chat transcript details not found.
                 </div>
               )}
             </div>

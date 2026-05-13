@@ -73,33 +73,33 @@ export function OverviewTab({ stats }: { stats: any }) {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 space-y-8">
       <h2 className="text-3xl font-bold text-white">
-        Bảng Điều Khiển Hệ Thống
+        System Dashboard
       </h2>
 
       {/* Stat Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         <StatCard
-          icon={Users} label="Tổng Ứng Viên"
+          icon={Users} label="Total Candidates"
           value={stats?.total_users || 0}
           color="text-blue-400" bgColor="bg-blue-500/10" borderColor="border-slate-700 hover:border-blue-500/50"
         />
         <StatCard
-          icon={Mic} label="Lượt Phỏng Vấn"
+          icon={Mic} label="Interview Sessions"
           value={stats?.total_interviews || 0}
           color="text-emerald-400" bgColor="bg-emerald-500/10" borderColor="border-slate-700 hover:border-emerald-500/50"
         />
         <StatCard
-          icon={Cpu} label="AI Tương Tác"
+          icon={Cpu} label="AI Interactions"
           value={(stats?.total_tokens || 0).toLocaleString()}
           color="text-purple-400" bgColor="bg-purple-500/10" borderColor="border-slate-700 hover:border-purple-500/50"
         />
         <StatCard
-          icon={Crown} label="Thành viên Pro"
+          icon={Crown} label="Pro Members"
           value={stats?.pro_users || 0}
           color="text-yellow-400" bgColor="bg-yellow-500/10" borderColor="border-slate-700 hover:border-yellow-500/50"
         />
         <StatCard
-          icon={HelpCircle} label="Câu hỏi chờ duyệt"
+          icon={HelpCircle} label="Pending Questions"
           value={stats?.pending_questions || 0}
           color="text-orange-400" bgColor="bg-orange-500/10" borderColor="border-slate-700 hover:border-orange-500/50"
         />
@@ -109,10 +109,10 @@ export function OverviewTab({ stats }: { stats: any }) {
       <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-2xl p-6 shadow-xl">
         <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-6">
           <TrendingUp size={20} className="text-blue-400" />
-          Lượt phỏng vấn 7 ngày gần đây
+          Interview sessions in last 7 days
         </h3>
         <div className="h-64">
-          <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-500">Đang tải biểu đồ...</div>}>
+          <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-500">Loading chart...</div>}>
             <LazyResponsiveContainer width="100%" height="100%">
               <LazyBarChart data={interviewsByDay} barSize={36}>
                 <LazyCartesianGrid strokeDasharray="3 3" stroke="#334155" />
@@ -121,7 +121,7 @@ export function OverviewTab({ stats }: { stats: any }) {
                 <LazyTooltip
                   contentStyle={{ background: "#1e293b", border: "1px solid #475569", borderRadius: "12px", color: "#e2e8f0" }}
                   labelStyle={{ color: "#94a3b8" }}
-                  formatter={(value: any) => [`${value} lượt`, "Phỏng vấn"]}
+                  formatter={(value: any) => [`${value} sessions`, "Interview"]}
                 />
                 <LazyBar dataKey="count" fill="#3b82f6" radius={[6, 6, 0, 0]} />
               </LazyBarChart>
@@ -136,10 +136,10 @@ export function OverviewTab({ stats }: { stats: any }) {
         <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-2xl p-6 shadow-xl">
           <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-5">
             <Trophy size={20} className="text-yellow-400" />
-            Top Ứng Viên Tích Cực
+            Most Active Candidates
           </h3>
           {topUsers.length === 0 ? (
-            <p className="text-slate-500 text-sm text-center py-8">Chưa có dữ liệu</p>
+            <p className="text-slate-500 text-sm text-center py-8">No data yet</p>
           ) : (
             <div className="space-y-3">
               {topUsers.map((u: any, i: number) => (
@@ -173,10 +173,10 @@ export function OverviewTab({ stats }: { stats: any }) {
         <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-2xl p-6 shadow-xl">
           <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-5">
             <Clock size={20} className="text-emerald-400" />
-            Hoạt Động Gần Đây
+            Recent Activity
           </h3>
           {recentInterviews.length === 0 ? (
-            <p className="text-slate-500 text-sm text-center py-8">Chưa có dữ liệu</p>
+            <p className="text-slate-500 text-sm text-center py-8">No data yet</p>
           ) : (
             <div className="space-y-3">
               {recentInterviews.map((iv: any) => (
@@ -185,7 +185,7 @@ export function OverviewTab({ stats }: { stats: any }) {
                     <div className="min-w-0">
                       <p className="text-white font-semibold text-sm truncate">{iv.user_name}</p>
                       <p className="text-slate-400 text-xs truncate mt-0.5">
-                        {iv.position || iv.title || "Phỏng vấn"}
+                        {iv.position || iv.title || "Interview"}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
