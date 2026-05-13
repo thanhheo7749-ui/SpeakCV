@@ -223,6 +223,14 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
     # Add context about position and mode
     base_prompt += f"\n\nInterview Position: {request.jd_text}\nInterview Mode: {request.mode}"
 
+    # Always enforce response language from current settings.
+    # This prevents DB-configured system prompts (often Vietnamese) from
+    # unintentionally overriding the selected AI voice/language.
+    if is_english:
+        base_prompt += "\n\n[LANGUAGE POLICY] You MUST respond in natural English only. Do not use Vietnamese."
+    else:
+        base_prompt += "\n\n[CHÍNH SÁCH NGÔN NGỮ] Bạn PHẢI trả lời bằng tiếng Việt tự nhiên. Không dùng tiếng Anh."
+
     # === STEP 2: Build cognitive architecture rules ===
     if is_english:
         cognitive_rules = f"""
