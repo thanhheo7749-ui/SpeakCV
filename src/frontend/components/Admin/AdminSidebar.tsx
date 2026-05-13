@@ -35,6 +35,11 @@ export function AdminSidebar({
   onClose,
 }: AdminSidebarProps) {
   const router = useRouter();
+
+  const handleTabClick = (tab: string) => {
+    setActiveTab(tab);
+    router.push(`/admin?tab=${tab}`);
+  };
   const [unreadCount, setUnreadCount] = useState(0);
   const [pendingQCount, setPendingQCount] = useState(0);
 
@@ -105,7 +110,7 @@ export function AdminSidebar({
 
         <div className="flex-1 space-y-2 overflow-y-auto custom-scrollbar">
           <button
-            onClick={() => setActiveTab("overview")}
+            onClick={() => handleTabClick("overview")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "overview"
                 ? "bg-blue-600/20 border border-blue-500/30 text-blue-400 shadow-lg shadow-blue-900/20"
@@ -116,7 +121,7 @@ export function AdminSidebar({
           </button>
 
           <button
-            onClick={() => setActiveTab("users")}
+            onClick={() => handleTabClick("users")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "users"
                 ? "bg-blue-600/20 border border-blue-500/30 text-blue-400 shadow-lg shadow-blue-900/20"
@@ -127,7 +132,7 @@ export function AdminSidebar({
           </button>
 
           <button
-            onClick={() => setActiveTab("logs")}
+            onClick={() => handleTabClick("logs")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "logs"
                 ? "bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-900/20"
@@ -138,7 +143,7 @@ export function AdminSidebar({
           </button>
 
           <button
-            onClick={() => setActiveTab("transactions")}
+            onClick={() => handleTabClick("transactions")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "transactions"
                 ? "bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 shadow-lg shadow-cyan-900/20"
@@ -149,7 +154,7 @@ export function AdminSidebar({
           </button>
 
           <button
-            onClick={() => setActiveTab("config")}
+            onClick={() => handleTabClick("config")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "config"
                 ? "bg-purple-500/20 border border-purple-500/30 text-purple-400 shadow-lg shadow-purple-900/20"
@@ -160,7 +165,7 @@ export function AdminSidebar({
           </button>
 
           <button
-            onClick={() => setActiveTab("templates")}
+            onClick={() => handleTabClick("templates")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "templates"
                 ? "bg-yellow-500/20 border border-yellow-500/30 text-yellow-400 shadow-lg shadow-yellow-900/20"
@@ -171,7 +176,7 @@ export function AdminSidebar({
           </button>
 
           <button
-            onClick={() => setActiveTab("support")}
+            onClick={() => handleTabClick("support")}
             className={`w-full flex items-center justify-between px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "support"
                 ? "bg-pink-500/20 border border-pink-500/30 text-pink-400 shadow-lg shadow-pink-900/20"
@@ -189,7 +194,7 @@ export function AdminSidebar({
           </button>
 
           <button
-            onClick={() => setActiveTab("questions")}
+            onClick={() => handleTabClick("questions")}
             className={`w-full flex items-center justify-between px-4 py-3 rounded-xl font-bold transition-all ${
               activeTab === "questions"
                 ? "bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 shadow-lg shadow-emerald-900/20"

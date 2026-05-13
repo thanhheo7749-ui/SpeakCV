@@ -19,9 +19,12 @@ google-auth
 requests
 
 # 5. CV & AI Processing
-PyPDF2            
-pdfplumber        
-python-docx       
-openai            
-google-generativeai 
+PyPDF2
+pdfplumber
+python-docx
+openai
+google-generativeai
 edge-tts
+
+# 6. Knowledge Graph & Analysis
+networkx

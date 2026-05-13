@@ -31,6 +31,29 @@ export default function AdminPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
+    const validTabs = new Set([
+      "overview",
+      "users",
+      "logs",
+      "transactions",
+      "config",
+      "templates",
+      "support",
+      "questions",
+    ]);
+
+    const syncTabFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab") || "overview";
+      setActiveTab(validTabs.has(tab) ? tab : "overview");
+    };
+
+    syncTabFromUrl();
+    window.addEventListener("popstate", syncTabFromUrl);
+    return () => window.removeEventListener("popstate", syncTabFromUrl);
+  }, []);
+
+  useEffect(() => {
     getAdminDashboard()
       .then((res) => {
         setData(res);

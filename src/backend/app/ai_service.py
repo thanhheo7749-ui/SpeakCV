@@ -15,7 +15,9 @@ load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-OPENAI_BASE_URL = "https://newapi.ccfilm.online/v1/chat/completions"
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+OPENAI_MODEL_GPT4O_MINI = os.getenv("OPENAI_MODEL_GPT4O_MINI", "gpt-4o-mini")
+OPENAI_MODEL_GPT4O = os.getenv("OPENAI_MODEL_GPT4O", "gpt-4o")
 
 # --- Model mapping: OpenAI model names → Gemini equivalents ---
 GEMINI_MODEL_MAP = {
@@ -89,12 +91,17 @@ def _call_gemini(messages, model, temperature, max_tokens, response_format=None,
 
 def _call_openai(messages, model, temperature, max_tokens, response_format=None, timeout=90):
     """Call the fallback OpenAI-compatible API."""
+    routed_model = {
+        "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
+        "gpt-4o": OPENAI_MODEL_GPT4O,
+    }.get(model, model)
+
     headers = {
         "Authorization": f"Bearer {OPENAI_API_KEY}",
         "Content-Type": "application/json"
     }
     data = {
-        "model": model,
+        "model": routed_model,
         "messages": messages,
         "temperature": temperature,
     }
@@ -103,7 +110,7 @@ def _call_openai(messages, model, temperature, max_tokens, response_format=None,
     if response_format:
         data["response_format"] = response_format
 
-    res = requests.post(OPENAI_BASE_URL, headers=headers, json=data, timeout=timeout)
+    res = requests.post(f"{OPENAI_BASE_URL.rstrip('/')}/chat/completions", headers=headers, json=data, timeout=timeout)
 
     if res.status_code == 200:
         return res.json()["choices"][0]["message"]["content"]
@@ -138,7 +145,11 @@ def call_ai_chat(
     # --- Fallback to OpenAI ---
     if OPENAI_API_KEY:
         try:
-            print(f"🔄 Falling back to OpenAI ({model})...")
+            routed_model = {
+                "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
+                "gpt-4o": OPENAI_MODEL_GPT4O,
+            }.get(model, model)
+            print(f"🔄 Falling back to OpenAI ({routed_model})...")
             result = _call_openai(messages, model, temperature, max_tokens, response_format, timeout)
             print(f"✅ OpenAI responded successfully.")
             return result
@@ -202,19 +213,23 @@ def call_ai_chat_stream(
     # --- Fallback to OpenAI streaming ---
     if OPENAI_API_KEY:
         try:
-            print(f"🔄 Falling back to OpenAI streaming ({model})...")
+            routed_model = {
+                "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
+                "gpt-4o": OPENAI_MODEL_GPT4O,
+            }.get(model, model)
+            print(f"🔄 Falling back to OpenAI streaming ({routed_model})...")
             headers = {
                 "Authorization": f"Bearer {OPENAI_API_KEY}",
                 "Content-Type": "application/json"
             }
             data = {
-                "model": model,
+                "model": routed_model,
                 "messages": messages,
                 "temperature": temperature,
                 "stream": True,
             }
 
-            res = requests.post(OPENAI_BASE_URL, headers=headers, json=data, stream=True, timeout=timeout)
+            res = requests.post(f"{OPENAI_BASE_URL.rstrip('/')}/chat/completions", headers=headers, json=data, stream=True, timeout=timeout)
 
             if res.status_code == 200:
                 print(f"✅ OpenAI streaming started.")
