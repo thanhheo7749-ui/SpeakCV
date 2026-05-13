@@ -25,7 +25,7 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
   };
 
   return (
-    <div className="mt-8 bg-slate-900/80 p-8 rounded-3xl border border-slate-700 w-full max-w-2xl shadow-2xl animate-in zoom-in flex flex-col gap-5">
+    <div className="mt-8 bg-theme-primary/90 p-8 rounded-2xl border border-theme-border w-full max-w-2xl shadow-xl animate-in zoom-in flex flex-col gap-5">
       <div className="text-center mb-2">
         <h2 className="text-2xl font-black text-white flex items-center justify-center gap-2">
           <Briefcase className="text-blue-400" /> Interview Setup
@@ -40,7 +40,7 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
             Position *
           </label>
           <input
-            className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white focus:border-red-500 outline-none"
+            className="w-full bg-theme-secondary border border-theme-border p-3 rounded-xl text-theme-text focus:border-blue-600 outline-none"
             placeholder="E.g.: Frontend Dev..."
             value={config.position}
             onChange={(e) => setConfig({ ...config, position: e.target.value })}
@@ -51,7 +51,7 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
             Company Name
           </label>
           <input
-            className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white focus:border-red-500 outline-none"
+            className="w-full bg-theme-secondary border border-theme-border p-3 rounded-xl text-theme-text focus:border-blue-600 outline-none"
             placeholder="E.g.: Google..."
             value={config.company}
             onChange={(e) => setConfig({ ...config, company: e.target.value })}
@@ -63,7 +63,7 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
           Job Description (JD)
         </label>
         <textarea
-          className="w-full bg-slate-950 border border-slate-700 p-3 rounded-xl text-white h-24 focus:border-red-500 outline-none custom-scrollbar"
+          className="w-full bg-theme-secondary border border-theme-border p-3 rounded-xl text-theme-text h-24 focus:border-blue-600 outline-none custom-scrollbar"
           placeholder="Paste the JD content here..."
           value={config.jd}
           onChange={(e) => setConfig({ ...config, jd: e.target.value })}
@@ -72,7 +72,7 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
       <button
         id="tour-step-start"
         onClick={handleStart}
-        className="mt-4 bg-red-600 hover:bg-red-500 text-white font-black py-4 px-8 rounded-xl text-lg shadow-[0_0_20px_rgba(220,38,38,0.3)] active:scale-95 transition-all flex items-center justify-center gap-3"
+        className="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-black py-4 px-8 rounded-xl text-lg shadow-md active:scale-95 transition-all flex items-center justify-center gap-3"
       >
         <Play fill="currentColor" size={20} /> START INTERVIEW!
       </button>

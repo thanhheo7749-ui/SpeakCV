@@ -103,44 +103,44 @@ export default function LandingPage() {
     }
   };
 
-  if (isLoading) return <div className="min-h-screen bg-slate-950"></div>;
+  if (isLoading) return <div className="min-h-screen bg-theme-secondary"></div>;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200 font-sans selection:bg-blue-500/30 overflow-x-hidden">
+    <div className="min-h-screen bg-theme-secondary text-slate-200 font-sans selection:bg-blue-500/30 overflow-x-hidden">
       {/* 1. NAVBAR (Sticky & Glassmorphism) */}
-      <nav className="fixed top-0 w-full z-50 bg-slate-950/60 backdrop-blur-xl border-b border-slate-800/50">
+      <nav className="fixed top-0 w-full z-50 bg-theme-secondary/60 backdrop-blur-xl border-b border-theme-border/50">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div
             className="flex items-center gap-2 cursor-pointer group"
             onClick={() => window.scrollTo(0, 0)}
           >
             <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
-              <Mic className="text-white" size={24} />
+              <Mic className="text-theme-text" size={24} />
             </div>
-            <span className="text-2xl font-black italic tracking-tight text-white group-hover:text-blue-400 transition-colors duration-300">
+            <span className="text-2xl font-black italic tracking-tight text-theme-text group-hover:text-blue-400 transition-colors duration-300">
               Speak<span className="text-blue-500">CV</span>
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-8 text-sm font-bold text-slate-400">
+          <div className="hidden md:flex items-center gap-8 text-sm font-bold text-theme-text-secondary">
             <a
               href="#features"
               onClick={handleSmoothScroll}
-              className="hover:text-white transition-colors"
+              className="hover:text-theme-text transition-colors"
             >
               Tính năng
             </a>
             <a
               href="#testimonials"
               onClick={handleSmoothScroll}
-              className="hover:text-white transition-colors"
+              className="hover:text-theme-text transition-colors"
             >
               Đánh giá
             </a>
             <a
               href="#pricing"
               onClick={handleSmoothScroll}
-              className="hover:text-white transition-colors"
+              className="hover:text-theme-text transition-colors"
             >
               Bảng giá
             </a>
@@ -150,21 +150,21 @@ export default function LandingPage() {
             {user ? (
               <button
                 onClick={() => router.push("/interview")}
-                className="text-sm font-bold text-slate-300 hover:text-white transition-colors hidden sm:block"
+                className="text-sm font-bold text-slate-300 hover:text-theme-text transition-colors hidden sm:block"
               >
                 Chào, {user}
               </button>
             ) : (
               <button
                 onClick={handleLogin}
-                className="text-sm font-bold text-slate-300 hover:text-white transition-colors hidden sm:block"
+                className="text-sm font-bold text-slate-300 hover:text-theme-text transition-colors hidden sm:block"
               >
                 Đăng nhập
               </button>
             )}
             <button
               onClick={handleStart}
-              className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-6 py-2.5 rounded-full font-bold text-sm hover:opacity-90 transition-all shadow-lg shadow-blue-500/30 active:scale-95 flex items-center gap-2"
+              className="bg-gradient-to-r from-blue-600 to-cyan-500 text-theme-text px-6 py-2.5 rounded-full font-bold text-sm hover:opacity-90 transition-all shadow-lg shadow-blue-500/30 active:scale-95 flex items-center gap-2"
             >
               Bắt đầu <ChevronRight size={16} />
             </button>
@@ -178,13 +178,13 @@ export default function LandingPage() {
 
         <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center text-center">
           <ScrollReveal delay={0}>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700/50 text-sm font-medium text-cyan-400 mb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-theme-surface/50 border border-theme-border/50 text-sm font-medium text-cyan-400 mb-8">
               <Sparkles size={16} /> Nền tảng Phỏng vấn giả lập AI hàng đầu
             </div>
           </ScrollReveal>
 
           <ScrollReveal delay={120}>
-            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-black text-white leading-[1.1] tracking-tight mb-8 max-w-5xl">
+            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-black text-theme-text leading-[1.1] tracking-tight mb-8 max-w-5xl">
               Chinh phục kỳ phỏng vấn với{" "}
               <span className="text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-cyan-400 to-emerald-400">
                 AI
@@ -193,7 +193,7 @@ export default function LandingPage() {
           </ScrollReveal>
 
           <ScrollReveal delay={240}>
-            <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed">
+            <p className="text-lg sm:text-xl text-theme-text-secondary max-w-2xl mx-auto mb-12 leading-relaxed">
               Luyện tập phỏng vấn thực tế, chấm điểm chi tiết tức thì và tạo CV
               chuyên nghiệp tự động. Ngừng nghi ngờ, bắt đầu thành công.
             </p>
@@ -213,7 +213,7 @@ export default function LandingPage() {
                     .getElementById("pricing")
                     ?.scrollIntoView({ behavior: "smooth" })
                 }
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-slate-800/80 hover:bg-slate-800 text-white font-bold text-lg border border-slate-700/50 transition-all flex items-center justify-center gap-3 backdrop-blur-md active:scale-95"
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-theme-surface/80 hover:bg-theme-surface text-theme-text font-bold text-lg border border-theme-border/50 transition-all flex items-center justify-center gap-3 backdrop-blur-md active:scale-95"
               >
                 Xem bảng giá
               </button>
@@ -224,7 +224,7 @@ export default function LandingPage() {
           <ScrollReveal delay={500}>
             <div className="relative w-full max-w-4xl mx-auto">
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent z-10 w-full h-full pointer-events-none"></div>
-              <div className="bg-slate-900/80 backdrop-blur-2xl border border-slate-700/60 rounded-3xl p-6 sm:p-10 shadow-[0_0_50px_rgba(59,130,246,0.15)] relative overflow-hidden">
+              <div className="bg-theme-primary/80 backdrop-blur-2xl border border-theme-border/60 rounded-3xl p-6 sm:p-10 shadow-[0_0_50px_rgba(59,130,246,0.15)] relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-[80px] rounded-full"></div>
 
                 <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-8 relative z-10">
@@ -234,29 +234,29 @@ export default function LandingPage() {
                         <Mic className="text-blue-400" size={24} />
                       </div>
                       <div>
-                        <h3 className="text-white font-bold text-xl">
+                        <h3 className="text-theme-text font-bold text-xl">
                           Lập trình viên React Native
                         </h3>
-                        <p className="text-slate-400 text-sm">
+                        <p className="text-theme-text-secondary text-sm">
                           Công ty TechCorp • Chế độ tính giờ
                         </p>
                       </div>
                     </div>
                     <div className="space-y-4">
                       <div className="flex gap-3">
-                        <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-theme-surface flex items-center justify-center shrink-0">
                           <span className="text-xs font-bold text-blue-400">
                             AI
                           </span>
                         </div>
-                        <div className="bg-slate-800/50 p-4 rounded-2xl rounded-tl-sm text-sm text-slate-300 border border-slate-700/50">
+                        <div className="bg-theme-surface/50 p-4 rounded-2xl rounded-tl-sm text-sm text-slate-300 border border-theme-border/50">
                           Bạn có thể giải thích điểm khác biệt giữa useMemo và
                           useCallback trong React không?
                         </div>
                       </div>
                       <div className="flex gap-3 flex-row-reverse">
                         <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
-                          <span className="text-xs font-bold text-white">
+                          <span className="text-xs font-bold text-theme-text">
                             Bạn
                           </span>
                         </div>
@@ -268,12 +268,12 @@ export default function LandingPage() {
                     </div>
                   </div>
 
-                  <div className="w-full sm:w-64 bg-slate-950/80 p-6 rounded-2xl border border-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.15)] flex flex-col items-center justify-center text-center shrink-0">
-                    <p className="text-slate-400 text-sm font-bold mb-2 uppercase tracking-wider">
+                  <div className="w-full sm:w-64 bg-theme-secondary/80 p-6 rounded-2xl border border-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.15)] flex flex-col items-center justify-center text-center shrink-0">
+                    <p className="text-theme-text-secondary text-sm font-bold mb-2 uppercase tracking-wider">
                       Điểm Phỏng vấn
                     </p>
                     <div className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-400 to-cyan-400 mb-2">
-                      95<span className="text-2xl text-slate-500">/100</span>
+                      95<span className="text-2xl text-theme-muted">/100</span>
                     </div>
                     <div className="flex items-center gap-1 text-emerald-400 text-sm font-medium mt-2 bg-emerald-500/10 px-3 py-1.5 rounded-full">
                       <CheckCircle2 size={16} /> Câu trả lời xuất sắc
@@ -291,10 +291,10 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
             <div className="text-center mb-16">
-              <h2 className="text-3xl sm:text-5xl font-black text-white mb-6">
+              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-6">
                 Chỉ 3 bước đơn giản
               </h2>
-              <p className="text-slate-400 text-lg sm:text-xl max-w-2xl mx-auto">
+              <p className="text-theme-text-secondary text-lg sm:text-xl max-w-2xl mx-auto">
                 Bắt đầu hành trình chinh phục phỏng vấn trong vài phút.
               </p>
             </div>
@@ -305,15 +305,15 @@ export default function LandingPage() {
             <ScrollReveal delay={0}>
               <div className="relative flex flex-col items-center text-center p-8">
                 <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/25">
-                  <Upload className="text-white" size={36} />
+                  <Upload className="text-theme-text" size={36} />
                 </div>
-                <div className="absolute -top-2 -left-2 w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-black text-lg shadow-lg">
+                <div className="absolute -top-2 -left-2 w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-theme-text font-black text-lg shadow-lg">
                   1
                 </div>
-                <h3 className="text-xl font-bold text-white mb-3">
+                <h3 className="text-xl font-bold text-theme-text mb-3">
                   Nhập JD & Vị trí
                 </h3>
-                <p className="text-slate-400 leading-relaxed text-sm">
+                <p className="text-theme-text-secondary leading-relaxed text-sm">
                   Dán mô tả công việc (JD) hoặc chọn từ mẫu có sẵn. Chọn phong cách phỏng vấn phù hợp.
                 </p>
               </div>
@@ -321,22 +321,22 @@ export default function LandingPage() {
 
             {/* Arrow 1→2 (desktop only) */}
             <div className="hidden md:flex absolute left-[33%] top-[60px] -translate-x-1/2 z-20">
-              <ArrowRight className="text-slate-700" size={28} />
+              <ArrowRight className="text-theme-text-secondary" size={28} />
             </div>
 
             {/* Step 2 */}
             <ScrollReveal delay={150}>
               <div className="relative flex flex-col items-center text-center p-8">
                 <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-400 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/25">
-                  <MessageSquare className="text-white" size={36} />
+                  <MessageSquare className="text-theme-text" size={36} />
                 </div>
-                <div className="absolute -top-2 -left-2 w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-black text-lg shadow-lg">
+                <div className="absolute -top-2 -left-2 w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-theme-text font-black text-lg shadow-lg">
                   2
                 </div>
-                <h3 className="text-xl font-bold text-white mb-3">
+                <h3 className="text-xl font-bold text-theme-text mb-3">
                   Phỏng vấn cùng AI
                 </h3>
-                <p className="text-slate-400 leading-relaxed text-sm">
+                <p className="text-theme-text-secondary leading-relaxed text-sm">
                   Trò chuyện bằng giọng nói với AI interviewer. Hệ thống hỏi đáp như phỏng vấn thực tế.
                 </p>
               </div>
@@ -344,22 +344,22 @@ export default function LandingPage() {
 
             {/* Arrow 2→3 (desktop only) */}
             <div className="hidden md:flex absolute left-[67%] top-[60px] -translate-x-1/2 z-20">
-              <ArrowRight className="text-slate-700" size={28} />
+              <ArrowRight className="text-theme-text-secondary" size={28} />
             </div>
 
             {/* Step 3 */}
             <ScrollReveal delay={300}>
               <div className="relative flex flex-col items-center text-center p-8">
                 <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-teal-400 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/25">
-                  <Award className="text-white" size={36} />
+                  <Award className="text-theme-text" size={36} />
                 </div>
-                <div className="absolute -top-2 -left-2 w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center text-white font-black text-lg shadow-lg">
+                <div className="absolute -top-2 -left-2 w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center text-theme-text font-black text-lg shadow-lg">
                   3
                 </div>
-                <h3 className="text-xl font-bold text-white mb-3">
+                <h3 className="text-xl font-bold text-theme-text mb-3">
                   Nhận kết quả & CV
                 </h3>
-                <p className="text-slate-400 leading-relaxed text-sm">
+                <p className="text-theme-text-secondary leading-relaxed text-sm">
                   Xem điểm số chi tiết, nhận xét từ AI và tạo CV chuyên nghiệp tự động từ câu trả lời.
                 </p>
               </div>
@@ -371,15 +371,15 @@ export default function LandingPage() {
       {/* 3. FEATURES SECTION (Grid of 3 Cards) */}
       <section
         id="features"
-        className="py-24 bg-slate-900/30 border-y border-slate-800/50 relative"
+        className="py-24 bg-theme-primary/30 border-y border-theme-border/50 relative"
       >
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <ScrollReveal>
             <div className="text-center mb-16">
-              <h2 className="text-3xl sm:text-5xl font-black text-white mb-6">
+              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-6">
                 Tại sao chọn SpeakCV?
               </h2>
-              <p className="text-slate-400 text-lg sm:text-xl max-w-2xl mx-auto">
+              <p className="text-theme-text-secondary text-lg sm:text-xl max-w-2xl mx-auto">
                 Mọi thứ bạn cần để tự tin vượt qua kỳ phỏng vấn phần mềm và nhận
                 được lời mời làm việc.
               </p>
@@ -389,14 +389,14 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Card 1 */}
             <ScrollReveal delay={0}>
-              <div className="bg-slate-900/80 p-8 rounded-3xl border border-slate-700/50 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
-                <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-blue-500/20 transition-all duration-300">
+              <div className="bg-theme-primary/80 p-8 rounded-3xl border border-theme-border/50 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
+                <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-blue-700/20 transition-all duration-300">
                   <Mic className="text-blue-400" size={32} />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-4">
+                <h3 className="text-2xl font-bold text-theme-text mb-4">
                   Phỏng vấn Giọng nói AI thời gian thực
                 </h3>
-                <p className="text-slate-400 leading-relaxed">
+                <p className="text-theme-text-secondary leading-relaxed">
                   Nói chuyện tự nhiên với người phỏng vấn AI có độ trễ thấp của
                   chúng tôi. Hệ thống lắng nghe, xử lý ngữ cảnh và tự động điều
                   chỉnh câu hỏi dựa trên ngành nghề chuyên biệt và các câu trả
@@ -407,14 +407,14 @@ export default function LandingPage() {
 
             {/* Card 2 */}
             <ScrollReveal delay={150}>
-              <div className="bg-slate-900/80 p-8 rounded-3xl border border-slate-700/50 hover:border-purple-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
+              <div className="bg-theme-primary/80 p-8 rounded-3xl border border-theme-border/50 hover:border-purple-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
                 <div className="w-16 h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-purple-500/20 transition-all duration-300">
                   <BarChart className="text-purple-400" size={32} />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-4">
+                <h3 className="text-2xl font-bold text-theme-text mb-4">
                   Phân tích & Chấm điểm Sâu
                 </h3>
-                <p className="text-slate-400 leading-relaxed">
+                <p className="text-theme-text-secondary leading-relaxed">
                   Được chấm điểm tức thì về chuyên môn, kỹ năng mềm và kỹ năng
                   giao tiếp. Xem lại phản hồi chi tiết, lịch sử trò chuyện và
                   câu trả lời mẫu lí tưởng.
@@ -424,14 +424,14 @@ export default function LandingPage() {
 
             {/* Card 3 */}
             <ScrollReveal delay={300}>
-              <div className="bg-slate-900/80 p-8 rounded-3xl border border-slate-700/50 hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
+              <div className="bg-theme-primary/80 p-8 rounded-3xl border border-theme-border/50 hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
                 <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-emerald-500/20 transition-all duration-300">
                   <FileText className="text-emerald-400" size={32} />
                 </div>
-                <h3 className="text-2xl font-bold text-white mb-4">
+                <h3 className="text-2xl font-bold text-theme-text mb-4">
                   Tạo CV Tự động 1-Chạm
                 </h3>
-                <p className="text-slate-400 leading-relaxed">
+                <p className="text-theme-text-secondary leading-relaxed">
                   Tự động biến những câu trả lời xuất sắc của bạn thành một bản
                   CV chuyên nghiệp, chuẩn ATS. Chúng tôi trích xuất những kỹ
                   năng và kinh nghiệm của bạn để tạo ra file PDF tải liền tay.
@@ -445,14 +445,14 @@ export default function LandingPage() {
       {/* 4. SOCIAL PROOF / TESTIMONIALS SECTION */}
       <section
         id="testimonials"
-        className="py-24 bg-slate-950 relative overflow-hidden"
+        className="py-24 bg-theme-secondary relative overflow-hidden"
       >
         <div className="absolute top-1/2 left-0 w-[500px] h-[500px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none -translate-y-1/2"></div>
 
         <div className="max-w-7xl mx-auto px-6 relative z-10">
           <ScrollReveal>
             <div className="text-center mb-16">
-              <h2 className="text-3xl sm:text-5xl font-black text-white mb-6">
+              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-6">
                 Được yêu thích bởi hàng ngàn ứng viên
               </h2>
             </div>
@@ -461,7 +461,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Testimonial 1 */}
             <ScrollReveal delay={0}>
-              <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl relative h-full">
+              <div className="bg-theme-primary border border-theme-border p-8 rounded-3xl relative h-full">
                 <div className="flex gap-1 mb-6">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <Star
@@ -477,12 +477,12 @@ export default function LandingPage() {
                   lực. Phản hồi rất chuẩn xác, và tôi đã nhận được công việc!"
                 </p>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center text-theme-text font-bold text-xl">
                     M
                   </div>
                   <div>
-                    <h4 className="text-white font-bold">Minh Phạm</h4>
-                    <p className="text-slate-500 text-sm">
+                    <h4 className="text-theme-text font-bold">Minh Phạm</h4>
+                    <p className="text-theme-muted text-sm">
                       Lập trình viên Frontend tại VNG
                     </p>
                   </div>
@@ -492,7 +492,7 @@ export default function LandingPage() {
 
             {/* Testimonial 2 */}
             <ScrollReveal delay={150}>
-              <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl relative h-full">
+              <div className="bg-theme-primary border border-theme-border p-8 rounded-3xl relative h-full">
                 <div className="flex gap-1 mb-6">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <Star
@@ -508,12 +508,12 @@ export default function LandingPage() {
                   trở nên thật dễ dàng."
                 </p>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-theme-text font-bold text-xl">
                     T
                   </div>
                   <div>
-                    <h4 className="text-white font-bold">Trang Nguyễn</h4>
-                    <p className="text-slate-500 text-sm">
+                    <h4 className="text-theme-text font-bold">Trang Nguyễn</h4>
+                    <p className="text-theme-muted text-sm">
                       Chuyên viên Phân tích Dữ liệu tại Shopee
                     </p>
                   </div>
@@ -523,7 +523,7 @@ export default function LandingPage() {
 
             {/* Testimonial 3 */}
             <ScrollReveal delay={300}>
-              <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl relative h-full">
+              <div className="bg-theme-primary border border-theme-border p-8 rounded-3xl relative h-full">
                 <div className="flex gap-1 mb-6">
                   {[1, 2, 3, 4, 5].map((i) => (
                     <Star
@@ -540,12 +540,12 @@ export default function LandingPage() {
                   giờ đồng hồ!"
                 </p>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-rose-400 to-orange-500 rounded-full flex items-center justify-center text-white font-bold text-xl">
+                  <div className="w-12 h-12 bg-gradient-to-br from-rose-400 to-orange-500 rounded-full flex items-center justify-center text-theme-text font-bold text-xl">
                     D
                   </div>
                   <div>
-                    <h4 className="text-white font-bold">Đức Trần</h4>
-                    <p className="text-slate-500 text-sm">
+                    <h4 className="text-theme-text font-bold">Đức Trần</h4>
+                    <p className="text-theme-muted text-sm">
                       Kỹ sư Backend tại FPT
                     </p>
                   </div>
@@ -567,11 +567,11 @@ export default function LandingPage() {
           <div className="max-w-5xl mx-auto bg-gradient-to-br from-slate-900 to-slate-950 p-1 md:p-[1px] rounded-[2.5rem] relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-500 opacity-20"></div>
 
-            <div className="bg-slate-950 rounded-[2.4rem] p-10 md:p-20 text-center relative z-10">
-              <h2 className="text-4xl md:text-5xl font-black text-white mb-6">
+            <div className="bg-theme-secondary rounded-[2.4rem] p-10 md:p-20 text-center relative z-10">
+              <h2 className="text-4xl md:text-5xl font-black text-theme-text mb-6">
                 Sẵn sàng nhận được công việc mơ ước?
               </h2>
-              <p className="text-xl text-slate-400 mb-10 max-w-2xl mx-auto">
+              <p className="text-xl text-theme-text-secondary mb-10 max-w-2xl mx-auto">
                 Tham gia cùng hàng ngàn lập trình viên đã nâng cấp kỹ năng phỏng
                 vấn của họ. Nhận{" "}
                 <span className="text-cyan-400 font-bold">
@@ -581,7 +581,7 @@ export default function LandingPage() {
               </p>
               <button
                 onClick={handleStart}
-                className="px-10 py-5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-black text-xl hover:scale-105 transition-transform shadow-[0_0_40px_rgba(59,130,246,0.4)] flex items-center justify-center gap-3 mx-auto"
+                className="px-10 py-5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-theme-text font-black text-xl hover:scale-105 transition-transform shadow-[0_0_40px_rgba(59,130,246,0.4)] flex items-center justify-center gap-3 mx-auto"
               >
                 Bắt đầu ngay <ChevronRight size={24} />
               </button>
@@ -592,26 +592,26 @@ export default function LandingPage() {
 
       {/* Footer */}
       <ScrollReveal>
-        <footer className="border-t border-slate-800/60 bg-slate-950 py-12">
+        <footer className="border-t border-theme-border/60 bg-theme-secondary py-12">
           <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2">
               <Mic className="text-blue-500" size={20} />
-              <span className="text-xl font-black italic tracking-tight text-white">
+              <span className="text-xl font-black italic tracking-tight text-theme-text">
                 Speak<span className="text-blue-500">CV</span>
               </span>
             </div>
-            <div className="flex gap-6 text-sm text-slate-500 font-medium">
-              <a href="#" className="hover:text-white transition-colors">
+            <div className="flex gap-6 text-sm text-theme-muted font-medium">
+              <a href="#" className="hover:text-theme-text transition-colors">
                 Chính sách Bảo mật
               </a>
-              <a href="#" className="hover:text-white transition-colors">
+              <a href="#" className="hover:text-theme-text transition-colors">
                 Điều khoản Dịch vụ
               </a>
-              <a href="#" className="hover:text-white transition-colors">
+              <a href="#" className="hover:text-theme-text transition-colors">
                 Liên hệ Hỗ trợ
               </a>
             </div>
-            <p className="text-slate-600 text-sm">
+            <p className="text-theme-muted text-sm">
               © {new Date().getFullYear()} SpeakCV. Đã đăng ký Bản quyền.
             </p>
           </div>

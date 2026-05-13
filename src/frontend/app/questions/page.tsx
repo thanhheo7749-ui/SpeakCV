@@ -115,17 +115,17 @@ export default function QuestionsPage() {
   const companies = Object.keys(companyGroups).sort();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200">
+    <div className="min-h-screen bg-theme-secondary text-slate-200">
       {/* Header */}
-      <div className="bg-slate-900/50 border-b border-slate-800/50 backdrop-blur-xl sticky top-0 z-30">
+      <div className="bg-theme-primary/50 border-b border-theme-border/50 backdrop-blur-xl sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <button
             onClick={() => router.push("/interview")}
-            className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors font-bold"
+            className="flex items-center gap-2 text-theme-text-secondary hover:text-theme-text transition-colors font-bold"
           >
             <ArrowLeft size={18} /> Quay lại
           </button>
-          <h1 className="text-lg font-bold text-white flex items-center gap-2">
+          <h1 className="text-lg font-bold text-theme-text flex items-center gap-2">
             <HelpCircle size={20} className="text-emerald-400" /> Ngân hàng Câu hỏi
           </h1>
           <div className="w-20" />
@@ -135,10 +135,10 @@ export default function QuestionsPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         {/* Hero Section */}
         <div className="text-center">
-          <h2 className="text-2xl sm:text-3xl font-black text-white">
+          <h2 className="text-2xl sm:text-3xl font-black text-theme-text">
             📋 Câu hỏi phỏng vấn theo Công ty
           </h2>
-          <p className="text-slate-400 mt-2 max-w-xl mx-auto">
+          <p className="text-theme-text-secondary mt-2 max-w-xl mx-auto">
             Khám phá câu hỏi thực tế từ cộng đồng. Biết trước câu hỏi =
             tự tin gấp 10 lần!
           </p>
@@ -148,7 +148,7 @@ export default function QuestionsPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1 relative">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-theme-muted"
               size={18}
             />
             <input
@@ -156,12 +156,12 @@ export default function QuestionsPage() {
               onChange={(e) => setSearchCompany(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
               placeholder="Tìm theo tên công ty (VD: FPT, Shopee, VNG...)"
-              className="w-full pl-10 pr-4 py-3 bg-slate-900/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500/50 text-sm"
+              className="w-full pl-10 pr-4 py-3 bg-theme-primary/80 border border-theme-border/50 rounded-xl text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-blue-600/50 text-sm"
             />
           </div>
           <button
             onClick={handleSearch}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2"
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-theme-text rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2"
           >
             <Search size={16} /> Tìm
           </button>
@@ -170,7 +170,7 @@ export default function QuestionsPage() {
           <select
             value={filterDifficulty}
             onChange={(e) => setFilterDifficulty(e.target.value)}
-            className="px-4 py-3 bg-slate-900/80 border border-slate-700/50 rounded-xl text-white text-sm focus:outline-none focus:border-blue-500/50 cursor-pointer"
+            className="px-4 py-3 bg-theme-primary/80 border border-theme-border/50 rounded-xl text-theme-text text-sm focus:outline-none focus:border-blue-600/50 cursor-pointer"
           >
             <option value="">Tất cả độ khó</option>
             <option value="easy">🟢 Dễ</option>
@@ -183,7 +183,7 @@ export default function QuestionsPage() {
         {token && (
           <button
             onClick={() => setShowSubmitForm(!showSubmitForm)}
-            className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:opacity-90 text-white rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+            className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:opacity-90 text-theme-text rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
           >
             <SendHorizonal size={16} />
             {showSubmitForm ? "Đóng form" : "Gửi câu hỏi bạn đã gặp"}
@@ -192,8 +192,8 @@ export default function QuestionsPage() {
 
         {/* Submit Form */}
         {showSubmitForm && (
-          <div className="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-6 space-y-4 shadow-[0_0_30px_rgba(16,185,129,0.08)]">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
+          <div className="bg-theme-primary/80 border border-emerald-500/30 rounded-2xl p-6 space-y-4 shadow-[0_0_30px_rgba(16,185,129,0.08)]">
+            <h3 className="text-lg font-bold text-theme-text flex items-center gap-2">
               <SendHorizonal size={18} className="text-emerald-400" />
               Chia sẻ câu hỏi phỏng vấn thực tế
             </h3>
@@ -202,13 +202,13 @@ export default function QuestionsPage() {
                 value={formCompany}
                 onChange={(e) => setFormCompany(e.target.value)}
                 placeholder="Tên công ty *"
-                className="px-4 py-3 bg-slate-800/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 text-sm"
+                className="px-4 py-3 bg-theme-surface/80 border border-theme-border/50 rounded-xl text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-emerald-500/50 text-sm"
               />
               <input
                 value={formPosition}
                 onChange={(e) => setFormPosition(e.target.value)}
                 placeholder="Vị trí ứng tuyển"
-                className="px-4 py-3 bg-slate-800/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 text-sm"
+                className="px-4 py-3 bg-theme-surface/80 border border-theme-border/50 rounded-xl text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-emerald-500/50 text-sm"
               />
             </div>
             <textarea
@@ -216,10 +216,10 @@ export default function QuestionsPage() {
               onChange={(e) => setFormQuestion(e.target.value)}
               placeholder="Câu hỏi bạn đã được hỏi *"
               rows={3}
-              className="w-full px-4 py-3 bg-slate-800/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 text-sm resize-none"
+              className="w-full px-4 py-3 bg-theme-surface/80 border border-theme-border/50 rounded-xl text-theme-text placeholder:text-theme-muted focus:outline-none focus:border-emerald-500/50 text-sm resize-none"
             />
             <div className="flex items-center gap-4">
-              <span className="text-sm text-slate-400">Độ khó:</span>
+              <span className="text-sm text-theme-text-secondary">Độ khó:</span>
               {(["easy", "medium", "hard"] as const).map((d) => (
                 <button
                   key={d}
@@ -227,7 +227,7 @@ export default function QuestionsPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
                     formDifficulty === d
                       ? DIFFICULTY_MAP[d].color
-                      : "text-slate-500 bg-slate-800/50 border-slate-700/30"
+                      : "text-theme-muted bg-theme-surface/50 border-theme-border/30"
                   }`}
                 >
                   {DIFFICULTY_MAP[d].label}
@@ -237,7 +237,7 @@ export default function QuestionsPage() {
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-sm transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-theme-text rounded-xl font-bold text-sm transition-colors disabled:opacity-50 flex items-center gap-2"
             >
               {submitting ? (
                 <Loader2 className="animate-spin" size={16} />
@@ -256,11 +256,11 @@ export default function QuestionsPage() {
           </div>
         ) : filteredQuestions.length === 0 ? (
           <div className="text-center py-20">
-            <HelpCircle size={48} className="text-slate-600 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-slate-400">
+            <HelpCircle size={48} className="text-theme-muted mx-auto mb-4" />
+            <h3 className="text-lg font-bold text-theme-text-secondary">
               Chưa có câu hỏi nào
             </h3>
-            <p className="text-slate-500 mt-2">
+            <p className="text-theme-muted mt-2">
               {searchCompany
                 ? `Không tìm thấy câu hỏi cho "${searchCompany}"`
                 : "Hãy là người đầu tiên chia sẻ câu hỏi phỏng vấn!"}
@@ -277,11 +277,11 @@ export default function QuestionsPage() {
                     setSearchCompany(company);
                     fetchQuestions(company);
                   }}
-                  className="px-4 py-2 bg-slate-900/80 border border-slate-700/50 hover:border-blue-500/50 rounded-full text-sm font-semibold text-slate-300 hover:text-blue-400 transition-all flex items-center gap-2"
+                  className="px-4 py-2 bg-theme-primary/80 border border-theme-border/50 hover:border-blue-500/50 rounded-full text-sm font-semibold text-slate-300 hover:text-blue-400 transition-all flex items-center gap-2"
                 >
                   <Building2 size={14} />
                   {company}
-                  <span className="text-xs text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded-full">
+                  <span className="text-xs text-theme-muted bg-theme-surface px-1.5 py-0.5 rounded-full">
                     {companyGroups[company]?.length}
                   </span>
                 </button>
@@ -296,11 +296,11 @@ export default function QuestionsPage() {
                 return (
                   <div
                     key={q.id}
-                    className="bg-slate-900/80 border border-slate-800/60 rounded-xl p-5 hover:border-slate-700/60 transition-colors"
+                    className="bg-theme-primary/80 border border-theme-border/60 rounded-xl p-5 hover:border-theme-border/60 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
-                        <p className="text-white font-semibold text-sm leading-relaxed">
+                        <p className="text-theme-text font-semibold text-sm leading-relaxed">
                           {q.question_text}
                         </p>
                         <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -308,7 +308,7 @@ export default function QuestionsPage() {
                             <Building2 size={12} /> {q.company_name}
                           </span>
                           {q.position && (
-                            <span className="text-xs text-slate-500 bg-slate-800/80 px-2 py-1 rounded-lg">
+                            <span className="text-xs text-theme-muted bg-theme-surface/80 px-2 py-1 rounded-lg">
                               {q.position}
                             </span>
                           )}
@@ -329,13 +329,13 @@ export default function QuestionsPage() {
 
         {/* CTA for non-logged in users */}
         {!token && (
-          <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-8 text-center">
-            <p className="text-slate-400 mb-4">
+          <div className="bg-theme-primary/80 border border-theme-border/60 rounded-2xl p-8 text-center">
+            <p className="text-theme-text-secondary mb-4">
               Đăng nhập để chia sẻ câu hỏi bạn đã gặp trong phỏng vấn thực tế
             </p>
             <button
               onClick={() => router.push("/login")}
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-colors"
+              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-theme-text rounded-xl font-bold transition-colors"
             >
               Đăng nhập
             </button>

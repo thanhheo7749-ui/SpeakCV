@@ -154,20 +154,20 @@ export default function ProfilePage() {
 
   if (loading)
     return (
-      <div className="h-screen flex items-center justify-center bg-slate-950 text-white gap-3">
+      <div className="h-screen flex items-center justify-center bg-theme-secondary text-theme-text gap-3">
         <Loader2 className="animate-spin text-blue-500" size={32} /> Đang tải dữ
         liệu...
       </div>
     );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white pt-10 pb-10 px-4">
+    <div className="min-h-screen bg-theme-secondary text-theme-text pt-10 pb-10 px-4">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* --- HEADER WITH EXIT BUTTON --- */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end border-b border-slate-800 pb-4 gap-4">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end border-b border-theme-border pb-4 gap-4">
           <div>
             <h1 className="text-3xl font-bold">Hồ sơ của tôi</h1>
-            <p className="text-slate-400 mt-2">
+            <p className="text-theme-text-secondary mt-2">
               Dữ liệu này sẽ được dùng để tự động tạo CV cho bạn.
             </p>
           </div>
@@ -175,17 +175,17 @@ export default function ProfilePage() {
           {/* BACK TO HOME BUTTON */}
           <button
             onClick={() => router.push("/interview")}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-all font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-theme-surface hover:bg-theme-surface text-slate-300 hover:text-theme-text rounded-xl transition-all font-medium"
           >
             <ArrowLeft size={18} /> Quay lại Trang chủ
           </button>
         </div>
 
         {/* --- SECTION 1: PERSONAL INFO --- */}
-        <div className="bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-800 shadow-xl">
+        <div className="bg-theme-primary p-6 md:p-8 rounded-3xl border border-theme-border shadow-xl">
           {/* AVATAR SECTION */}
-          <div className="flex flex-col md:flex-row items-center gap-6 mb-8 pb-8 border-b border-slate-800">
-            <div className="relative w-32 h-32 rounded-full border-4 border-slate-700 overflow-hidden bg-slate-800 group cursor-pointer flex-shrink-0 shadow-lg">
+          <div className="flex flex-col md:flex-row items-center gap-6 mb-8 pb-8 border-b border-theme-border">
+            <div className="relative w-32 h-32 rounded-full border-4 border-theme-border overflow-hidden bg-theme-surface group cursor-pointer flex-shrink-0 shadow-lg">
               {info.avatar ? (
                 <img
                   src={info.avatar}
@@ -193,12 +193,12 @@ export default function ProfilePage() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <User className="w-full h-full p-6 text-slate-500" />
+                <User className="w-full h-full p-6 text-theme-muted" />
               )}
               {/* Overlay on hover */}
               <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <Camera className="text-white mb-1" size={24} />
-                <span className="text-xs font-bold text-white">Đổi ảnh</span>
+                <Camera className="text-theme-text mb-1" size={24} />
+                <span className="text-xs font-bold text-theme-text">Đổi ảnh</span>
               </div>
               {/* Hidden file input for avatar upload */}
               <input
@@ -209,11 +209,11 @@ export default function ProfilePage() {
               />
             </div>
             <div className="text-center md:text-left">
-              <h2 className="text-2xl font-bold text-white">
+              <h2 className="text-2xl font-bold text-theme-text">
                 {info.full_name || "Chưa cập nhật tên"}
               </h2>
               <p className="text-blue-400 mt-1">{info.email}</p>
-              <p className="text-slate-400 text-sm mt-2">
+              <p className="text-theme-text-secondary text-sm mt-2">
                 Định dạng JPEG, PNG. Tối đa 2MB.
               </p>
             </div>
@@ -222,11 +222,11 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Existing input fields */}
             <div>
-              <label className="text-slate-400 text-sm font-bold uppercase">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase">
                 Họ và tên
               </label>
               <input
-                className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
+                className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2"
                 value={info.full_name || ""}
                 onChange={(e) =>
                   setInfo({ ...info, full_name: e.target.value })
@@ -234,7 +234,7 @@ export default function ProfilePage() {
               />
             </div>
             <div>
-              <label className="text-slate-400 text-sm font-bold uppercase flex items-center gap-1">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase flex items-center gap-1">
                 Email{" "}
                 <span className="text-red-400/80 text-xs lowercase font-normal">
                   (Không thể thay đổi)
@@ -243,71 +243,71 @@ export default function ProfilePage() {
               <div className="relative mt-2">
                 <input
                   disabled
-                  className="w-full bg-slate-800/50 border border-slate-700/50 text-slate-500 p-3 pl-10 rounded-xl cursor-not-allowed"
+                  className="w-full bg-theme-surface/50 border border-theme-border/50 text-theme-muted p-3 pl-10 rounded-xl cursor-not-allowed"
                   value={info.email || ""}
                 />
                 <Mail
-                  className="absolute left-3 top-3.5 text-slate-600"
+                  className="absolute left-3 top-3.5 text-theme-muted"
                   size={18}
                 />
               </div>
             </div>
             <div>
-              <label className="text-slate-400 text-sm font-bold uppercase">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase">
                 Số điện thoại
               </label>
               <input
-                className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
+                className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2"
                 value={info.phone || ""}
                 onChange={(e) => setInfo({ ...info, phone: e.target.value })}
               />
             </div>
             <div>
-              <label className="text-slate-400 text-sm font-bold uppercase">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase">
                 Địa chỉ
               </label>
               <input
-                className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
+                className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2"
                 value={info.address || ""}
                 onChange={(e) => setInfo({ ...info, address: e.target.value })}
               />
             </div>
             <div>
-              <label className="text-slate-400 text-sm font-bold uppercase flex items-center gap-1">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase flex items-center gap-1">
                 <LinkIcon size={14} /> LinkedIn URL
               </label>
               <input
-                className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
+                className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2"
                 value={info.linkedin || ""}
                 onChange={(e) => setInfo({ ...info, linkedin: e.target.value })}
               />
             </div>
             <div>
-              <label className="text-slate-400 text-sm font-bold uppercase flex items-center gap-1">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase flex items-center gap-1">
                 <LinkIcon size={14} /> Github URL
               </label>
               <input
-                className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
+                className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2"
                 value={info.github || ""}
                 onChange={(e) => setInfo({ ...info, github: e.target.value })}
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-slate-400 text-sm font-bold uppercase">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase">
                 Giới thiệu bản thân (Summary)
               </label>
               <textarea
-                className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2 h-28 custom-scrollbar"
+                className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2 h-28 custom-scrollbar"
                 value={info.summary || ""}
                 onChange={(e) => setInfo({ ...info, summary: e.target.value })}
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-slate-400 text-sm font-bold uppercase">
+              <label className="text-theme-text-secondary text-sm font-bold uppercase">
                 Kỹ năng cốt lõi
               </label>
               <input
-                className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
+                className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2"
                 value={info.skills || ""}
                 onChange={(e) => setInfo({ ...info, skills: e.target.value })}
               />
@@ -318,7 +318,7 @@ export default function ProfilePage() {
             <button
               onClick={handleSaveInfo}
               disabled={saving}
-              className="bg-blue-600 hover:bg-blue-500 px-8 py-3 rounded-xl font-bold flex gap-2 items-center transition-all active:scale-95"
+              className="bg-blue-600 hover:bg-blue-700 px-8 py-3 rounded-xl font-bold flex gap-2 items-center transition-all active:scale-95"
             >
               {saving ? (
                 <Loader2 className="animate-spin" size={20} />
@@ -331,30 +331,30 @@ export default function ProfilePage() {
         </div>
 
         {/* --- SECTION 2: WORK EXPERIENCE --- */}
-        <div className="bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-800 shadow-xl">
+        <div className="bg-theme-primary p-6 md:p-8 rounded-3xl border border-theme-border shadow-xl">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-yellow-400">
             <Briefcase /> Kinh nghiệm làm việc
           </h2>
 
           <div className="space-y-4 mb-8">
             {exps.length === 0 && (
-              <div className="p-8 border-2 border-dashed border-slate-800 rounded-2xl text-center text-slate-500">
+              <div className="p-8 border-2 border-dashed border-theme-border rounded-2xl text-center text-theme-muted">
                 Bạn chưa cập nhật kinh nghiệm làm việc nào.
               </div>
             )}
             {exps.map((exp: any) => (
               <div
                 key={exp.id}
-                className="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex justify-between items-start group hover:border-slate-600 transition-colors"
+                className="bg-theme-secondary p-5 rounded-2xl border border-theme-border flex justify-between items-start group hover:border-theme-border transition-colors"
               >
                 <div>
-                  <h3 className="font-bold text-lg text-white">
+                  <h3 className="font-bold text-lg text-theme-text">
                     {exp.position}
                   </h3>
                   <p className="text-blue-400 font-medium">
                     {exp.company_name}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-wider">
+                  <p className="text-xs text-theme-muted mt-1 uppercase font-bold tracking-wider">
                     {exp.start_date} tới {exp.end_date || "Hiện tại"}
                   </p>
                   <p className="text-sm text-slate-300 mt-3 whitespace-pre-line leading-relaxed">
@@ -363,7 +363,7 @@ export default function ProfilePage() {
                 </div>
                 <button
                   onClick={() => handleDeleteExp(exp.id)}
-                  className="text-slate-600 hover:text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-colors"
+                  className="text-theme-muted hover:text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-colors"
                   title="Xóa kinh nghiệm này"
                 >
                   <Trash2 size={20} />
@@ -372,13 +372,13 @@ export default function ProfilePage() {
             ))}
           </div>
 
-          <div className="border-t border-slate-800 pt-8 mt-8">
-            <h3 className="font-bold mb-4 text-sm uppercase text-slate-500">
+          <div className="border-t border-theme-border pt-8 mt-8">
+            <h3 className="font-bold mb-4 text-sm uppercase text-theme-muted">
               Thêm kinh nghiệm mới
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <input
-                className="bg-slate-950 border border-slate-700 focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors"
+                className="bg-theme-secondary border border-theme-border focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors"
                 placeholder="Tên công ty"
                 value={newExp.company_name}
                 onChange={(e) =>
@@ -386,7 +386,7 @@ export default function ProfilePage() {
                 }
               />
               <input
-                className="bg-slate-950 border border-slate-700 focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors"
+                className="bg-theme-secondary border border-theme-border focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors"
                 placeholder="Vị trí / Chức danh"
                 value={newExp.position}
                 onChange={(e) =>
@@ -395,7 +395,7 @@ export default function ProfilePage() {
               />
               <input
                 type="date"
-                className="bg-slate-950 border border-slate-700 focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors text-slate-400"
+                className="bg-theme-secondary border border-theme-border focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors text-theme-text-secondary"
                 value={newExp.start_date}
                 onChange={(e) =>
                   setNewExp({ ...newExp, start_date: e.target.value })
@@ -403,7 +403,7 @@ export default function ProfilePage() {
               />
             </div>
             <textarea
-              className="w-full bg-slate-950 border border-slate-700 focus:border-yellow-500 outline-none p-3 rounded-xl mb-4 h-24 custom-scrollbar transition-colors"
+              className="w-full bg-theme-secondary border border-theme-border focus:border-yellow-500 outline-none p-3 rounded-xl mb-4 h-24 custom-scrollbar transition-colors"
               placeholder="Mô tả công việc và thành tựu của bạn..."
               value={newExp.description}
               onChange={(e) =>
@@ -413,7 +413,7 @@ export default function ProfilePage() {
 
             <button
               onClick={handleAddExp}
-              className="w-full py-4 border-2 border-dashed border-slate-700 hover:border-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/5 rounded-xl flex justify-center items-center gap-2 font-bold transition-all"
+              className="w-full py-4 border-2 border-dashed border-theme-border hover:border-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/5 rounded-xl flex justify-center items-center gap-2 font-bold transition-all"
             >
               <Plus size={20} /> Thêm Kinh Nghiệm Này
             </button>
@@ -421,14 +421,14 @@ export default function ProfilePage() {
         </div>
 
         {/* --- SECTION 3: INTERVIEW HISTORY --- */}
-        <div className="bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-800 shadow-xl">
+        <div className="bg-theme-primary p-6 md:p-8 rounded-3xl border border-theme-border shadow-xl">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-emerald-400">
             <span className="text-xl">📊</span> Lịch sử phỏng vấn
           </h2>
 
           <div className="space-y-4">
             {histories.length === 0 ? (
-              <div className="p-8 border-2 border-dashed border-slate-800 rounded-2xl text-center text-slate-500">
+              <div className="p-8 border-2 border-dashed border-theme-border rounded-2xl text-center text-theme-muted">
                 Chưa có bài phỏng vấn nào. Hãy bắt đầu ngay!
               </div>
             ) : (
@@ -440,7 +440,7 @@ export default function ProfilePage() {
                       setSelectedReport(h);
                       setShowReport(true);
                     }}
-                    className="bg-slate-950 p-5 rounded-2xl border border-slate-800 flex justify-between items-center group hover:border-blue-500/50 hover:bg-slate-800 transition-all cursor-pointer shadow-sm relative overflow-hidden"
+                    className="bg-theme-secondary p-5 rounded-2xl border border-theme-border flex justify-between items-center group hover:border-blue-500/50 hover:bg-theme-surface transition-all cursor-pointer shadow-sm relative overflow-hidden"
                   >
                     <div
                       className="absolute top-0 left-0 w-1 h-full"
@@ -454,10 +454,10 @@ export default function ProfilePage() {
                       }}
                     ></div>
                     <div className="pl-3">
-                      <h3 className="font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">
+                      <h3 className="font-bold text-theme-text mb-1 group-hover:text-blue-400 transition-colors">
                         {h.title || h.position || "Phỏng vấn tự do"}
                       </h3>
-                      <p className="text-xs text-slate-500 flex items-center gap-1">
+                      <p className="text-xs text-theme-muted flex items-center gap-1">
                         {new Date(h.created_at).toLocaleDateString("vi-VN", {
                           day: "2-digit",
                           month: "2-digit",
