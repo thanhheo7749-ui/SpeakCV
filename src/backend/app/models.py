@@ -85,8 +85,6 @@ class InterviewContextData(BaseModel):
 
 class InterviewContextResponse(BaseModel):
     interview_context: InterviewContextData
-    cv_skills: List[str] = Field(default_factory=list)
-    jd_skills: List[str] = Field(default_factory=list)
 
 # ── Auth & Users ─────────────────────────────
 

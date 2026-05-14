@@ -2,12 +2,57 @@
 # This project is licensed under the MIT License.
 # See the LICENSE file in the project root for more information.
 
-from typing import Iterable
+import re
+from typing import Iterable, TypedDict
 
+SKILL_PREFIXES = (
+    "we need ",
+    "required: ",
+    "requirements: ",
+    "must have ",
+    "experience with ",
+)
+
+class InterviewContextResult(TypedDict):
+    match_score: float
+    highlighted_strengths: list[str]
+    skill_gaps: list[str]
+    target_topics: list[str]
+
+
+
+def extract_skill_candidates(text: str) -> list[str]:
+    normalized_text = (text or "").strip()
+    if not normalized_text:
+        return []
+
+    segments = re.split(r"[\n,;|]+", normalized_text)
+    candidates: list[str] = []
+    seen: set[str] = set()
+
+    for segment in segments:
+        cleaned = segment.strip(" .:-\t()[]{}")
+        if not cleaned:
+            continue
+
+        lowered = cleaned.lower()
+        for prefix in SKILL_PREFIXES:
+            if lowered.startswith(prefix):
+                cleaned = cleaned[len(prefix):].strip()
+                lowered = cleaned.lower()
+                break
+
+        if len(cleaned) < 2 or lowered in seen:
+            continue
+
+        seen.add(lowered)
+        candidates.append(cleaned)
+
+    return candidates
 
 
 def _normalize_skills(skills: Iterable[str]) -> dict[str, str]:
-    normalized = {}
+    normalized: dict[str, str] = {}
     for skill in skills:
         cleaned = (skill or "").strip()
         if not cleaned:
@@ -18,7 +63,7 @@ def _normalize_skills(skills: Iterable[str]) -> dict[str, str]:
 
 
 
-def build_interview_context(cv_skills: list[str], jd_skills: list[str]) -> dict:
+def build_interview_context(cv_skills: list[str], jd_skills: list[str]) -> InterviewContextResult:
     cv_map = _normalize_skills(cv_skills)
     jd_map = _normalize_skills(jd_skills)
 
@@ -35,3 +80,17 @@ def build_interview_context(cv_skills: list[str], jd_skills: list[str]) -> dict:
         "skill_gaps": skill_gaps,
         "target_topics": target_topics,
     }
+
+
+def analyze_interview_context(cv_text: str, jd_text: str) -> InterviewContextResult:
+    cv_skills = extract_skill_candidates(cv_text)
+    jd_skills = extract_skill_candidates(jd_text)
+    return build_interview_context(cv_skills, jd_skills)
+
+
+__all__ = [
+    "InterviewContextResult",
+    "analyze_interview_context",
+    "build_interview_context",
+    "extract_skill_candidates",
+]
