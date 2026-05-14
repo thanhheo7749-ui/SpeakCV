@@ -31,9 +31,9 @@ interface PendingQuestion {
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 const DIFF_STYLE: Record<string, { label: string; cls: string }> = {
-  easy: { label: "Dễ", cls: "text-emerald-400 bg-emerald-500/15" },
-  medium: { label: "TB", cls: "text-yellow-400 bg-yellow-500/15" },
-  hard: { label: "Khó", cls: "text-red-400 bg-red-500/15" },
+  easy: { label: "Easy", cls: "text-emerald-400 bg-emerald-500/15" },
+  medium: { label: "Medium", cls: "text-yellow-400 bg-yellow-500/15" },
+  hard: { label: "Hard", cls: "text-red-400 bg-red-500/15" },
 };
 
 export function QuestionsTab() {
@@ -51,7 +51,7 @@ export function QuestionsTab() {
       });
       if (res.ok) setQuestions(await res.json().then((d) => d.questions || []));
     } catch {
-      toast.error("Lỗi tải danh sách");
+      toast.error("Error loading list");
     }
     setLoading(false);
   };
@@ -62,7 +62,7 @@ export function QuestionsTab() {
       const res = await fetch(`${API_URL}/api/questions`);
       if (res.ok) setQuestions(await res.json().then((d) => d.questions || []));
     } catch {
-      toast.error("Lỗi tải danh sách");
+      toast.error("Error loading list");
     }
     setLoading(false);
   };
@@ -80,17 +80,17 @@ export function QuestionsTab() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        toast.success("Đã duyệt!");
+        toast.success("Approved!");
         setQuestions((prev) => prev.filter((q) => q.id !== id));
       }
     } catch {
-      toast.error("Lỗi duyệt câu hỏi");
+      toast.error("Error approving question");
     }
     setActionLoading(null);
   };
 
   const remove = async (id: number) => {
-    if (!confirm("Xóa câu hỏi này?")) return;
+    if (!confirm("Delete this question?")) return;
     setActionLoading(id);
     try {
       const res = await fetch(`${API_URL}/api/admin/questions/${id}`, {
@@ -98,11 +98,11 @@ export function QuestionsTab() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        toast.success("Đã xóa!");
+        toast.success("Deleted!");
         setQuestions((prev) => prev.filter((q) => q.id !== id));
       }
     } catch {
-      toast.error("Lỗi xóa câu hỏi");
+      toast.error("Error deleting question");
     }
     setActionLoading(null);
   };
@@ -111,7 +111,7 @@ export function QuestionsTab() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-          <HelpCircle className="text-emerald-400" size={28} /> Quản lý Câu hỏi
+          <HelpCircle className="text-emerald-400" size={28} /> Manage Questions
         </h1>
         <div className="flex gap-2">
           <button
@@ -122,7 +122,7 @@ export function QuestionsTab() {
                 : "text-slate-400 hover:text-white border border-slate-700"
             }`}
           >
-            Chờ duyệt
+            Pending
           </button>
           <button
             onClick={() => setTab("all")}
@@ -132,7 +132,7 @@ export function QuestionsTab() {
                 : "text-slate-400 hover:text-white border border-slate-700"
             }`}
           >
-            Đã duyệt
+            Approved
           </button>
         </div>
       </div>
@@ -146,8 +146,8 @@ export function QuestionsTab() {
           <CheckCircle2 size={48} className="mx-auto mb-3 opacity-40" />
           <p className="font-bold">
             {tab === "pending"
-              ? "Không có câu hỏi nào cần duyệt 🎉"
-              : "Chưa có câu hỏi nào"}
+              ? "No questions pending approval 🎉"
+              : "No questions yet"}
           </p>
         </div>
       ) : (
@@ -180,7 +180,7 @@ export function QuestionsTab() {
                       </span>
                       {q.created_at && (
                         <span className="text-xs text-slate-600">
-                          {new Date(q.created_at).toLocaleDateString("vi-VN")}
+                          {new Date(q.created_at).toLocaleDateString("en-US")}
                         </span>
                       )}
                     </div>
@@ -193,7 +193,7 @@ export function QuestionsTab() {
                         onClick={() => approve(q.id)}
                         disabled={actionLoading === q.id}
                         className="p-2 bg-emerald-500/10 hover:bg-emerald-500 text-emerald-400 hover:text-white rounded-lg transition-all disabled:opacity-50"
-                        title="Duyệt"
+                        title="Approve"
                       >
                         {actionLoading === q.id ? (
                           <Loader2 size={16} className="animate-spin" />
@@ -206,7 +206,7 @@ export function QuestionsTab() {
                       onClick={() => remove(q.id)}
                       disabled={actionLoading === q.id}
                       className="p-2 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white rounded-lg transition-all disabled:opacity-50"
-                      title="Xóa"
+                      title="Delete"
                     >
                       <Trash2 size={16} />
                     </button>

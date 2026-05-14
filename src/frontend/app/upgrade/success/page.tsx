@@ -29,7 +29,7 @@ function SuccessContent() {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4">
         <Loader2 className="animate-spin text-blue-500 mb-4" size={48} />
-        <h2 className="text-xl font-bold text-white">Đang xử lý kết quả...</h2>
+        <h2 className="text-xl font-bold text-white">Processing result...</h2>
       </div>
     );
   }
@@ -48,22 +48,22 @@ function SuccessContent() {
             </div>
 
             <h2 className="text-2xl font-black text-white mb-3">
-              Thanh toán thành công! 🎉
+              Payment Successful! 🎉
             </h2>
             <p className="text-slate-400 text-sm mb-2 leading-relaxed">
-              Tài khoản của bạn đã được nâng cấp lên{" "}
+              Your account has been upgraded to{" "}
               <span className="text-cyan-400 font-bold">Pro</span>
             </p>
             <p className="text-slate-500 text-xs mb-8">
-              10.000 token đã được cộng vào tài khoản của bạn. Vui lòng đăng
-              nhập lại hoặc tải lại trang để thấy cập nhật.
+              10,000 tokens have been added to your account. Please log in
+              again or reload the page to see the update.
             </p>
 
             <button
               onClick={() => router.push("/")}
               className="w-full py-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-600 to-cyan-500 hover:opacity-90 text-white transition-all shadow-lg shadow-emerald-500/30 active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              <Home size={16} /> Quay về trang chủ
+              <Home size={16} /> Go to Homepage
             </button>
           </div>
         ) : (
@@ -77,18 +77,18 @@ function SuccessContent() {
             </div>
 
             <h2 className="text-2xl font-black text-white mb-3">
-              Giao dịch thất bại!
+              Transaction Failed!
             </h2>
             <p className="text-slate-400 text-sm mb-8 leading-relaxed">
-              Thanh toán đã bị hủy hoặc có lỗi xảy ra trong quá trình xử lý. Xin
-              vui lòng thử lại sau.
+              Payment was cancelled or an error occurred during processing.
+              Please try again later.
             </p>
 
             <button
               onClick={() => router.push("/")}
               className="w-full py-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-red-600 to-orange-500 hover:opacity-90 text-white transition-all shadow-lg shadow-red-500/30 active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              <Home size={16} /> Quay về trang chủ
+              <Home size={16} /> Go to Homepage
             </button>
           </div>
         )}

@@ -89,7 +89,7 @@ export default function JobRecommendations({ file }: Props) {
     return (
       <div className="w-full bg-red-900/10 border border-red-500/20 rounded-2xl p-6 mt-6 flex flex-col items-center">
         <p className="text-red-400 text-sm mb-2">
-          Đã có lỗi xảy ra khi gợi ý việc làm.
+          An error occurred while fetching job recommendations.
         </p>
         <p className="text-slate-500 text-xs">{error}</p>
       </div>
@@ -112,10 +112,10 @@ export default function JobRecommendations({ file }: Props) {
             <span className="p-2 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl">
               <Briefcase size={20} className="text-white" />
             </span>
-            Top Công Việc Phù Hợp Cho Bạn
+            Top Matching Jobs For You
           </h3>
           <p className="text-slate-400 text-sm mt-1 ml-11">
-            Gợi ý độc quyền dựa trên phân tích chuyên sâu nội dung CV bằng AI.
+            Exclusive recommendations based on AI-powered deep analysis of your CV.
           </p>
         </div>
       </div>
@@ -159,7 +159,7 @@ export default function JobRecommendations({ file }: Props) {
             <div className="mb-4 bg-slate-950 p-3 rounded-xl border border-slate-800/80">
               <div className="flex justify-between items-end mb-2">
                 <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                  Mức độ phù hợp
+                  Match Score
                 </span>
                 <span className="text-sm font-bold text-green-400 flex items-center">
                   {job.match_percentage}{" "}
@@ -177,7 +177,7 @@ export default function JobRecommendations({ file }: Props) {
             <div className="flex-1">
               <p className="text-sm text-slate-300 leading-relaxed bg-slate-800/30 p-3 rounded-lg border border-slate-800/50">
                 <span className="font-semibold text-slate-500 block mb-1 text-xs">
-                  Phân tích từ AI:
+                  AI Analysis:
                 </span>
                 "{job.reason}"
               </p>
@@ -188,10 +188,10 @@ export default function JobRecommendations({ file }: Props) {
               className="mt-5 w-full block text-center py-3 bg-slate-800 hover:bg-blue-600 border border-slate-700 hover:border-blue-500 text-white font-medium rounded-xl transition-all duration-300 transform group-hover:-translate-y-0.5"
               onClick={(e) => {
                 e.preventDefault();
-                alert("Tính năng ứng tuyển đang được phát triển!");
+                alert("Apply feature is under development!");
               }}
             >
-              🚀 Ứng tuyển ngay
+              🚀 Apply Now
             </a>
           </div>
         ))}

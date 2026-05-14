@@ -30,7 +30,7 @@ export default function HistoryModal({ show, onClose }: any) {
       <div className="bg-slate-900 w-full max-w-4xl h-[85vh] rounded-3xl border border-slate-700 flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95">
         <div className="flex justify-between items-center px-6 py-4 border-b border-slate-800 bg-slate-800/50">
           <h2 className="text-xl font-bold flex items-center gap-2 text-white">
-            <History className="text-blue-400" /> Lịch sử luyện tập
+            <History className="text-blue-400" /> Practice History
           </h2>
           <button
             onClick={onClose}
@@ -43,11 +43,11 @@ export default function HistoryModal({ show, onClose }: any) {
         <div className="flex-1 p-6 overflow-y-auto custom-scrollbar">
           {loading ? (
             <div className="text-center text-slate-400 mt-10 animate-pulse">
-              Đang tải dữ liệu...
+              Loading data...
             </div>
           ) : histories.length === 0 ? (
             <div className="text-center text-slate-500 mt-20 border border-dashed border-slate-700 p-10 rounded-2xl">
-              Bạn chưa có bài phỏng vấn nào. Hãy bắt đầu luyện tập ngay nhé!
+              You don't have any interviews yet. Start practicing now!
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -60,12 +60,12 @@ export default function HistoryModal({ show, onClose }: any) {
                     <div>
                       <h3 className="text-white font-bold flex items-center gap-2 text-[15px]">
                         <Briefcase size={16} className="text-blue-400" />{" "}
-                        {h.position || "Vị trí tự do"}
+                        {h.position || "Free Position"}
                       </h3>
                       <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
                         <Calendar size={12} />{" "}
-                        {new Date(h.created_at).toLocaleDateString("vi-VN")} -{" "}
-                        {new Date(h.created_at).toLocaleTimeString("vi-VN")}
+                        {new Date(h.created_at).toLocaleDateString("en-US")} -{" "}
+                        {new Date(h.created_at).toLocaleTimeString("en-US")}
                       </p>
                     </div>
                     <div
@@ -79,10 +79,10 @@ export default function HistoryModal({ show, onClose }: any) {
                   </p>
                   <div className="mt-auto pt-4 border-t border-slate-800 text-xs text-slate-500 flex justify-between">
                     <span>
-                      Đã trả lời: {h.details ? h.details.length : 0} câu
+                      Answered: {h.details ? h.details.length : 0} questions
                     </span>
                     <span className="text-blue-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                      (Tính năng xem chi tiết đang cập nhật)
+                      (Detail view coming soon)
                     </span>
                   </div>
                 </div>

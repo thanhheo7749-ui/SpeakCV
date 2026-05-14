@@ -31,7 +31,7 @@ export function TemplatesTab() {
       const res = await getJdTemplates();
       setTemplates(res.templates || []);
     } catch (err) {
-      toast.error("Lỗi khi tải danh sách JD");
+      toast.error("Error loading JD templates");
     }
   };
 
@@ -50,51 +50,51 @@ export function TemplatesTab() {
 
   const handleSaveJD = async () => {
     if (!title.trim() || !description.trim()) {
-      toast.error("Vui lòng điền đủ tiêu đề và nội dung!");
+      toast.error("Please fill in both title and content!");
       return;
     }
     try {
       if (editingId) {
         await updateJdTemplate(editingId, { title, description });
-        toast.success("Cập nhật thành công!");
+        toast.success("Updated successfully!");
       } else {
         await createJdTemplate({ title, description });
-        toast.success("Tạo JD mới thành công!");
+        toast.success("New JD created successfully!");
       }
       setIsModalOpen(false);
       fetchTemplates();
     } catch (err) {
-      toast.error("Lỗi khi lưu JD!");
+      toast.error("Error saving JD!");
     }
   };
 
   const handleDeleteJD = async (id: number) => {
-    if (!window.confirm("Bạn chắc chắn muốn xóa JD này chứ?")) return;
+    if (!window.confirm("Are you sure you want to delete this JD?")) return;
     try {
       await deleteJdTemplate(id);
-      toast.success("Đã xóa JD mẫu!");
+      toast.success("JD template deleted!");
       fetchTemplates();
     } catch (err) {
-      toast.error("Lỗi khi xóa JD!");
+      toast.error("Error deleting JD!");
     }
   };
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4">
       <div className="flex justify-between items-center mb-8">
-        <h2 className="text-3xl font-bold text-white">Thư viện JD Mẫu</h2>
+        <h2 className="text-3xl font-bold text-white">JD Template Library</h2>
         <button
           onClick={() => openModal()}
           className="flex items-center bg-yellow-600 hover:bg-yellow-500 text-white px-5 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-yellow-600/20"
         >
-          <Plus size={18} className="mr-2" /> Thêm JD Mới
+          <Plus size={18} className="mr-2" /> Add New JD
         </button>
       </div>
 
       <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-3xl overflow-hidden shadow-2xl">
         <div className="p-6 border-b border-slate-800 bg-slate-800/30">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Briefcase className="text-yellow-400" /> Quản lý nội dung phỏng vấn
+            <Briefcase className="text-yellow-400" /> Manage Interview Content
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -102,13 +102,13 @@ export function TemplatesTab() {
             <thead>
               <tr className="bg-slate-950 text-slate-400 text-xs uppercase tracking-widest font-bold">
                 <th className="p-5 border-b border-slate-800 w-1/4">
-                  Tên Vị Trí
+                  Position Name
                 </th>
                 <th className="p-5 border-b border-slate-800 w-2/4">
-                  Nội dung JD
+                  JD Content
                 </th>
                 <th className="p-5 border-b border-slate-800 w-1/4 text-right">
-                  Thao tác
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -119,7 +119,7 @@ export function TemplatesTab() {
                     colSpan={3}
                     className="p-8 text-center text-slate-500 italic"
                   >
-                    Chưa có JD mẫu nào. Hãy bấm "Thêm JD Mới"!
+                    No JD templates yet. Click "Add New JD"!
                   </td>
                 </tr>
               ) : (
@@ -160,7 +160,7 @@ export function TemplatesTab() {
             <div className="flex justify-between items-center p-6 border-b border-slate-800 bg-slate-950/50">
               <h3 className="text-xl font-bold text-white flex items-center gap-2">
                 <Briefcase className="text-yellow-400" size={20} />
-                {editingId ? "Chỉnh sửa JD Mẫu" : "Tạo JD Mẫu mới"}
+                {editingId ? "Edit JD Template" : "Create New JD Template"}
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -173,25 +173,25 @@ export function TemplatesTab() {
             <div className="p-8 flex flex-col gap-6">
               <div>
                 <label className="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-wider">
-                  Tên vị trí
+                  Position Name
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-5 py-3.5 text-white font-medium focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-all"
-                  placeholder="Nhập tên vị trí..."
+                  placeholder="Enter position name..."
                 />
               </div>
               <div>
                 <label className="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-wider">
-                  Mô tả chi tiết (JD)
+                  Detailed Description (JD)
                 </label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-5 py-4 text-white h-56 resize-none focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-all custom-scrollbar leading-relaxed"
-                  placeholder="Dán nội dung JD vào đây..."
+                  placeholder="Paste JD content here..."
                 />
               </div>
             </div>
@@ -201,13 +201,13 @@ export function TemplatesTab() {
                 onClick={() => setIsModalOpen(false)}
                 className="px-6 py-3 rounded-xl font-bold text-slate-300 hover:bg-slate-800 transition-colors"
               >
-                Hủy
+                Cancel
               </button>
               <button
                 onClick={handleSaveJD}
                 className="px-6 py-3 rounded-xl font-bold bg-yellow-600 hover:bg-yellow-500 text-white shadow-lg shadow-yellow-600/20 transition-all"
               >
-                {editingId ? "Lưu thay đổi" : "Tạo JD Mới"}
+                {editingId ? "Save Changes" : "Create New JD"}
               </button>
             </div>
           </div>

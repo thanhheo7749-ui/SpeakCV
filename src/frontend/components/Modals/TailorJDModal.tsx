@@ -49,7 +49,7 @@ export default function TailorJDModal({
         <div className="flex justify-between items-center p-5 border-b border-slate-800 bg-slate-800/50">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
             <Wand2 className="text-blue-400" size={22} />
-            Tối ưu CV theo Job Description
+            Optimize CV for Job Description
           </h3>
           <button
             onClick={isLoading ? undefined : onClose}
@@ -70,17 +70,17 @@ export default function TailorJDModal({
                   <CheckCircle className="text-emerald-500" size={32} />
                 </div>
                 <h4 className="text-2xl font-bold text-white">
-                  Tối ưu hoàn tất!
+                  Optimization Complete!
                 </h4>
                 <p className="text-emerald-400 font-medium mt-1 text-lg">
-                  Độ phù hợp: {tailorSummary.overall_score || 0}%
+                  Match Score: {tailorSummary.overall_score || 0}%
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-emerald-950/30 border border-emerald-900/50 p-4 rounded-xl">
                   <h5 className="font-bold text-emerald-400 flex items-center gap-2 mb-3">
-                    <CheckCircle size={16} /> Các cải thiện đã áp dụng
+                    <CheckCircle size={16} /> Improvements Applied
                   </h5>
                   <ul className="space-y-2 text-sm text-slate-300">
                     {tailorSummary.strengths?.map((s: string, i: number) => (
@@ -91,7 +91,7 @@ export default function TailorJDModal({
                     ))}
                     {!tailorSummary.strengths?.length && (
                       <li className="text-slate-500 italic">
-                        Không có cải thiện đáng kể nào được thực hiện.
+                        No significant improvements were made.
                       </li>
                     )}
                   </ul>
@@ -99,7 +99,7 @@ export default function TailorJDModal({
 
                 <div className="bg-amber-950/30 border border-amber-900/50 p-4 rounded-xl">
                   <h5 className="font-bold text-amber-400 flex items-center gap-2 mb-3">
-                    <Target size={16} /> Từ khóa còn thiếu (Gợi ý)
+                    <Target size={16} /> Missing Keywords (Suggestions)
                   </h5>
                   <ul className="space-y-2 text-sm text-slate-300">
                     {tailorSummary.weaknesses?.map((w: string, i: number) => (
@@ -110,7 +110,7 @@ export default function TailorJDModal({
                     ))}
                     {!tailorSummary.weaknesses?.length && (
                       <li className="text-slate-500 italic">
-                        CV đã chứa hầu hết các từ khóa quan trọng của JD!
+                        Your CV already contains most of the important JD keywords!
                       </li>
                     )}
                   </ul>
@@ -123,9 +123,9 @@ export default function TailorJDModal({
                   size={18}
                 />
                 <div>
-                  Thay đổi đã được hiển thị tạm thời trên CV của bạn. Hãy kiểm
-                  tra lại bản xem trước ở phía sau. Bạn có muốn áp dụng các thay
-                  đổi này không?
+                  Changes have been temporarily applied to your CV. Please
+                  review the preview behind this modal. Would you like to keep
+                  these changes?
                 </div>
               </div>
 
@@ -134,13 +134,13 @@ export default function TailorJDModal({
                   onClick={onDiscardChanges}
                   className="px-5 py-2.5 rounded-xl font-semibold text-slate-300 hover:text-white hover:bg-slate-700 transition-colors"
                 >
-                  Hủy thay đổi
+                  Discard Changes
                 </button>
                 <button
                   onClick={onApplyChanges}
                   className="px-6 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-500 transition-colors flex items-center gap-2"
                 >
-                  <CheckCircle size={18} /> Áp dụng vào CV
+                  <CheckCircle size={18} /> Apply to CV
                 </button>
               </div>
             </div>
@@ -151,34 +151,34 @@ export default function TailorJDModal({
                 <p className="flex items-start gap-2">
                   <Wand2 className="text-blue-400 shrink-0 mt-0.5" size={18} />
                   <span>
-                    Dán nội dung <strong>Job Description (JD)</strong> vào bên
-                    dưới. AI sẽ phân tích CV hiện tại của bạn và sắp xếp lại
-                    kinh nghiệm, tinh chỉnh từ khóa để tăng tỉ lệ vượt qua bộ
-                    lọc ATS của nhà tuyển dụng.
+                    Paste the <strong>Job Description (JD)</strong> below.
+                    AI will analyze your current CV and reorganize your
+                    experience, fine-tune keywords to increase your chances of
+                    passing the recruiter's ATS filter.
                   </span>
                 </p>
                 <p className="mt-2 text-xs text-blue-300/70 ml-6">
-                  * CV Copilot tuân thủ quy tắc Không Bịa Đặt (No Hallucination)
-                  - AI sẽ chỉ cấu trúc lại và tối ưu những kỹ năng/kinh nghiệm
-                  bạn thực sự có trong CV gốc.
+                  * CV Copilot follows the No Hallucination rule
+                  - AI will only restructure and optimize skills/experience
+                  that actually exist in your original CV.
                 </p>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-300 mb-2">
-                  Nội dung Job Description (JD)
+                  Job Description (JD) Content
                 </label>
                 <textarea
                   value={jdText}
                   onChange={(e) => setJdText(e.target.value)}
                   disabled={isLoading}
-                  placeholder="Dán nội dung JD (Yêu cầu công việc, kỹ năng, trách nhiệm) vào đây..."
+                  placeholder="Paste JD content (job requirements, skills, responsibilities) here..."
                   className="w-full h-48 bg-slate-950/50 border border-slate-700 rounded-xl p-4 text-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all resize-none disabled:opacity-50"
                 />
                 <div className="flex justify-between mt-2 text-xs text-slate-500">
-                  <span>Hỗ trợ Text tiếng Việt & tiếng Anh</span>
+                  <span>Supports Vietnamese & English text</span>
                   <span className={jdText.length > 5000 ? "text-red-400" : ""}>
-                    {jdText.length} / 5000 ký tự
+                    {jdText.length} / 5000 characters
                   </span>
                 </div>
               </div>
@@ -191,12 +191,12 @@ export default function TailorJDModal({
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" /> Đang tối ưu
+                      <Loader2 size={18} className="animate-spin" /> Optimizing
                       CV...
                     </>
                   ) : (
                     <>
-                      <Wand2 size={18} /> Tối ưu ngay
+                      <Wand2 size={18} /> Optimize Now
                     </>
                   )}
                 </button>

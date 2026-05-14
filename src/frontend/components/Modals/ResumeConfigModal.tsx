@@ -35,7 +35,7 @@ export function ResumeConfigModal({
 
   const existingQuestionCount = initialConfig?.details?.length || 0;
   const sessionPosition =
-    initialConfig?.position || initialConfig?.title || "Chưa xác định";
+    initialConfig?.position || initialConfig?.title || "Not specified";
   const sessionScore = initialConfig?.score ?? null;
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export function ResumeConfigModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="Cấu hình phỏng vấn lại">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="Resume Interview Configuration">
       <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden relative animate-in zoom-in-95 duration-300">
         {/* Gradient top bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-cyan-400 to-blue-500"></div>
@@ -73,10 +73,10 @@ export function ResumeConfigModal({
           <div>
             <h3 className="text-xl font-bold text-white flex items-center gap-2 mb-1">
               <Settings className="text-blue-400" size={24} />
-              Tiếp tục Phỏng vấn
+              Resume Interview
             </h3>
             <p className="text-sm text-amber-400 font-medium bg-amber-500/10 inline-block px-2 py-1 rounded-md mt-2">
-              ⚠️ Thiết lập lại chế độ trước khi tiếp tục phiên phỏng vấn cũ.
+              ⚠️ Reconfigure the mode before resuming the previous session.
             </p>
           </div>
           <button
@@ -92,23 +92,23 @@ export function ResumeConfigModal({
           <div className="bg-slate-800/60 border border-slate-700 rounded-xl p-4 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
               <Briefcase size={14} className="text-blue-400" />
-              Thông tin phiên phỏng vấn
+              Session Information
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-400">Chủ đề:</span>
+              <span className="text-sm text-slate-400">Topic:</span>
               <span className="text-sm font-bold text-white truncate max-w-[280px]" title={sessionPosition}>
                 {sessionPosition}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-400">Đã hỏi:</span>
+              <span className="text-sm text-slate-400">Asked:</span>
               <span className="text-sm font-bold text-cyan-400">
-                {existingQuestionCount} câu
+                {existingQuestionCount} questions
               </span>
             </div>
             {sessionScore !== null && (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-400">Điểm hiện tại:</span>
+                <span className="text-sm text-slate-400">Current Score:</span>
                 <span
                   className={`text-sm font-bold ${
                     sessionScore >= 8
@@ -127,7 +127,7 @@ export function ResumeConfigModal({
           {/* SELECT INTERVIEW MODE */}
           <div className="space-y-3">
             <label className="text-sm font-bold text-slate-300">
-              Chế độ Phỏng vấn mới
+              New Interview Mode
             </label>
             <div className="grid grid-cols-2 gap-3 mt-2">
               <button
@@ -143,10 +143,10 @@ export function ResumeConfigModal({
                     size={18}
                     className={interviewType === "free" ? "text-blue-400" : "text-slate-500"}
                   />
-                  <span className="font-bold text-white">Tự do</span>
+                  <span className="font-bold text-white">Free</span>
                 </div>
                 <div className="text-xs text-slate-400">
-                  Trao đổi thoải mái, không giới hạn thời gian
+                  Relaxed conversation, no time limit
                 </div>
               </button>
 
@@ -168,11 +168,11 @@ export function ResumeConfigModal({
                       interviewType === "timed" ? "text-amber-400" : "text-white"
                     }`}
                   >
-                    Áp lực
+                    Stress
                   </span>
                 </div>
                 <div className="text-xs text-slate-400">
-                  Mô phỏng phỏng vấn thực tế với áp lực thời gian
+                  Simulate real interview with time pressure
                 </div>
               </button>
             </div>
@@ -184,7 +184,7 @@ export function ResumeConfigModal({
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                   <HelpCircle size={14} className="text-amber-500" />
-                  Tổng số câu hỏi
+                  Total Questions
                 </label>
                 <select
                   className="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl focus:ring-amber-500 focus:border-amber-500 block p-3 transition-colors appearance-none font-bold cursor-pointer"
@@ -193,16 +193,16 @@ export function ResumeConfigModal({
                 >
                   {[5, 7, 10, 15].map((v) => (
                     <option key={v} value={v}>
-                      {v} câu{" "}
+                      {v} questions{" "}
                       {v === Math.min(existingQuestionCount + 5, 15)
-                        ? "(Đề xuất)"
+                        ? "(Recommended)"
                         : ""}
                     </option>
                   ))}
                 </select>
                 {existingQuestionCount > 0 && (
                   <p className="text-[11px] text-slate-500">
-                    Tiếp tục từ câu {existingQuestionCount + 1}/{questionLimit}
+                    Continuing from question {existingQuestionCount + 1}/{questionLimit}
                   </p>
                 )}
               </div>
@@ -210,17 +210,17 @@ export function ResumeConfigModal({
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Clock size={14} className="text-amber-500" />
-                  Thời gian mỗi câu
+                  Time per Question
                 </label>
                 <select
                   className="w-full bg-slate-800 border border-slate-700 text-white text-sm rounded-xl focus:ring-amber-500 focus:border-amber-500 block p-3 transition-colors appearance-none font-bold cursor-pointer"
                   value={timeLimit}
                   onChange={(e) => setTimeLimit(Number(e.target.value))}
                 >
-                  <option value={60}>1 phút</option>
-                  <option value={120}>2 phút (Mặc định)</option>
-                  <option value={180}>3 phút</option>
-                  <option value={300}>5 phút</option>
+                  <option value={60}>1 minute</option>
+                  <option value={120}>2 minutes (Default)</option>
+                  <option value={180}>3 minutes</option>
+                  <option value={300}>5 minutes</option>
                 </select>
               </div>
             </div>
@@ -233,14 +233,14 @@ export function ResumeConfigModal({
             onClick={onClose}
             className="px-5 py-2.5 bg-slate-800 text-slate-300 font-bold rounded-xl hover:bg-slate-700 transition"
           >
-            Hủy
+            Cancel
           </button>
           <button
             onClick={handleConfirm}
             className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-bold rounded-xl hover:opacity-90 transition shadow-lg shadow-blue-500/30 active:scale-95"
           >
             <Play size={18} />
-            Bắt đầu ngay
+            Start Now
           </button>
         </div>
       </div>

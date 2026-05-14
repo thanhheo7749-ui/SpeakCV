@@ -35,9 +35,9 @@ interface Question {
 }
 
 const DIFFICULTY_MAP: Record<string, { label: string; color: string; icon: any }> = {
-  easy: { label: "Dễ", color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30", icon: Zap },
-  medium: { label: "Trung bình", color: "text-yellow-400 bg-yellow-500/15 border-yellow-500/30", icon: Flame },
-  hard: { label: "Khó", color: "text-red-400 bg-red-500/15 border-red-500/30", icon: Flame },
+  easy: { label: "Easy", color: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30", icon: Zap },
+  medium: { label: "Medium", color: "text-yellow-400 bg-yellow-500/15 border-yellow-500/30", icon: Flame },
+  hard: { label: "Hard", color: "text-red-400 bg-red-500/15 border-red-500/30", icon: Flame },
 };
 
 export default function QuestionsPage() {
@@ -60,7 +60,7 @@ export default function QuestionsPage() {
     setLoading(true);
     getQuestions(company || undefined)
       .then((data) => setQuestions(data.questions || []))
-      .catch(() => toast.error("Không tải được câu hỏi"))
+      .catch(() => toast.error("Failed to load questions"))
       .finally(() => setLoading(false));
   };
 
@@ -74,7 +74,7 @@ export default function QuestionsPage() {
 
   const handleSubmit = async () => {
     if (!formCompany.trim() || !formQuestion.trim()) {
-      toast.error("Vui lòng điền tên công ty và câu hỏi");
+      toast.error("Please fill in company name and question");
       return;
     }
     setSubmitting(true);
@@ -85,14 +85,14 @@ export default function QuestionsPage() {
         question_text: formQuestion.trim(),
         difficulty: formDifficulty,
       });
-      toast.success("Gửi thành công! Câu hỏi đang chờ duyệt.");
+      toast.success("Submitted successfully! Question is pending review.");
       setFormCompany("");
       setFormPosition("");
       setFormQuestion("");
       setFormDifficulty("medium");
       setShowSubmitForm(false);
     } catch (err: any) {
-      toast.error(err.message || "Gửi thất bại");
+      toast.error(err.message || "Submission failed");
     } finally {
       setSubmitting(false);
     }
@@ -123,10 +123,10 @@ export default function QuestionsPage() {
             onClick={() => router.push("/interview")}
             className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors font-bold"
           >
-            <ArrowLeft size={18} /> Quay lại
+            <ArrowLeft size={18} /> Go Back
           </button>
           <h1 className="text-lg font-bold text-white flex items-center gap-2">
-            <HelpCircle size={20} className="text-emerald-400" /> Ngân hàng Câu hỏi
+            <HelpCircle size={20} className="text-emerald-400" /> Question Bank
           </h1>
           <div className="w-20" />
         </div>
@@ -136,11 +136,11 @@ export default function QuestionsPage() {
         {/* Hero Section */}
         <div className="text-center">
           <h2 className="text-2xl sm:text-3xl font-black text-white">
-            📋 Câu hỏi phỏng vấn theo Công ty
+            📋 Interview Questions by Company
           </h2>
           <p className="text-slate-400 mt-2 max-w-xl mx-auto">
-            Khám phá câu hỏi thực tế từ cộng đồng. Biết trước câu hỏi =
-            tự tin gấp 10 lần!
+            Discover real questions from the community. Knowing questions in advance =
+            10x more confidence!
           </p>
         </div>
 
@@ -155,7 +155,7 @@ export default function QuestionsPage() {
               value={searchCompany}
               onChange={(e) => setSearchCompany(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              placeholder="Tìm theo tên công ty (VD: FPT, Shopee, VNG...)"
+              placeholder="Search by company name (e.g. Google, Microsoft...)"
               className="w-full pl-10 pr-4 py-3 bg-slate-900/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-500/50 text-sm"
             />
           </div>
@@ -163,7 +163,7 @@ export default function QuestionsPage() {
             onClick={handleSearch}
             className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2"
           >
-            <Search size={16} /> Tìm
+            <Search size={16} /> Search
           </button>
 
           {/* Difficulty Filter */}
@@ -172,10 +172,10 @@ export default function QuestionsPage() {
             onChange={(e) => setFilterDifficulty(e.target.value)}
             className="px-4 py-3 bg-slate-900/80 border border-slate-700/50 rounded-xl text-white text-sm focus:outline-none focus:border-blue-500/50 cursor-pointer"
           >
-            <option value="">Tất cả độ khó</option>
-            <option value="easy">🟢 Dễ</option>
-            <option value="medium">🟡 Trung bình</option>
-            <option value="hard">🔴 Khó</option>
+            <option value="">All Difficulties</option>
+            <option value="easy">🟢 Easy</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="hard">🔴 Hard</option>
           </select>
         </div>
 
@@ -186,7 +186,7 @@ export default function QuestionsPage() {
             className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-500 hover:opacity-90 text-white rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
           >
             <SendHorizonal size={16} />
-            {showSubmitForm ? "Đóng form" : "Gửi câu hỏi bạn đã gặp"}
+            {showSubmitForm ? "Close form" : "Share a question you encountered"}
           </button>
         )}
 
@@ -195,31 +195,31 @@ export default function QuestionsPage() {
           <div className="bg-slate-900/80 border border-emerald-500/30 rounded-2xl p-6 space-y-4 shadow-[0_0_30px_rgba(16,185,129,0.08)]">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
               <SendHorizonal size={18} className="text-emerald-400" />
-              Chia sẻ câu hỏi phỏng vấn thực tế
+              Share a real interview question
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <input
                 value={formCompany}
                 onChange={(e) => setFormCompany(e.target.value)}
-                placeholder="Tên công ty *"
+                placeholder="Company name *"
                 className="px-4 py-3 bg-slate-800/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 text-sm"
               />
               <input
                 value={formPosition}
                 onChange={(e) => setFormPosition(e.target.value)}
-                placeholder="Vị trí ứng tuyển"
+                placeholder="Applied position"
                 className="px-4 py-3 bg-slate-800/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 text-sm"
               />
             </div>
             <textarea
               value={formQuestion}
               onChange={(e) => setFormQuestion(e.target.value)}
-              placeholder="Câu hỏi bạn đã được hỏi *"
+              placeholder="Question you were asked *"
               rows={3}
               className="w-full px-4 py-3 bg-slate-800/80 border border-slate-700/50 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 text-sm resize-none"
             />
             <div className="flex items-center gap-4">
-              <span className="text-sm text-slate-400">Độ khó:</span>
+              <span className="text-sm text-slate-400">Difficulty:</span>
               {(["easy", "medium", "hard"] as const).map((d) => (
                 <button
                   key={d}
@@ -244,7 +244,7 @@ export default function QuestionsPage() {
               ) : (
                 <CheckCircle2 size={16} />
               )}
-              {submitting ? "Đang gửi..." : "Gửi câu hỏi"}
+              {submitting ? "Submitting..." : "Submit Question"}
             </button>
           </div>
         )}
@@ -258,12 +258,12 @@ export default function QuestionsPage() {
           <div className="text-center py-20">
             <HelpCircle size={48} className="text-slate-600 mx-auto mb-4" />
             <h3 className="text-lg font-bold text-slate-400">
-              Chưa có câu hỏi nào
+              No questions yet
             </h3>
             <p className="text-slate-500 mt-2">
               {searchCompany
-                ? `Không tìm thấy câu hỏi cho "${searchCompany}"`
-                : "Hãy là người đầu tiên chia sẻ câu hỏi phỏng vấn!"}
+                ? `No questions found for "${searchCompany}"`
+                : "Be the first to share an interview question!"}
             </p>
           </div>
         ) : (
@@ -331,13 +331,13 @@ export default function QuestionsPage() {
         {!token && (
           <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-8 text-center">
             <p className="text-slate-400 mb-4">
-              Đăng nhập để chia sẻ câu hỏi bạn đã gặp trong phỏng vấn thực tế
+              Sign in to share questions from your real interview experiences
             </p>
             <button
               onClick={() => router.push("/login")}
               className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-colors"
             >
-              Đăng nhập
+              Sign In
             </button>
           </div>
         )}

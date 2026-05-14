@@ -112,7 +112,7 @@ export function AdminSidebar({
                 : "text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent"
             }`}
           >
-            <LayoutDashboard size={20} /> Tổng quan
+            <LayoutDashboard size={20} /> Overview
           </button>
 
           <button
@@ -123,7 +123,7 @@ export function AdminSidebar({
                 : "text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent"
             }`}
           >
-            <Users size={20} /> Người dùng
+            <Users size={20} /> Users
           </button>
 
           <button
@@ -145,7 +145,7 @@ export function AdminSidebar({
                 : "text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent"
             }`}
           >
-            <CreditCard size={20} /> Giao Dịch Credit
+            <CreditCard size={20} /> Credit Transactions
           </button>
 
           <button
@@ -167,7 +167,7 @@ export function AdminSidebar({
                 : "text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent"
             }`}
           >
-            <Briefcase size={20} /> Thư viện JD
+            <Briefcase size={20} /> JD Library
           </button>
 
           <button
@@ -197,7 +197,7 @@ export function AdminSidebar({
             }`}
           >
             <div className="flex items-center gap-3">
-              <HelpCircle size={20} /> Câu hỏi
+              <HelpCircle size={20} /> Questions
             </div>
             {pendingQCount > 0 && (
               <span className="bg-orange-500 text-white text-xs px-2 py-0.5 rounded-full shadow-sm shadow-orange-500/50 animate-pulse">
@@ -210,7 +210,7 @@ export function AdminSidebar({
             onClick={() => router.push("/interview")}
             className="w-full flex items-center justify-center gap-2 px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-700 rounded-xl font-bold transition-colors mt-50"
           >
-            <ArrowLeft size={18} /> Về Trang Phỏng Vấn
+            <ArrowLeft size={18} /> Back to Interview
           </button>
         </div>
       </div>

@@ -62,7 +62,7 @@ const CVTealSidebar = forwardRef<HTMLDivElement, CVTealSidebarProps>(
 
           {/* Name & Title */}
           <h1 className="text-[20px] font-extrabold text-center tracking-tight leading-tight mb-1">
-            {info.name || "Ứng viên"}
+            {info.name || "Candidate"}
           </h1>
           {info.title && (
             <p className="text-teal-200 text-[12px] font-medium text-center tracking-wide mb-6">
@@ -73,7 +73,7 @@ const CVTealSidebar = forwardRef<HTMLDivElement, CVTealSidebarProps>(
           {/* Contact */}
           <section className="w-full mb-6">
             <h2 className="text-[12px] font-bold uppercase tracking-widest mb-3 text-teal-200 border-b border-teal-500/50 pb-1.5">
-              Liên hệ
+              Contact
             </h2>
             <div className="space-y-2.5">
               {info.email && (
@@ -109,7 +109,7 @@ const CVTealSidebar = forwardRef<HTMLDivElement, CVTealSidebarProps>(
               <div className="flex items-center gap-2 mb-3">
                 <Wrench size={13} className="text-teal-300" />
                 <h2 className="text-[12px] font-bold uppercase tracking-widest text-teal-200">
-                  Kỹ năng
+                  Skills
                 </h2>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -131,7 +131,7 @@ const CVTealSidebar = forwardRef<HTMLDivElement, CVTealSidebarProps>(
               <div className="flex items-center gap-2 mb-3">
                 <GraduationCap size={13} className="text-teal-300" />
                 <h2 className="text-[12px] font-bold uppercase tracking-widest text-teal-200">
-                  Học vấn
+                  Education
                 </h2>
               </div>
               <div className="space-y-3">
@@ -161,7 +161,7 @@ const CVTealSidebar = forwardRef<HTMLDivElement, CVTealSidebarProps>(
           {info.summary && (
             <section className="mb-6">
               <h2 className="text-[14px] font-bold text-teal-700 uppercase tracking-wider mb-2">
-                Giới thiệu
+                Summary
               </h2>
               <div className="w-10 h-[2px] bg-teal-600 mb-3 rounded-full" />
               <p className="text-[12.5px] text-gray-600 leading-relaxed">
@@ -176,7 +176,7 @@ const CVTealSidebar = forwardRef<HTMLDivElement, CVTealSidebarProps>(
               <div className="flex items-center gap-2 mb-2">
                 <Briefcase size={15} className="text-teal-700" />
                 <h2 className="text-[14px] font-bold text-teal-700 uppercase tracking-wider">
-                  Kinh nghiệm Làm việc
+                  Work Experience
                 </h2>
               </div>
               <div className="w-10 h-[2px] bg-teal-600 mb-4 rounded-full" />
@@ -225,7 +225,7 @@ const CVTealSidebar = forwardRef<HTMLDivElement, CVTealSidebarProps>(
               <div className="flex items-center gap-2 mb-2">
                 <FolderKanban size={15} className="text-teal-700" />
                 <h2 className="text-[14px] font-bold text-teal-700 uppercase tracking-wider">
-                  Dự án Nổi bật
+                  Featured Projects
                 </h2>
               </div>
               <div className="w-10 h-[2px] bg-teal-600 mb-4 rounded-full" />

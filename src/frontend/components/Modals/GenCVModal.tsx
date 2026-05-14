@@ -112,28 +112,28 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
   useEffect(() => {
     if (show && userProfile) {
       setCvData({
-        full_name: userProfile.full_name || "TÊN CỦA BẠN",
-        position: "Vị trí ứng tuyển",
+        full_name: userProfile.full_name || "YOUR NAME",
+        position: "Target Position",
         phone: userProfile.info?.phone || "0123 456 789",
         email: userProfile.email || "email@example.com",
-        address: userProfile.info?.address || "Địa chỉ của bạn",
+        address: userProfile.info?.address || "Your address",
         linkedin: userProfile.info?.linkedin || "linkedin.com/in/...",
         avatar: userProfile.info?.avatar || "",
         summary:
           userProfile.info?.summary ||
-          "- Cập nhật mục tiêu nghề nghiệp của bạn tại đây...",
+          "- Update your career objective here...",
         skills:
-          userProfile.info?.skills || "- Kỹ năng 1\n- Kỹ năng 2\n- Kỹ năng 3",
+          userProfile.info?.skills || "- Skill 1\n- Skill 2\n- Skill 3",
         experiences: (userProfile.experiences?.length
           ? userProfile.experiences
           : [
               {
-                company_name: "Tên công ty",
-                position: "Vị trí",
+                company_name: "Company Name",
+                position: "Position",
                 start_date: "01/2023",
-                end_date: "Nay",
+                end_date: "Present",
                 description:
-                  "- Nhập mô tả công việc của bạn...\n- Đạt được thành tựu...",
+                  "- Describe your work here...\n- Achievements...",
               },
             ]
         ).map((e: any) => ({ ...e, _uid: e._uid || genUid() })),
@@ -141,8 +141,8 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
           ? userProfile.educations
           : [
               {
-                school_name: "Tên trường",
-                major: "Tên ngành học",
+                school_name: "School Name",
+                major: "Major",
                 start_date: "2019",
                 end_date: "2023",
               },
@@ -171,7 +171,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
       if (draftTheme) changeTheme(draftTheme);
 
       sessionStorage.removeItem("draft_cv_data");
-      toast.success("Đã tải dữ liệu CV từ AI. Bạn có thể chỉnh sửa theo ý muốn!");
+      toast.success("AI CV data loaded. You can edit as you wish!");
     } catch (err) {
       console.error("Failed to parse draft_cv_data:", err);
       sessionStorage.removeItem("draft_cv_data");
@@ -198,10 +198,10 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
       const data = await res.json();
       setCvData(applyAiCvData(data.cv_data, cvData));
       setTailorSummary(data.tailor_summary);
-      toast.success("CV đã được tối ưu! Vui lòng xem kết quả.");
+      toast.success("CV optimized! Please review the results.");
     } catch (err) {
       console.error(err);
-      toast.error("Có lỗi xảy ra khi tối ưu CV. Vui lòng thử lại.");
+      toast.error("An error occurred while optimizing CV. Please try again.");
     } finally {
       setIsTailoring(false);
     }
@@ -211,7 +211,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
     setShowTailorModal(false);
     setTailorSummary(null);
     setBackupCvData(null);
-    toast.success("Đã áp dụng thay đổi vào CV của bạn!");
+    toast.success("Changes applied to your CV!");
   };
 
   const discardTailoredChanges = () => {
@@ -219,7 +219,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
     setShowTailorModal(false);
     setTailorSummary(null);
     setBackupCvData(null);
-    toast("Đã hoàn tác thay đổi.", { icon: "↩️" });
+    toast("Changes reverted.", { icon: "↩️" });
   };
 
   // PDF DOWNLOAD HANDLER (1-CLICK)
@@ -251,8 +251,8 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
         const fileName = `${cvData.full_name.replace(/\s+/g, "_")}_CV.pdf`;
         pdf.save(fileName);
       } catch (error) {
-        console.error("Lỗi khi tạo PDF:", error);
-        alert("Có lỗi xảy ra khi xuất file!");
+        console.error("Error creating PDF:", error);
+        alert("An error occurred while exporting the file!");
       } finally {
         setIsDownloading(false);
       }
@@ -277,11 +277,11 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
         ...prev.experiences,
         {
           _uid: genUid(),
-          company_name: "Tên công ty mới",
-          position: "Vị trí mới",
+          company_name: "New Company",
+          position: "New Position",
           start_date: "MM/YYYY",
-          end_date: "Nay",
-          description: "- Mô tả công việc...",
+          end_date: "Present",
+          description: "- Job description...",
         },
       ],
     }));
@@ -301,8 +301,8 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
         ...prev.educations,
         {
           _uid: genUid(),
-          school_name: "Tên trường mới",
-          major: "Ngành học mới",
+          school_name: "New School",
+          major: "New Major",
           start_date: "YYYY",
           end_date: "YYYY",
         },
@@ -324,21 +324,21 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Tạo CV">
+    <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="CV Builder">
       <div className="bg-slate-900 w-full max-w-7xl h-[95vh] rounded-3xl border border-slate-700 flex flex-col p-6 shadow-2xl">
         {/* HEADER */}
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-800">
           <h2 className="text-2xl font-bold flex gap-2 text-white items-center">
-            <LayoutTemplate className="text-blue-500" /> Trình Soạn thảo CV
+            <LayoutTemplate className="text-blue-500" /> CV Builder
           </h2>
           <div className="flex gap-4">
             <button
               onClick={() => setShowTailorModal(true)}
               disabled={isDownloading || isTailoring}
               className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 text-white transition-all ${isDownloading || isTailoring ? "bg-slate-700 cursor-not-allowed opacity-50" : "bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 shadow-lg"}`}
-              title="Nhân bản & tối ưu CV theo Job Description"
+              title="Clone & optimize CV for Job Description"
             >
-              <Wand2 size={18} className="text-blue-200" /> Tối ưu theo JD
+              <Wand2 size={18} className="text-blue-200" /> Optimize for JD
             </button>
             <button
               onClick={handleDownloadPDF}
@@ -346,7 +346,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
               className={`px-6 py-2 rounded-xl font-bold flex items-center gap-2 text-white transition-all ${isDownloading ? "bg-slate-600 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-500"}`}
             >
               <Download size={18} />{" "}
-              {isDownloading ? "Đang xử lý..." : "Tải xuống PDF"}
+              {isDownloading ? "Processing..." : "Download PDF"}
             </button>
             <button
               onClick={onClose}
@@ -366,11 +366,11 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   onClick={() => setFocusedSection(null)}
                   className="flex items-center gap-1 text-sm text-blue-400 hover:text-white mb-4 transition-colors"
                 >
-                  <ChevronLeft size={16} /> Quay lại Chọn mẫu
+                  <ChevronLeft size={16} /> Back to Templates
                 </button>
                 <div className="flex items-center gap-2 text-yellow-500 font-bold mb-3">
                   <Lightbulb size={20} />{" "}
-                  {HINTS[focusedSection]?.title || "Gợi ý viết CV"}
+                  {HINTS[focusedSection]?.title || "CV Writing Tips"}
                 </div>
                 <ul className="space-y-3 text-sm text-blue-100">
                   {HINTS[focusedSection]?.tips.map((tip: string, i: number) => (
@@ -384,7 +384,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
             ) : (
               <div className="bg-slate-800/50 p-4 rounded-2xl border border-slate-700 animate-in fade-in">
                 <label className="text-xs font-bold text-slate-400 uppercase block mb-3">
-                  Chọn màu sắc chủ đạo
+                  Choose Main Color
                 </label>
                 <div className="space-y-3">
                   <div
@@ -393,7 +393,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   >
                     <div className="absolute top-0 left-0 w-2 h-full bg-[#42312B]"></div>
                     <h4 className="font-bold text-white flex justify-between ml-2">
-                      Nâu{" "}
+                      Brown{" "}
                       {theme.name === "topcv" && (
                         <CheckCircle2 className="text-blue-500" size={18} />
                       )}
@@ -405,7 +405,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   >
                     <div className="absolute top-0 left-0 w-2 h-full bg-[#465345]"></div>
                     <h4 className="font-bold text-white flex justify-between ml-2">
-                      Xanh Rêu (Developer){" "}
+                      Moss Green (Developer){" "}
                       {theme.name === "antuong" && (
                         <CheckCircle2 className="text-blue-500" size={18} />
                       )}
@@ -417,7 +417,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   >
                     <div className="absolute top-0 left-0 w-2 h-full bg-[#1A1A1A]"></div>
                     <h4 className="font-bold text-white flex justify-between ml-2">
-                      Đen Vàng (Tham vọng){" "}
+                      Black Gold (Ambitious){" "}
                       {theme.name === "thamvong" && (
                         <CheckCircle2 className="text-blue-500" size={18} />
                       )}
@@ -429,7 +429,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   >
                     <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-blue-600 to-indigo-700"></div>
                     <h4 className="font-bold text-white flex justify-between ml-2">
-                      Xanh Chuyên nghiệp{" "}
+                      Professional Blue{" "}
                       {theme.name === "makeover_blue" && (
                         <CheckCircle2 className="text-blue-500" size={18} />
                       )}
@@ -438,7 +438,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   {/* --- New Template Themes --- */}
                   <div className="pt-2 border-t border-slate-700/50 mt-1">
                     <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-2">
-                      Template mới
+                      New Templates
                     </p>
                   </div>
                   <div
@@ -459,7 +459,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   >
                     <div className="absolute top-0 left-0 w-2 h-full bg-[#5D4037]"></div>
                     <h4 className="font-bold text-white flex justify-between ml-2">
-                      Nâu Elegant{" "}
+                      Brown Elegant{" "}
                       {theme.name === "brown" && (
                         <CheckCircle2 className="text-amber-500" size={18} />
                       )}
@@ -479,8 +479,8 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   </div>
                 </div>
                 <div className="mt-6 p-4 bg-yellow-500/10 rounded-xl text-sm text-yellow-200 border border-yellow-500/20">
-                  💡 <b>Hướng dẫn:</b> Bấm trực tiếp vào dòng chữ bên phải để
-                  sửa nội dung!
+                  💡 <b>Tip:</b> Click directly on the text on the right to
+                  edit content!
                 </div>
               </div>
             )}
@@ -513,7 +513,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                     />
                     {/* Contact */}
                     <div className="w-full mb-6">
-                      <h2 className="text-[12px] font-bold uppercase tracking-widest mb-3 text-teal-200 border-b border-teal-500/50 pb-1.5">Liên hệ</h2>
+                      <h2 className="text-[12px] font-bold uppercase tracking-widest mb-3 text-teal-200 border-b border-teal-500/50 pb-1.5">Contact</h2>
                       <div className="space-y-2.5 text-[11px]">
                         <div className="flex items-center gap-2.5"><Phone size={13} className="text-teal-300 shrink-0" /><EditableText className="flex-1" value={cvData.phone} onChange={(v: string) => setCvData({ ...cvData, phone: v })} /></div>
                         <div className="flex items-center gap-2.5"><Mail size={13} className="text-teal-300 shrink-0" /><EditableText className="flex-1" value={cvData.email} onChange={(v: string) => setCvData({ ...cvData, email: v })} /></div>
@@ -522,24 +522,24 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                     </div>
                     {/* Skills */}
                     <div className="w-full mb-6">
-                      <h2 className="text-[12px] font-bold uppercase tracking-widest mb-3 text-teal-200">Kỹ năng</h2>
+                      <h2 className="text-[12px] font-bold uppercase tracking-widest mb-3 text-teal-200">Skills</h2>
                       <EditableText isMultiline={true} className="text-sm text-teal-100 leading-relaxed" value={cvData.skills} onFocus={() => setFocusedSection("skills")} onChange={(v: string) => setCvData({ ...cvData, skills: v })} />
                     </div>
                     {/* Education */}
                     <div className="w-full">
                       <div className="flex items-center gap-2 mb-3">
-                        <h2 className="text-[12px] font-bold uppercase tracking-widest text-teal-200">Học vấn</h2>
-                        <button onClick={addEdu} data-html2canvas-ignore="true" className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors" title="Thêm học vấn"><Plus size={14} /></button>
+                        <h2 className="text-[12px] font-bold uppercase tracking-widest text-teal-200">Education</h2>
+                        <button onClick={addEdu} data-html2canvas-ignore="true" className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors" title="Add education"><Plus size={14} /></button>
                       </div>
                       <div className="space-y-3">
                         {cvData.educations.map((edu: any, i: number) => (
                           <div key={edu._uid || i} className="text-sm relative group">
-                            <button onClick={() => removeEdu(i)} data-html2canvas-ignore="true" className="absolute -right-3 top-0 p-1 text-red-300 hover:bg-red-400/20 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Xóa"><Trash2 size={12} /></button>
-                            <EditableText className="font-bold text-white text-[12px]" value={edu.major} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "major", v)} placeholder="Ngành học" />
-                            <EditableText className="text-teal-200 text-[11px] mt-0.5" value={edu.school_name} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "school_name", v)} placeholder="Tên trường" />
+                            <button onClick={() => removeEdu(i)} data-html2canvas-ignore="true" className="absolute -right-3 top-0 p-1 text-red-300 hover:bg-red-400/20 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Remove"><Trash2 size={12} /></button>
+                            <EditableText className="font-bold text-white text-[12px]" value={edu.major} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "major", v)} placeholder="Major" />
+                            <EditableText className="text-teal-200 text-[11px] mt-0.5" value={edu.school_name} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "school_name", v)} placeholder="School Name" />
                             <div className="text-teal-300/70 text-[10px] mt-0.5 flex gap-1 italic">
-                              <EditableText value={edu.start_date} onChange={(v: string) => updateEdu(i, "start_date", v)} placeholder="Bắt đầu" />{" "}-{" "}
-                              <EditableText value={edu.end_date} onChange={(v: string) => updateEdu(i, "end_date", v)} placeholder="Kết thúc" />
+                              <EditableText value={edu.start_date} onChange={(v: string) => updateEdu(i, "start_date", v)} placeholder="Start" />{" "}-{" "}
+                              <EditableText value={edu.end_date} onChange={(v: string) => updateEdu(i, "end_date", v)} placeholder="End" />
                             </div>
                           </div>
                         ))}
@@ -550,26 +550,26 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                   <div className="w-[65%] px-8 py-8 text-gray-800">
                     {/* Summary */}
                     <div className="mb-6">
-                      <h2 className="text-[14px] font-bold text-teal-700 uppercase tracking-wider mb-2">Giới thiệu</h2>
+                      <h2 className="text-[14px] font-bold text-teal-700 uppercase tracking-wider mb-2">Summary</h2>
                       <div className="w-10 h-[2px] bg-teal-600 mb-3 rounded-full" />
                       <EditableText isMultiline={true} className="text-[12.5px] text-gray-600 leading-relaxed" value={cvData.summary} onFocus={() => setFocusedSection("summary")} onChange={(v: string) => setCvData({ ...cvData, summary: v })} />
                     </div>
                     {/* Experience */}
                     <div className="mb-6">
                       <div className="flex items-center gap-2 mb-2">
-                        <h2 className="text-[14px] font-bold text-teal-700 uppercase tracking-wider">Kinh nghiệm Làm việc</h2>
-                        <button onClick={addExp} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Thêm"><Plus size={14} /></button>
+                        <h2 className="text-[14px] font-bold text-teal-700 uppercase tracking-wider">Work Experience</h2>
+                        <button onClick={addExp} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Add"><Plus size={14} /></button>
                       </div>
                       <div className="w-10 h-[2px] bg-teal-600 mb-4 rounded-full" />
                       <div className="space-y-5">
                         {cvData.experiences.map((exp: any, i: number) => (
                           <div key={exp._uid || i} className="relative group">
-                            <button onClick={() => removeExp(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-500 hover:bg-red-500/10 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Xóa"><Trash2 size={14} /></button>
+                            <button onClick={() => removeExp(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-500 hover:bg-red-500/10 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Remove"><Trash2 size={14} /></button>
                             <div className="flex justify-between items-baseline mb-1">
                               <EditableText className="font-bold text-[13px] text-gray-900 w-[70%]" value={exp.position} onChange={(v: string) => updateExp(i, "position", v)} />
                               <div className="text-[10px] text-gray-400 flex gap-1">
-                                <EditableText value={exp.start_date} onChange={(v: string) => updateExp(i, "start_date", v)} placeholder="Bắt đầu" />{" "}-{" "}
-                                <EditableText value={exp.end_date} onChange={(v: string) => updateExp(i, "end_date", v)} placeholder="Kết thúc" />
+                                <EditableText value={exp.start_date} onChange={(v: string) => updateExp(i, "start_date", v)} placeholder="Start" />{" "}-{" "}
+                                <EditableText value={exp.end_date} onChange={(v: string) => updateExp(i, "end_date", v)} placeholder="End" />
                               </div>
                             </div>
                             <EditableText className="text-[12px] text-teal-600 font-semibold mb-1" value={exp.company_name} onChange={(v: string) => updateExp(i, "company_name", v)} />
@@ -609,13 +609,13 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                     <div className="col-span-2 px-6 py-7 bg-amber-50/40 border-r border-amber-100/50">
                       {/* Skills */}
                       <div className="mb-6">
-                        <h2 className="text-[13px] font-bold text-[#5D4037] uppercase tracking-wider mb-3">Kỹ năng</h2>
+                        <h2 className="text-[13px] font-bold text-[#5D4037] uppercase tracking-wider mb-3">Skills</h2>
                         <div className="w-8 h-[2px] bg-[#8D6E63] mb-3 rounded-full" />
                         <EditableText isMultiline={true} className="text-[12px] text-gray-600 leading-relaxed" value={cvData.skills} onFocus={() => setFocusedSection("skills")} onChange={(v: string) => setCvData({ ...cvData, skills: v })} />
                       </div>
                       {/* Summary */}
                       <div className="mb-6">
-                        <h2 className="text-[13px] font-bold text-[#5D4037] uppercase tracking-wider mb-3">Giới thiệu</h2>
+                        <h2 className="text-[13px] font-bold text-[#5D4037] uppercase tracking-wider mb-3">Summary</h2>
                         <div className="w-8 h-[2px] bg-[#8D6E63] mb-3 rounded-full" />
                         <EditableText isMultiline={true} className="text-[12px] text-gray-600 leading-relaxed" value={cvData.summary} onFocus={() => setFocusedSection("summary")} onChange={(v: string) => setCvData({ ...cvData, summary: v })} />
                       </div>
@@ -625,19 +625,19 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                       {/* Experience */}
                       <div className="mb-6">
                         <div className="flex items-center gap-2 mb-3">
-                          <h2 className="text-[14px] font-bold text-[#5D4037] uppercase tracking-wider">Kinh nghiệm Làm việc</h2>
-                          <button onClick={addExp} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Thêm"><Plus size={14} /></button>
+                          <h2 className="text-[14px] font-bold text-[#5D4037] uppercase tracking-wider">Work Experience</h2>
+                          <button onClick={addExp} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Add"><Plus size={14} /></button>
                         </div>
                         <div className="w-10 h-[2px] bg-[#8D6E63] mb-4 rounded-full" />
                         <div className="space-y-5">
                           {cvData.experiences.map((exp: any, i: number) => (
                             <div key={exp._uid || i} className="relative group">
-                              <button onClick={() => removeExp(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-500 hover:bg-red-500/10 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Xóa"><Trash2 size={14} /></button>
+                              <button onClick={() => removeExp(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-500 hover:bg-red-500/10 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Remove"><Trash2 size={14} /></button>
                               <div className="flex justify-between items-baseline mb-1">
                                 <EditableText className="font-bold text-[13px] text-gray-900 w-[70%]" value={exp.position} onChange={(v: string) => updateExp(i, "position", v)} />
                                 <div className="text-[10px] text-gray-400 bg-amber-50 px-2 py-0.5 rounded flex gap-1">
-                                  <EditableText value={exp.start_date} onChange={(v: string) => updateExp(i, "start_date", v)} placeholder="Bắt đầu" />{" "}-{" "}
-                                  <EditableText value={exp.end_date} onChange={(v: string) => updateExp(i, "end_date", v)} placeholder="Kết thúc" />
+                                  <EditableText value={exp.start_date} onChange={(v: string) => updateExp(i, "start_date", v)} placeholder="Start" />{" "}-{" "}
+                                  <EditableText value={exp.end_date} onChange={(v: string) => updateExp(i, "end_date", v)} placeholder="End" />
                                 </div>
                               </div>
                               <EditableText className="text-[12px] text-[#8D6E63] font-semibold mb-1" value={exp.company_name} onChange={(v: string) => updateExp(i, "company_name", v)} />
@@ -649,19 +649,19 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                       {/* Education */}
                       <div className="mb-4">
                         <div className="flex items-center gap-2 mb-3">
-                          <h2 className="text-[14px] font-bold text-[#5D4037] uppercase tracking-wider">Học vấn</h2>
-                          <button onClick={addEdu} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Thêm"><Plus size={14} /></button>
+                          <h2 className="text-[14px] font-bold text-[#5D4037] uppercase tracking-wider">Education</h2>
+                          <button onClick={addEdu} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Add"><Plus size={14} /></button>
                         </div>
                         <div className="w-10 h-[2px] bg-[#8D6E63] mb-4 rounded-full" />
                         <div className="space-y-3">
                           {cvData.educations.map((edu: any, i: number) => (
                             <div key={edu._uid || i} className="relative group">
-                              <button onClick={() => removeEdu(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-400 hover:bg-red-400/20 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Xóa"><Trash2 size={12} /></button>
-                              <EditableText className="font-bold text-[13px] text-gray-900" value={edu.school_name} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "school_name", v)} placeholder="Tên trường" />
-                              <EditableText className="text-[12px] text-gray-600 mt-0.5" value={edu.major} onChange={(v: string) => updateEdu(i, "major", v)} placeholder="Ngành học" />
+                              <button onClick={() => removeEdu(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-400 hover:bg-red-400/20 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Remove"><Trash2 size={12} /></button>
+                              <EditableText className="font-bold text-[13px] text-gray-900" value={edu.school_name} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "school_name", v)} placeholder="School Name" />
+                              <EditableText className="text-[12px] text-gray-600 mt-0.5" value={edu.major} onChange={(v: string) => updateEdu(i, "major", v)} placeholder="Major" />
                               <div className="text-[10px] text-gray-400 mt-0.5 flex gap-1">
-                                <EditableText value={edu.start_date} onChange={(v: string) => updateEdu(i, "start_date", v)} placeholder="Bắt đầu" />{" "}-{" "}
-                                <EditableText value={edu.end_date} onChange={(v: string) => updateEdu(i, "end_date", v)} placeholder="Kết thúc" />
+                                <EditableText value={edu.start_date} onChange={(v: string) => updateEdu(i, "start_date", v)} placeholder="Start" />{" "}-{" "}
+                                <EditableText value={edu.end_date} onChange={(v: string) => updateEdu(i, "end_date", v)} placeholder="End" />
                               </div>
                             </div>
                           ))}
@@ -693,7 +693,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                     />
                     {/* Contact */}
                     <div className="w-full mb-6">
-                      <h2 className="text-[11px] font-bold uppercase tracking-widest mb-3 text-blue-300 border-b border-blue-600/50 pb-1.5">Liên hệ</h2>
+                      <h2 className="text-[11px] font-bold uppercase tracking-widest mb-3 text-blue-300 border-b border-blue-600/50 pb-1.5">Contact</h2>
                       <div className="space-y-2.5 text-[11px]">
                         <div className="flex items-center gap-2.5"><Phone size={12} className="text-blue-300 shrink-0" /><EditableText className="flex-1" value={cvData.phone} onChange={(v: string) => setCvData({ ...cvData, phone: v })} /></div>
                         <div className="flex items-center gap-2.5"><Mail size={12} className="text-blue-300 shrink-0" /><EditableText className="flex-1" value={cvData.email} onChange={(v: string) => setCvData({ ...cvData, email: v })} /></div>
@@ -702,7 +702,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                     </div>
                     {/* Skills */}
                     <div className="w-full">
-                      <h2 className="text-[11px] font-bold uppercase tracking-widest mb-3 text-blue-300">Kỹ năng</h2>
+                      <h2 className="text-[11px] font-bold uppercase tracking-widest mb-3 text-blue-300">Skills</h2>
                       <EditableText isMultiline={true} className="text-[11px] text-blue-100 leading-relaxed" value={cvData.skills} onFocus={() => setFocusedSection("skills")} onChange={(v: string) => setCvData({ ...cvData, skills: v })} />
                     </div>
                   </div>
@@ -711,25 +711,25 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                     {/* Summary */}
                     <div className="mb-5 px-7">
                       <div className="bg-blue-50 px-4 py-1.5 rounded mb-3">
-                        <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">Giới thiệu</h2>
+                        <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">Summary</h2>
                       </div>
                       <EditableText isMultiline={true} className="text-[12px] text-gray-600 leading-relaxed px-1" value={cvData.summary} onFocus={() => setFocusedSection("summary")} onChange={(v: string) => setCvData({ ...cvData, summary: v })} />
                     </div>
                     {/* Education */}
                     <div className="mb-5 px-7">
                       <div className="bg-blue-50 px-4 py-1.5 rounded mb-3 flex items-center gap-2">
-                        <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">Học vấn</h2>
-                        <button onClick={addEdu} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Thêm"><Plus size={14} /></button>
+                        <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">Education</h2>
+                        <button onClick={addEdu} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Add"><Plus size={14} /></button>
                       </div>
                       <div className="space-y-3 px-1">
                         {cvData.educations.map((edu: any, i: number) => (
                           <div key={edu._uid || i} className="relative group">
-                            <button onClick={() => removeEdu(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-400 hover:bg-red-400/20 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Xóa"><Trash2 size={12} /></button>
-                            <EditableText className="font-bold text-[13px] text-gray-900" value={edu.school_name} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "school_name", v)} placeholder="Tên trường" />
-                            <EditableText className="text-[12px] text-gray-600 mt-0.5" value={edu.major} onChange={(v: string) => updateEdu(i, "major", v)} placeholder="Ngành học" />
+                            <button onClick={() => removeEdu(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-400 hover:bg-red-400/20 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Remove"><Trash2 size={12} /></button>
+                            <EditableText className="font-bold text-[13px] text-gray-900" value={edu.school_name} onFocus={() => setFocusedSection("education")} onChange={(v: string) => updateEdu(i, "school_name", v)} placeholder="School Name" />
+                            <EditableText className="text-[12px] text-gray-600 mt-0.5" value={edu.major} onChange={(v: string) => updateEdu(i, "major", v)} placeholder="Major" />
                             <div className="text-[10px] text-gray-400 mt-0.5 flex gap-1">
-                              <EditableText value={edu.start_date} onChange={(v: string) => updateEdu(i, "start_date", v)} placeholder="Bắt đầu" />{" "}-{" "}
-                              <EditableText value={edu.end_date} onChange={(v: string) => updateEdu(i, "end_date", v)} placeholder="Kết thúc" />
+                              <EditableText value={edu.start_date} onChange={(v: string) => updateEdu(i, "start_date", v)} placeholder="Start" />{" "}-{" "}
+                              <EditableText value={edu.end_date} onChange={(v: string) => updateEdu(i, "end_date", v)} placeholder="End" />
                             </div>
                           </div>
                         ))}
@@ -738,18 +738,18 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                     {/* Experience */}
                     <div className="mb-5 px-7">
                       <div className="bg-blue-50 px-4 py-1.5 rounded mb-3 flex items-center gap-2">
-                        <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">Kinh nghiệm Làm việc</h2>
-                        <button onClick={addExp} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Thêm"><Plus size={14} /></button>
+                        <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">Work Experience</h2>
+                        <button onClick={addExp} data-html2canvas-ignore="true" className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors" title="Add"><Plus size={14} /></button>
                       </div>
                       <div className="space-y-5 px-1">
                         {cvData.experiences.map((exp: any, i: number) => (
                           <div key={exp._uid || i} className="relative group">
-                            <button onClick={() => removeExp(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-500 hover:bg-red-500/10 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Xóa"><Trash2 size={14} /></button>
+                            <button onClick={() => removeExp(i)} data-html2canvas-ignore="true" className="absolute -right-5 top-0 p-1 text-red-500 hover:bg-red-500/10 rounded opacity-0 group-hover:opacity-100 transition-opacity" title="Remove"><Trash2 size={14} /></button>
                             <div className="flex justify-between items-baseline mb-1">
                               <EditableText className="font-bold text-[13px] text-gray-900 w-[70%]" value={exp.position} onChange={(v: string) => updateExp(i, "position", v)} />
                               <div className="text-[10px] text-gray-400 flex gap-1">
-                                <EditableText value={exp.start_date} onChange={(v: string) => updateExp(i, "start_date", v)} placeholder="Bắt đầu" />{" "}-{" "}
-                                <EditableText value={exp.end_date} onChange={(v: string) => updateExp(i, "end_date", v)} placeholder="Kết thúc" />
+                                <EditableText value={exp.start_date} onChange={(v: string) => updateExp(i, "start_date", v)} placeholder="Start" />{" "}-{" "}
+                                <EditableText value={exp.end_date} onChange={(v: string) => updateExp(i, "end_date", v)} placeholder="End" />
                               </div>
                             </div>
                             <EditableText className="text-[12px] text-blue-600 font-semibold mb-1" value={exp.company_name} onChange={(v: string) => updateExp(i, "company_name", v)} />
@@ -859,13 +859,13 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                               theme.name === "thamvong" ? "0" : "1rem",
                           }}
                         >
-                          Học vấn
+                          Education
                         </div>
                         <button
                           onClick={addEdu}
                           data-html2canvas-ignore="true"
                           className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-                          title="Thêm học vấn"
+                          title="Add education"
                         >
                           <Plus size={16} />
                         </button>
@@ -880,7 +880,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                               onClick={() => removeEdu(i)}
                               data-html2canvas-ignore="true"
                               className="absolute -right-4 top-0 p-1 text-red-400 hover:bg-red-400/20 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-                              title="Xóa học vấn này"
+                              title="Remove this education"
                             >
                               <Trash2 size={14} />
                             </button>
@@ -889,7 +889,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                               value={edu.major}
                               onFocus={() => setFocusedSection("education")}
                               onChange={(v: string) => updateEdu(i, "major", v)}
-                              placeholder="Ngành học"
+                              placeholder="Major"
                             />
                             <EditableText
                               className={`mt-0.5 ${theme.name === "thamvong" ? "text-[#F39C12]" : "text-gray-300"}`}
@@ -898,7 +898,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                               onChange={(v: string) =>
                                 updateEdu(i, "school_name", v)
                               }
-                              placeholder="Tên trường học"
+                              placeholder="School Name"
                             />
                             <div className="text-gray-400 text-xs mt-1 flex gap-1 italic">
                               <EditableText
@@ -906,7 +906,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                                 onChange={(v: string) =>
                                   updateEdu(i, "start_date", v)
                                 }
-                                placeholder="Bắt đầu"
+                                placeholder="Start"
                               />{" "}
                               -{" "}
                               <EditableText
@@ -914,7 +914,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                                 onChange={(v: string) =>
                                   updateEdu(i, "end_date", v)
                                 }
-                                placeholder="Kết thúc"
+                                placeholder="End"
                               />
                             </div>
                           </div>
@@ -939,7 +939,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                           paddingLeft: theme.name === "thamvong" ? "0" : "1rem",
                         }}
                       >
-                        Kỹ năng
+                        Skills
                       </div>
                       <EditableText
                         isMultiline={true}
@@ -963,7 +963,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                           color: theme.name === "thamvong" ? "#000" : "#fff",
                         }}
                       >
-                        Mục tiêu nghề nghiệp
+                        Career Objective
                       </div>
                       <EditableText
                         isMultiline={true}
@@ -985,13 +985,13 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                             color: theme.name === "thamvong" ? "#000" : "#fff",
                           }}
                         >
-                          Kinh nghiệm làm việc
+                          Work Experience
                         </div>
                         <button
                           onClick={addExp}
                           data-html2canvas-ignore="true"
                           className="p-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 transition-colors"
-                          title="Thêm kinh nghiệm"
+                          title="Add experience"
                         >
                           <Plus size={16} />
                         </button>
@@ -1003,7 +1003,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                               onClick={() => removeExp(i)}
                               data-html2canvas-ignore="true"
                               className="absolute -right-6 top-0 p-1.5 text-red-500 hover:bg-red-500/10 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-                              title="Xóa kinh nghiệm này"
+                              title="Remove this experience"
                             >
                               <Trash2 size={16} />
                             </button>
@@ -1021,7 +1021,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                                   onChange={(v: string) =>
                                     updateExp(i, "start_date", v)
                                   }
-                                  placeholder="Bắt đầu"
+                                  placeholder="Start"
                                 />{" "}
                                 -{" "}
                                 <EditableText
@@ -1029,7 +1029,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
                                   onChange={(v: string) =>
                                     updateExp(i, "end_date", v)
                                   }
-                                  placeholder="Kết thúc"
+                                  placeholder="End"
                                 />
                               </div>
                             </div>

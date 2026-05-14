@@ -115,7 +115,7 @@ export const reviewCV = async (file: File, company: string, jdText: string = "")
     if (company.trim()) {
         formData.append("company", company);
     }
-    formData.append("jd_text", jdText.trim() ? jdText : "Không có JD");
+    formData.append("jd_text", jdText.trim() ? jdText : "No JD provided");
 
     const res = await fetch(`${API_URL}/review-cv`, {
         method: "POST",
@@ -492,6 +492,16 @@ export const getMyStats = async () => {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error("Failed to load stats");
+  return res.json();
+};
+
+// --- AI INSIGHTS (User AI Profile) ---
+export const getAIInsights = async () => {
+  const token = sessionStorage.getItem("token");
+  const res = await fetch(`${API_URL}/profile/ai-insights`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Failed to load AI insights");
   return res.json();
 };
 

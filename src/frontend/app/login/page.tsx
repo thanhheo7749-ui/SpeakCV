@@ -29,7 +29,7 @@ export default function LoginPage() {
       // Save token to Context — AuthContext.login() handles navigation
       login(data.access_token, data.user_name, data.role || "user");
     } catch (err: any) {
-      setError(err.message || "Sai email hoặc mật khẩu!");
+      setError(err.message || "Incorrect email or password!");
     } finally {
       setLoading(false);
     }
@@ -44,12 +44,12 @@ export default function LoginPage() {
         // AuthContext.login() handles navigation based on role
         login(data.access_token, data.user_name, data.role || "user");
       } catch (err: any) {
-        setError(err.message || "Lỗi đăng nhập qua Google!");
+        setError(err.message || "Google login error!");
         setLoading(false);
       }
     },
     onError: () => {
-      setError("Đăng nhập Google thất bại!");
+      setError("Google login failed!");
     },
   });
 
@@ -59,12 +59,12 @@ export default function LoginPage() {
         href="/"
         className="absolute top-6 left-6 text-slate-400 hover:text-white flex items-center gap-2 font-bold transition-colors bg-slate-800/50 hover:bg-slate-700 px-4 py-2 rounded-xl"
       >
-        <ArrowLeft size={20} /> Thoát ra
+        <ArrowLeft size={20} /> Exit
       </Link>
 
       <div className="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-800 p-8 shadow-2xl relative z-10">
         <h2 className="text-3xl font-bold text-white mb-6 text-center">
-          Đăng Nhập
+          Sign In
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -84,7 +84,7 @@ export default function LoginPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
-              Mật khẩu
+              Password
             </label>
             <input
               type="password"
@@ -112,14 +112,14 @@ export default function LoginPage() {
             ) : (
               <LogIn size={20} />
             )}
-            {loading ? "Đang xử lý..." : "Đăng Nhập"}
+            {loading ? "Processing..." : "Sign In"}
           </button>
         </form>
 
         <div className="mt-6 flex items-center justify-between">
           <span className="border-b border-slate-700 flex-grow"></span>
           <span className="text-slate-500 text-xs px-2 uppercase font-semibold">
-            Hoặc tiếp tục với
+            Or continue with
           </span>
           <span className="border-b border-slate-700 flex-grow"></span>
         </div>
@@ -153,12 +153,12 @@ export default function LoginPage() {
         </button>
 
         <p className="text-center text-slate-400 text-sm mt-8">
-          Chưa có tài khoản?{" "}
+          Don&apos;t have an account?{" "}
           <Link
             href="/register"
             className="text-blue-400 hover:text-blue-300 font-bold hover:underline"
           >
-            Đăng ký ngay
+            Sign up now
           </Link>
         </p>
       </div>

@@ -75,7 +75,7 @@ export function UsersTab({ users }: { users: any[] }) {
   const handleDelete = async (userId: number, userName: string) => {
     if (
       !window.confirm(
-        `CẢNH BÁO: Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản "${userName}" không? Mọi dữ liệu phỏng vấn của người này sẽ bị mất!`,
+        `WARNING: Are you sure you want to permanently delete the account "${userName}"? All interview data for this user will be lost!`,
       )
     ) {
       return;
@@ -83,12 +83,12 @@ export function UsersTab({ users }: { users: any[] }) {
 
     try {
       await deleteUser(userId);
-      toast.success(`Đã xóa tài khoản ${userName} thành công!`);
+      toast.success(`Successfully deleted account ${userName}!`);
       setTimeout(() => {
         window.location.reload();
       }, 1000);
     } catch (error: any) {
-      toast.error(error.message || "Có lỗi xảy ra khi xóa!");
+      toast.error(error.message || "An error occurred while deleting!");
     }
   };
 
@@ -97,19 +97,19 @@ export function UsersTab({ users }: { users: any[] }) {
     if (!creditModalUser) return;
 
     if (isNaN(creditAmount) || creditAmount <= 0) {
-      toast.error("Vui lòng nhập một con số hợp lệ (lớn hơn 0)!");
+      toast.error("Please enter a valid number (greater than 0)!");
       return;
     }
 
     try {
       await addUserCredits(creditModalUser.id, creditAmount);
       toast.success(
-        `Đã nạp thành công ${creditAmount} Credit cho ${creditModalUser.name}!`,
+        `Successfully added ${creditAmount} Credits for ${creditModalUser.name}!`,
       );
       setCreditModalUser(null); // Close popup
       setTimeout(() => window.location.reload(), 1000);
     } catch (error: any) {
-      toast.error(error.message || "Có lỗi xảy ra khi nạp Credit!");
+      toast.error(error.message || "An error occurred while adding Credits!");
     }
   };
 
@@ -142,12 +142,12 @@ export function UsersTab({ users }: { users: any[] }) {
   // Handle saving user
   const handleSaveUser = async () => {
     if (!userFormData.email || !userFormData.full_name) {
-      toast.error("Vui lòng nhập Email và Họ Tên!");
+      toast.error("Please enter Email and Full Name!");
       return;
     }
 
     if (!editingUser && !userFormData.password) {
-      toast.error("Vui lòng nhập mật khẩu cho người dùng mới!");
+      toast.error("Please enter a password for the new user!");
       return;
     }
 
@@ -156,19 +156,19 @@ export function UsersTab({ users }: { users: any[] }) {
         // Update
         await updateUserAsAdmin(editingUser.id, userFormData);
         toast.success(
-          `Cập nhật người dùng ${userFormData.full_name} thành công!`,
+          `Updated user ${userFormData.full_name} successfully!`,
         );
       } else {
         // Create
         await createUserAsAdmin(userFormData);
         toast.success(
-          `Tạo mới người dùng ${userFormData.full_name} thành công!`,
+          `Created new user ${userFormData.full_name} successfully!`,
         );
       }
       setShowUserModal(false);
       setTimeout(() => window.location.reload(), 1000);
     } catch (error: any) {
-      toast.error(error.message || "Có lỗi xảy ra khi lưu người dùng!");
+      toast.error(error.message || "An error occurred while saving user!");
     }
   };
 
@@ -182,7 +182,7 @@ export function UsersTab({ users }: { users: any[] }) {
       setDetailInterviews(data.interviews || []);
       setDetailTransactions(data.transactions || []);
     } catch (error: any) {
-      toast.error(error.message || "Không thể tải thông tin chi tiết!");
+      toast.error(error.message || "Unable to load detailed information!");
     } finally {
       setDetailLoading(false);
     }
@@ -191,7 +191,7 @@ export function UsersTab({ users }: { users: any[] }) {
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "—";
     const d = new Date(dateStr);
-    return d.toLocaleDateString("vi-VN", {
+    return d.toLocaleDateString("en-US", {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -204,7 +204,7 @@ export function UsersTab({ users }: { users: any[] }) {
     <div className="animate-in fade-in slide-in-from-bottom-4 relative">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <h2 className="text-3xl font-bold text-white">
-          Quản lý Tài khoản Ứng viên
+          Manage User Accounts
         </h2>
 
         {/* SEARCH BAR & ADD USER BUTTON */}
@@ -218,7 +218,7 @@ export function UsersTab({ users }: { users: any[] }) {
             </div>
             <input
               type="text"
-              placeholder="Tìm theo tên hoặc email..."
+              placeholder="Search by name or email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full bg-slate-900/80 backdrop-blur-md border border-slate-700 text-white rounded-2xl pl-11 pr-4 py-3 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-xl"
@@ -229,7 +229,7 @@ export function UsersTab({ users }: { users: any[] }) {
             className="flex items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl font-bold transition-all shadow-lg shadow-blue-500/20 whitespace-nowrap"
           >
             <PlusCircle size={20} />{" "}
-            <span className="hidden md:inline">Thêm Users</span>
+            <span className="hidden md:inline">Add User</span>
           </button>
         </div>
       </div>
@@ -237,10 +237,10 @@ export function UsersTab({ users }: { users: any[] }) {
       <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-3xl overflow-hidden shadow-2xl">
         <div className="p-6 border-b border-slate-800 bg-slate-800/30 flex justify-between items-center">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Users className="text-blue-400" /> Danh sách người dùng hệ thống
+            <Users className="text-blue-400" /> System User List
           </h3>
           <span className="text-sm px-3 py-1 bg-slate-800 rounded-lg text-slate-300 font-medium border border-slate-700">
-            Tìm thấy:{" "}
+            Found:{" "}
             <span className="text-white font-bold">
               {filteredUsers?.length || 0}
             </span>
@@ -252,22 +252,22 @@ export function UsersTab({ users }: { users: any[] }) {
             <thead>
               <tr className="bg-slate-950 text-slate-400 text-xs uppercase tracking-widest font-bold">
                 <th className="p-5 border-b border-slate-800">
-                  Thông tin User
+                  User Info
                 </th>
                 <th className="p-5 border-b border-slate-800 text-center">
-                  Vai trò
+                  Role
                 </th>
                 <th className="p-5 border-b border-slate-800 text-center">
-                  Gói
+                  Plan
                 </th>
                 <th className="p-5 border-b border-slate-800 text-center">
-                  Lượt PV
+                  Interviews
                 </th>
                 <th className="p-5 border-b border-slate-800 text-center">
-                  Số Dư Credit
+                  Credit Balance
                 </th>
                 <th className="p-5 border-b border-slate-800 text-right">
-                  Thao tác
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -275,7 +275,7 @@ export function UsersTab({ users }: { users: any[] }) {
               {filteredUsers?.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-10 text-center text-slate-500">
-                    Không tìm thấy người dùng nào khớp với từ khóa "{searchTerm}
+                    No users found matching "{searchTerm}
                     "
                   </td>
                 </tr>
@@ -295,7 +295,7 @@ export function UsersTab({ users }: { users: any[] }) {
                         </div>
                         <div>
                           <p className="font-bold text-white text-[15px]">
-                            {u.full_name || "Chưa cập nhật"}
+                            {u.full_name || "Not updated"}
                           </p>
                           <p className="text-slate-500 text-xs mt-0.5">
                             {u.email}
@@ -361,12 +361,12 @@ export function UsersTab({ users }: { users: any[] }) {
                           onClick={() => {
                             setCreditModalUser({
                               id: u.id,
-                              name: u.full_name || "Chưa cập nhật",
+                              name: u.full_name || "Not updated",
                             });
                             setCreditAmount(100);
                           }}
                           className="p-2 text-yellow-400 hover:text-yellow-300 hover:bg-yellow-400/10 rounded-lg transition-colors"
-                          title="Nạp thêm Credit"
+                          title="Add Credits"
                         >
                           <Zap size={18} />
                         </button>
@@ -374,7 +374,7 @@ export function UsersTab({ users }: { users: any[] }) {
                         <button
                           onClick={() => openUserModal(u)}
                           className="p-2 text-cyan-400 hover:text-cyan-300 hover:bg-cyan-400/10 rounded-lg transition-colors"
-                          title="Chỉnh sửa người dùng"
+                          title="Edit user"
                         >
                           <Edit size={18} />
                         </button>
@@ -382,7 +382,7 @@ export function UsersTab({ users }: { users: any[] }) {
                         <button
                           onClick={() => openDetailModal(u.id)}
                           className="p-2 text-blue-400 hover:text-blue-300 hover:bg-blue-400/10 rounded-lg transition-colors"
-                          title="Xem chi tiết"
+                          title="View details"
                         >
                           <Eye size={18} />
                         </button>
@@ -390,7 +390,7 @@ export function UsersTab({ users }: { users: any[] }) {
                         <button
                           onClick={() => handleDelete(u.id, u.full_name)}
                           className="p-2 text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-lg transition-colors"
-                          title="Xóa người dùng"
+                          title="Delete user"
                         >
                           <Trash2 size={18} />
                         </button>
@@ -409,10 +409,10 @@ export function UsersTab({ users }: { users: any[] }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
           <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <h3 className="text-xl font-bold text-white flex items-center gap-2 mb-2">
-              <Coins className="text-yellow-400" /> Bơm Tiền (Credit)
+              <Coins className="text-yellow-400" /> Add Credits
             </h3>
             <p className="text-slate-400 text-sm mb-6">
-              Bạn đang nạp credit cho ứng viên{" "}
+              You are adding credits for user{" "}
               <span className="text-white font-bold">
                 {creditModalUser.name}
               </span>
@@ -421,7 +421,7 @@ export function UsersTab({ users }: { users: any[] }) {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-slate-300 mb-2 block">
-                  Nhập số lượng Credit muốn nạp:
+                  Enter the amount of Credits to add:
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -442,13 +442,13 @@ export function UsersTab({ users }: { users: any[] }) {
                   onClick={() => setCreditModalUser(null)}
                   className="px-6 py-3 rounded-xl font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
                 >
-                  Hủy bỏ
+                  Cancel
                 </button>
                 <button
                   onClick={submitAddCredits}
                   className="px-6 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-yellow-950 rounded-xl font-black transition-all shadow-lg shadow-yellow-500/20 transform hover:-translate-y-0.5"
                 >
-                  Xác Nhận Nạp
+                  Confirm
                 </button>
               </div>
             </div>
@@ -467,7 +467,7 @@ export function UsersTab({ users }: { users: any[] }) {
                 ) : (
                   <PlusCircle className="text-blue-400" />
                 )}
-                {editingUser ? "Chỉnh sửa Người Dùng" : "Thêm Người Dùng Mới"}
+                {editingUser ? "Edit User" : "Add New User"}
               </h3>
               <button
                 onClick={() => setShowUserModal(false)}
@@ -499,7 +499,7 @@ export function UsersTab({ users }: { users: any[] }) {
 
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-slate-300 mb-1 block">
-                    Họ và Tên
+                    Full Name
                   </label>
                   <input
                     type="text"
@@ -517,10 +517,10 @@ export function UsersTab({ users }: { users: any[] }) {
 
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-slate-300 mb-1 block">
-                    Mật khẩu{" "}
+                    Password{" "}
                     {editingUser && (
                       <span className="text-slate-500 text-xs">
-                        (Bỏ trống nếu không muốn đổi)
+                        (Leave blank to keep unchanged)
                       </span>
                     )}
                   </label>
@@ -540,7 +540,7 @@ export function UsersTab({ users }: { users: any[] }) {
 
                 <div>
                   <label className="text-sm font-medium text-slate-300 mb-1 block">
-                    Vai trò (Role)
+                    Role
                   </label>
                   <select
                     value={userFormData.role}
@@ -556,7 +556,7 @@ export function UsersTab({ users }: { users: any[] }) {
 
                 <div>
                   <label className="text-sm font-medium text-slate-300 mb-1 block">
-                    Kế hoạch (Plan)
+                    Plan
                   </label>
                   <select
                     value={userFormData.plan}
@@ -572,7 +572,7 @@ export function UsersTab({ users }: { users: any[] }) {
 
                 <div className="col-span-2">
                   <label className="text-sm font-medium text-slate-300 mb-1 block">
-                    Số Dư Credit
+                    Credit Balance
                   </label>
                   <input
                     type="number"
@@ -593,13 +593,13 @@ export function UsersTab({ users }: { users: any[] }) {
                   onClick={() => setShowUserModal(false)}
                   className="px-6 py-3 rounded-xl font-bold text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
                 >
-                  Hủy
+                  Cancel
                 </button>
                 <button
                   onClick={handleSaveUser}
                   className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20"
                 >
-                  <Save size={18} /> Lưu Thông Tin
+                  <Save size={18} /> Save
                 </button>
               </div>
             </div>
@@ -634,7 +634,7 @@ export function UsersTab({ users }: { users: any[] }) {
                       </div>
                       <div>
                         <h3 className="text-xl font-bold text-white">
-                          {detailUser?.full_name || "Chưa cập nhật"}
+                          {detailUser?.full_name || "Not updated"}
                         </h3>
                         <p className="text-slate-400 text-sm">
                           {detailUser?.email}
@@ -655,7 +655,7 @@ export function UsersTab({ users }: { users: any[] }) {
                   <div className="grid grid-cols-3 gap-4">
                     <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-4 text-center">
                       <p className="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">
-                        Vai trò
+                        Role
                       </p>
                       <span
                         className={`px-3 py-1 rounded-full text-xs font-black ${
@@ -669,7 +669,7 @@ export function UsersTab({ users }: { users: any[] }) {
                     </div>
                     <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-4 text-center">
                       <p className="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">
-                        Gói đang dùng
+                        Current Plan
                       </p>
                       <span
                         className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black ${
@@ -689,7 +689,7 @@ export function UsersTab({ users }: { users: any[] }) {
                     </div>
                     <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-4 text-center">
                       <p className="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">
-                        Số Dư Credit
+                        Credit Balance
                       </p>
                       <span className="text-yellow-400 font-black text-lg flex items-center justify-center gap-1">
                         <Coins size={16} />
@@ -711,7 +711,7 @@ export function UsersTab({ users }: { users: any[] }) {
                       }`}
                     >
                       <FileText size={16} />
-                      Lịch sử phỏng vấn
+                      Interview History
                       <span
                         className={`ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${
                           detailTab === "interviews"
@@ -731,7 +731,7 @@ export function UsersTab({ users }: { users: any[] }) {
                       }`}
                     >
                       <Coins size={16} />
-                      Lịch sử giao dịch
+                      Transaction History
                       <span
                         className={`ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${
                           detailTab === "transactions"
@@ -756,7 +756,7 @@ export function UsersTab({ users }: { users: any[] }) {
                             className="text-slate-600 mx-auto mb-3"
                           />
                           <p className="text-slate-500 font-medium">
-                            Chưa có lịch sử phỏng vấn nào
+                             No interview history yet
                           </p>
                         </div>
                       ) : (
@@ -768,7 +768,7 @@ export function UsersTab({ users }: { users: any[] }) {
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
                                 <p className="font-bold text-white text-[15px]">
-                                  {iv.title || iv.position || "Phỏng vấn"}
+                                  {iv.title || iv.position || "Interview"}
                                 </p>
                                 <p className="text-slate-400 text-xs mt-1 flex items-center gap-1">
                                   <Clock size={12} />{" "}
@@ -818,7 +818,7 @@ export function UsersTab({ users }: { users: any[] }) {
                             className="text-slate-600 mx-auto mb-3"
                           />
                           <p className="text-slate-500 font-medium">
-                            Chưa có lịch sử giao dịch nào
+                            No transaction history yet
                           </p>
                         </div>
                       ) : (
@@ -831,9 +831,9 @@ export function UsersTab({ users }: { users: any[] }) {
                               <div className="flex-1">
                                 <p className="font-bold text-white text-sm">
                                   {txn.transaction_type === "add_credits"
-                                    ? "Nạp Credit"
+                                    ? "Add Credits"
                                     : txn.transaction_type === "consume_credits"
-                                      ? "Tiêu Credit"
+                                      ? "Use Credits"
                                       : txn.transaction_type}
                                 </p>
                                 {txn.note && (

@@ -63,7 +63,7 @@ const CVBlueModern = forwardRef<HTMLDivElement, CVBlueModernProps>(
 
           {/* Name & Title */}
           <h1 className="text-[18px] font-extrabold text-center tracking-tight leading-tight mb-1">
-            {info.name || "Ứng viên"}
+            {info.name || "Candidate"}
           </h1>
           {info.title && (
             <p className="text-blue-200 text-[11px] font-medium text-center tracking-wide uppercase mb-6">
@@ -74,7 +74,7 @@ const CVBlueModern = forwardRef<HTMLDivElement, CVBlueModernProps>(
           {/* Contact */}
           <section className="w-full mb-6">
             <h2 className="text-[11px] font-bold uppercase tracking-widest mb-3 text-blue-300 border-b border-blue-600/50 pb-1.5">
-              Liên hệ
+              Contact
             </h2>
             <div className="space-y-2.5">
               {info.email && (
@@ -110,7 +110,7 @@ const CVBlueModern = forwardRef<HTMLDivElement, CVBlueModernProps>(
               <div className="flex items-center gap-2 mb-3">
                 <Wrench size={12} className="text-blue-300" />
                 <h2 className="text-[11px] font-bold uppercase tracking-widest text-blue-300">
-                  Kỹ năng
+                  Skills
                 </h2>
               </div>
               <div className="space-y-1.5">
@@ -133,7 +133,7 @@ const CVBlueModern = forwardRef<HTMLDivElement, CVBlueModernProps>(
               <div className="bg-blue-50 px-4 py-1.5 rounded mb-3 flex items-center gap-2">
                 <User size={14} className="text-blue-700" />
                 <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">
-                  Giới thiệu
+                  Summary
                 </h2>
               </div>
               <p className="text-[12px] text-gray-600 leading-relaxed px-1">
@@ -148,7 +148,7 @@ const CVBlueModern = forwardRef<HTMLDivElement, CVBlueModernProps>(
               <div className="bg-blue-50 px-4 py-1.5 rounded mb-3 flex items-center gap-2">
                 <GraduationCap size={14} className="text-blue-700" />
                 <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">
-                  Học vấn
+                  Education
                 </h2>
               </div>
               <div className="space-y-3 px-1">
@@ -181,7 +181,7 @@ const CVBlueModern = forwardRef<HTMLDivElement, CVBlueModernProps>(
               <div className="bg-blue-50 px-4 py-1.5 rounded mb-3 flex items-center gap-2">
                 <Briefcase size={14} className="text-blue-700" />
                 <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">
-                  Kinh nghiệm Làm việc
+                  Work Experience
                 </h2>
               </div>
               <div className="space-y-5 px-1">
@@ -229,7 +229,7 @@ const CVBlueModern = forwardRef<HTMLDivElement, CVBlueModernProps>(
               <div className="bg-blue-50 px-4 py-1.5 rounded mb-3 flex items-center gap-2">
                 <FolderKanban size={14} className="text-blue-700" />
                 <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">
-                  Dự án Nổi bật
+                  Featured Projects
                 </h2>
               </div>
               <div className="space-y-4 px-1">

@@ -34,11 +34,11 @@ export default function RegisterPage() {
     try {
       await registerUser(email, password, fullName);
       toast.success(
-        "Đăng ký thành công! Đang chuyển hướng đến trang đăng nhập...",
+        "Registration successful! Redirecting to login page...",
       );
       router.push("/login");
     } catch (err: any) {
-      setError(err.message || "Email này đã được sử dụng hoặc có lỗi xảy ra!");
+      setError(err.message || "This email is already in use or an error occurred!");
     } finally {
       setLoading(false);
     }
@@ -53,12 +53,12 @@ export default function RegisterPage() {
         login(data.access_token, data.user_name, data.role || "user");
         router.push("/interview");
       } catch (err: any) {
-        setError(err.message || "Lỗi đăng nhập qua Google!");
+        setError(err.message || "Google login error!");
         setLoading(false);
       }
     },
     onError: () => {
-      setError("Đăng nhập Google thất bại!");
+      setError("Google login failed!");
     },
   });
 
@@ -67,10 +67,10 @@ export default function RegisterPage() {
       <div className="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-800 p-8 shadow-2xl">
         <button className="absolute top-6 left-6 text-slate-400 hover:text-white flex items-center gap-2 font-bold transition-colors bg-slate-800/50 px-4 py-2 rounded-xl">
           <ArrowLeft size={20} />
-          <Link href="/">Thoát</Link>
+          <Link href="/">Exit</Link>
         </button>
         <h2 className="text-3xl font-bold text-white mb-6 text-center">
-          Tạo Tài Khoản
+          Create Account
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -78,7 +78,7 @@ export default function RegisterPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
-                Họ và đệm
+                Last Name
               </label>
               <input
                 type="text"
@@ -86,12 +86,12 @@ export default function RegisterPage() {
                 className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white focus:border-blue-500 outline-none transition-colors"
                 value={ho}
                 onChange={(e) => setHo(e.target.value)}
-                placeholder="VD: Nguyễn Văn"
+                placeholder="e.g. Smith"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
-                Tên
+                First Name
               </label>
               <input
                 type="text"
@@ -120,7 +120,7 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
-              Mật khẩu
+              Password
             </label>
             <input
               type="password"
@@ -129,7 +129,7 @@ export default function RegisterPage() {
               className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white focus:border-blue-500 outline-none transition-colors"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Ít nhất 6 ký tự"
+              placeholder="At least 6 characters"
             />
           </div>
 
@@ -149,14 +149,14 @@ export default function RegisterPage() {
             ) : (
               <UserPlus size={20} />
             )}
-            {loading ? "Đang tạo..." : "Đăng Ký Tài Khoản"}
+            {loading ? "Creating..." : "Create Account"}
           </button>
         </form>
 
         <div className="mt-6 flex items-center justify-between">
           <span className="border-b border-slate-700 flex-grow"></span>
           <span className="text-slate-500 text-xs px-2 uppercase font-semibold">
-            Hoặc tiếp tục với
+            Or continue with
           </span>
           <span className="border-b border-slate-700 flex-grow"></span>
         </div>
@@ -190,12 +190,12 @@ export default function RegisterPage() {
         </button>
 
         <p className="text-center text-slate-400 text-sm mt-8">
-          Đã có tài khoản?{" "}
+          Already have an account?{" "}
           <Link
             href="/login"
             className="text-emerald-400 hover:text-emerald-300 font-bold hover:underline"
           >
-            Đăng nhập ngay
+            Sign in now
           </Link>
         </p>
       </div>

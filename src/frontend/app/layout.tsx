@@ -22,33 +22,33 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "SpeakCV – Phỏng vấn AI & Tạo CV chuyên nghiệp",
+  title: "SpeakCV – AI Interview Practice & Professional CV Builder",
   description:
-    "Luyện tập phỏng vấn thực tế với AI, nhận chấm điểm chi tiết tức thì và tạo CV chuyên nghiệp tự động. Nền tảng phỏng vấn AI hàng đầu Việt Nam.",
+    "Practice realistic interviews with AI, get instant detailed scoring, and auto-generate professional CVs. The leading AI interview platform.",
   keywords: [
-    "phỏng vấn AI",
-    "luyện phỏng vấn",
-    "tạo CV",
+    "AI interview",
+    "interview practice",
+    "CV builder",
     "SpeakCV",
     "AI interview",
     "CV builder",
     "mock interview",
-    "chấm điểm phỏng vấn",
+    "interview scoring",
   ],
   authors: [{ name: "SpeakCV Team" }],
   openGraph: {
-    title: "SpeakCV – Phỏng vấn AI & Tạo CV chuyên nghiệp",
+    title: "SpeakCV – AI Interview Practice & Professional CV Builder",
     description:
-      "Luyện tập phỏng vấn thực tế với AI, nhận chấm điểm chi tiết và tạo CV chuyên nghiệp tự động.",
+      "Practice realistic interviews with AI, get instant detailed scoring, and auto-generate professional CVs.",
     type: "website",
-    locale: "vi_VN",
+    locale: "en_US",
     siteName: "SpeakCV",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SpeakCV – Phỏng vấn AI & Tạo CV chuyên nghiệp",
+    title: "SpeakCV – AI Interview Practice & Professional CV Builder",
     description:
-      "Luyện tập phỏng vấn thực tế với AI, nhận chấm điểm chi tiết và tạo CV chuyên nghiệp tự động.",
+      "Practice realistic interviews with AI, get instant detailed scoring, and auto-generate professional CVs.",
   },
   icons: {
     icon: [
@@ -85,7 +85,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi">
+    <html lang="en">
       <body className={beVietnamPro.className}>
         <GoogleOAuthProvider
           clientId={

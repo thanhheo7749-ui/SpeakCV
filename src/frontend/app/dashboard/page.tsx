@@ -115,7 +115,7 @@ export default function DashboardPage() {
             onClick={() => router.push("/interview")}
             className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors font-bold"
           >
-            <ArrowLeft size={18} /> Quay lại
+            <ArrowLeft size={18} /> Go Back
           </button>
           <h1 className="text-lg font-bold text-white flex items-center gap-2">
             <BarChart3 size={20} className="text-blue-400" /> Dashboard
@@ -128,10 +128,10 @@ export default function DashboardPage() {
         {/* Welcome */}
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-white">
-            Chào, {user} 👋
+            Hi, {user} 👋
           </h2>
           <p className="text-slate-400 mt-1">
-            Đây là thống kê hành trình luyện phỏng vấn của bạn
+            Here are your interview practice statistics
           </p>
         </div>
 
@@ -139,27 +139,27 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             icon={<Target className="text-blue-400" size={22} />}
-            label="Tổng buổi"
+            label="Total Sessions"
             value={stats?.total_interviews || 0}
             color="blue"
           />
           <StatCard
             icon={<TrendingUp className="text-emerald-400" size={22} />}
-            label="Điểm TB"
+            label="Avg Score"
             value={stats?.avg_score || 0}
             suffix="/10"
             color="emerald"
           />
           <StatCard
             icon={<Trophy className="text-yellow-400" size={22} />}
-            label="Điểm cao nhất"
+            label="Best Score"
             value={stats?.best_score || 0}
             suffix="/10"
             color="yellow"
           />
           <StatCard
             icon={<Flame className="text-orange-400" size={22} />}
-            label="Xu hướng"
+            label="Trend"
             value={`${(stats?.score_trend || 0) > 0 ? "+" : ""}${stats?.score_trend || 0}%`}
             color="orange"
             isText
@@ -171,7 +171,7 @@ export default function DashboardPage() {
           <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <TrendingUp size={18} className="text-blue-400" />
-              Biểu đồ Điểm theo Thời gian
+              Score Over Time
             </h3>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -196,8 +196,8 @@ export default function DashboardPage() {
                       borderRadius: "12px",
                       color: "#fff",
                     }}
-                    formatter={(value: any) => [`${value}/10`, "Điểm"]}
-                    labelFormatter={(label: any) => `Ngày: ${label}`}
+                    formatter={(value: any) => [`${value}/10`, "Score"]}
+                    labelFormatter={(label: any) => `Date: ${label}`}
                   />
                   <Line
                     type="monotone"
@@ -215,16 +215,16 @@ export default function DashboardPage() {
           <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-12 text-center">
             <Award size={48} className="text-slate-600 mx-auto mb-4" />
             <h3 className="text-lg font-bold text-slate-400">
-              Chưa có dữ liệu
+              No data yet
             </h3>
             <p className="text-slate-500 mt-2">
-              Hãy hoàn thành buổi phỏng vấn đầu tiên để xem thống kê!
+              Complete your first interview to see statistics!
             </p>
             <button
               onClick={() => router.push("/interview")}
               className="mt-6 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-colors"
             >
-              Bắt đầu phỏng vấn
+              Start Interview
             </button>
           </div>
         )}
@@ -234,7 +234,7 @@ export default function DashboardPage() {
           <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <Award size={18} className="text-purple-400" />
-              Thống kê theo Vị trí
+              Statistics by Position
             </h3>
             <div className="space-y-3">
               {stats.position_stats.map((ps, i) => (
@@ -254,7 +254,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-slate-400 text-xs">
-                      {ps.count} buổi
+                      {ps.count} sessions
                     </span>
                     <span
                       className={`font-bold text-sm ${scoreColor(ps.avg_score)}`}
@@ -273,7 +273,7 @@ export default function DashboardPage() {
           <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
               <Clock size={18} className="text-cyan-400" />
-              Lịch sử Gần đây
+              Recent History
             </h3>
             <div className="space-y-2">
               {stats.history

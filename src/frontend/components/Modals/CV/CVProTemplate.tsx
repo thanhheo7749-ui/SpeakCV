@@ -104,7 +104,7 @@ const CVProTemplate = forwardRef<HTMLDivElement, CVProTemplateProps>(
             {/* Name & Title */}
             <div className="flex-1 min-w-0">
               <h1 className="text-[28px] font-extrabold text-white tracking-tight leading-tight">
-                {info.name || "Ứng viên"}
+                {info.name || "Candidate"}
               </h1>
               {info.title && (
                 <p className="text-blue-200 text-base font-medium mt-1 tracking-wide">
@@ -125,7 +125,7 @@ const CVProTemplate = forwardRef<HTMLDivElement, CVProTemplateProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <User size={16} className="text-blue-700" />
                   <h2 className="text-[15px] font-bold text-blue-800 uppercase tracking-wider">
-                    Giới thiệu
+                    Summary
                   </h2>
                 </div>
                 <div className="w-12 h-[2px] bg-blue-600 mb-3 rounded-full" />
@@ -141,7 +141,7 @@ const CVProTemplate = forwardRef<HTMLDivElement, CVProTemplateProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <Briefcase size={16} className="text-blue-700" />
                   <h2 className="text-[15px] font-bold text-blue-800 uppercase tracking-wider">
-                    Kinh nghiệm Làm việc
+                    Work Experience
                   </h2>
                 </div>
                 <div className="w-12 h-[2px] bg-blue-600 mb-4 rounded-full" />
@@ -188,7 +188,7 @@ const CVProTemplate = forwardRef<HTMLDivElement, CVProTemplateProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <FolderKanban size={16} className="text-blue-700" />
                   <h2 className="text-[15px] font-bold text-blue-800 uppercase tracking-wider">
-                    Dự án Nổi bật
+                    Featured Projects
                   </h2>
                 </div>
                 <div className="w-12 h-[2px] bg-blue-600 mb-4 rounded-full" />
@@ -227,7 +227,7 @@ const CVProTemplate = forwardRef<HTMLDivElement, CVProTemplateProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <GraduationCap size={16} className="text-blue-700" />
                   <h2 className="text-[15px] font-bold text-blue-800 uppercase tracking-wider">
-                    Học vấn
+                    Education
                   </h2>
                 </div>
                 <div className="w-12 h-[2px] bg-blue-600 mb-4 rounded-full" />
@@ -261,7 +261,7 @@ const CVProTemplate = forwardRef<HTMLDivElement, CVProTemplateProps>(
             {/* Contact Info */}
             <section className="mb-7">
               <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider mb-3">
-                Liên hệ
+                Contact
               </h2>
               <div className="w-8 h-[2px] bg-blue-600 mb-3 rounded-full" />
               <div className="space-y-2.5">
@@ -298,7 +298,7 @@ const CVProTemplate = forwardRef<HTMLDivElement, CVProTemplateProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <Wrench size={14} className="text-blue-700" />
                   <h2 className="text-[13px] font-bold text-blue-800 uppercase tracking-wider">
-                    Kỹ năng
+                    Skills
                   </h2>
                 </div>
                 <div className="w-8 h-[2px] bg-blue-600 mb-3 rounded-full" />

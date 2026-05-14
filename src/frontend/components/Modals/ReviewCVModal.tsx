@@ -43,9 +43,9 @@ export default function ReviewCVModal({ show, onClose }: any) {
         !fileName.endsWith(".docx")
       ) {
         toast.error(
-          "Hệ thống ATS chỉ chấp nhận định dạng PDF hoặc Word (DOCX) để đảm bảo độ chính xác!",
+          "The ATS system only accepts PDF or Word (DOCX) format for accuracy!",
         );
-        setError("Vui lòng chỉ tải lên file PDF hoặc Word (DOC/DOCX).");
+        setError("Please upload only PDF or Word (DOC/DOCX) files.");
         setFile(null);
         e.target.value = "";
         return;
@@ -56,11 +56,11 @@ export default function ReviewCVModal({ show, onClose }: any) {
   };
 
   const handleReview = async () => {
-    if (!file) return setError("Bạn chưa chọn file CV!");
+    if (!file) return setError("Please select a CV file!");
 
     if (reviewMode === "auto_match") {
       if (plan !== "pro") {
-        toast.error("Vui lòng nâng cấp PRO để dùng tính năng này");
+        toast.error("Please upgrade to PRO to use this feature");
         return;
       }
       setLoading(true);
@@ -70,7 +70,7 @@ export default function ReviewCVModal({ show, onClose }: any) {
       // Simulate small delay for better UX
       setTimeout(() => {
         setRes(
-          "### 🚀 Gợi ý việc làm tự động\n\nAI phân tích CV của bạn và tìm thấy những cơ hội phù hợp nhất sau đây:",
+          "### 🚀 Auto Job Recommendations\n\nAI analyzed your CV and found the most suitable opportunities:",
         );
         setLoading(false);
       }, 500);
@@ -84,7 +84,7 @@ export default function ReviewCVModal({ show, onClose }: any) {
     try {
       const response = await reviewCV(file, com, jdText);
       if (!response || !response.body) {
-        setError("Không nhận được phản hồi từ Server.");
+        setError("No response received from server.");
         setLoading(false);
         return;
       }
@@ -103,7 +103,7 @@ export default function ReviewCVModal({ show, onClose }: any) {
       }
     } catch (err) {
       console.error(err);
-      setError("Lỗi kết nối hoặc file quá lớn. Vui lòng thử lại.");
+      setError("Connection error or file too large. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -112,12 +112,12 @@ export default function ReviewCVModal({ show, onClose }: any) {
   if (!show) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="Xem lại CV">
+    <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="CV Review">
       <div className="bg-slate-900 w-full max-w-4xl h-[85vh] rounded-3xl border border-slate-700 flex flex-col p-8 shadow-2xl">
         {/* Header */}
         <div className="flex justify-between mb-6 pb-4 border-b border-slate-800">
           <h2 className="text-2xl font-bold flex gap-2 text-white items-center">
-            <Check className="text-blue-500" /> Review & Chấm điểm CV
+            <Check className="text-blue-500" /> Review & Score CV
           </h2>
           <button
             onClick={onClose}
@@ -152,10 +152,10 @@ export default function ReviewCVModal({ show, onClose }: any) {
                   <h3
                     className={`font-bold ${reviewMode === "manual" ? "text-blue-400" : "text-slate-300"}`}
                   >
-                    Phân tích theo JD (Cơ bản)
+                    JD Analysis (Basic)
                   </h3>
                   <p className="text-xs mt-2 text-slate-500">
-                    Tự nhập mô tả công việc để AI chấm điểm
+                    Enter a job description for AI scoring
                   </p>
                 </div>
 
@@ -181,11 +181,11 @@ export default function ReviewCVModal({ show, onClose }: any) {
                   <h3
                     className={`font-bold relative z-10 ${reviewMode === "auto_match" ? "text-amber-400" : "text-amber-200/80"}`}
                   >
-                    Gợi ý việc làm (PRO)
+                    Job Recommendations (PRO)
                   </h3>
                   <p className="text-xs mt-2 text-slate-500 relative z-10">
-                    AI tự động phân tích CV và tìm công ty phù hợp nhất trong hệ
-                    thống
+                    AI automatically analyzes your CV and finds the best matching
+                    companies
                   </p>
                 </div>
               </div>
@@ -194,11 +194,11 @@ export default function ReviewCVModal({ show, onClose }: any) {
                 <>
                   <div className="w-full space-y-2 shrink-0">
                     <label className="text-xs font-bold text-slate-500 uppercase">
-                      Công ty bạn muốn ứng tuyển (Để AI check độ phù hợp)
+                      Company you want to apply to (For AI compatibility check)
                     </label>
                     <input
                       className="w-full bg-slate-950 border border-slate-700 p-4 rounded-xl text-white outline-none focus:border-blue-500 transition-all"
-                      placeholder="VD: VNG, FPT Software..."
+                      placeholder="e.g. VNG, FPT Software..."
                       value={com}
                       onChange={(e) => setCom(e.target.value)}
                     />
@@ -207,12 +207,12 @@ export default function ReviewCVModal({ show, onClose }: any) {
                   {/* JD Input Area */}
                   <div className="w-full space-y-2 shrink-0">
                     <label className="text-xs font-bold text-slate-500 uppercase">
-                      Mô tả công việc (JD) - Dán JD vào đây để AI chấm điểm
-                      chuẩn xác nhất
+                      Job Description (JD) - Paste JD here for the most accurate
+                      AI scoring
                     </label>
                     <textarea
                       className="w-full h-32 bg-[#0B1120] border border-slate-700 rounded-lg p-3 text-sm text-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-none outline-none transition-all"
-                      placeholder="Dán nội dung JD (Yêu cầu công việc, kỹ năng...) vào đây..."
+                      placeholder="Paste JD content (job requirements, skills...) here..."
                       value={jdText}
                       onChange={(e) => setJdText(e.target.value)}
                     />
@@ -241,7 +241,7 @@ export default function ReviewCVModal({ show, onClose }: any) {
                       {(file.size / 1024 / 1024).toFixed(2)} MB
                     </p>
                     <p className="text-xs text-blue-400 mt-2">
-                      Bấm để đổi file khác
+                      Click to change file
                     </p>
                   </div>
                 ) : (
@@ -251,10 +251,10 @@ export default function ReviewCVModal({ show, onClose }: any) {
                       className="text-slate-500 group-hover:text-blue-500 group-hover:scale-110 transition-transform mb-4"
                     />
                     <p className="text-slate-300 font-medium">
-                      Kéo thả hoặc bấm để tải CV
+                      Drag & drop or click to upload CV
                     </p>
                     <p className="text-slate-500 text-sm mt-1">
-                      Hỗ trợ PDF, DOCX (Max 5MB)
+                      Supports PDF, DOCX (Max 5MB)
                     </p>
                   </>
                 )}
@@ -273,7 +273,7 @@ export default function ReviewCVModal({ show, onClose }: any) {
                 className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex justify-center items-center gap-2 shadow-lg shadow-blue-900/20 transition-all active:scale-[0.98] shrink-0"
               >
                 {loading ? <Loader2 className="animate-spin" /> : <Check />}
-                {loading ? "Đang phân tích..." : "Bắt đầu Review"}
+                {loading ? "Analyzing..." : "Start Review"}
               </button>
             </div>
           ) : (
@@ -281,7 +281,7 @@ export default function ReviewCVModal({ show, onClose }: any) {
             <div className="flex flex-col h-full">
               <div className="flex-1 overflow-auto bg-slate-950 p-8 rounded-2xl border border-slate-800 custom-scrollbar shadow-inner">
                 <div className="prose prose-invert max-w-none prose-headings:text-blue-400 prose-strong:text-white">
-                  <ReactMarkdown>{res || "Đang phân tích..."}</ReactMarkdown>
+                  <ReactMarkdown>{res || "Analyzing..."}</ReactMarkdown>
                 </div>
 
                 {/* Job Recommendations Feature */}
@@ -296,7 +296,7 @@ export default function ReviewCVModal({ show, onClose }: any) {
                   className="text-slate-400 hover:text-white underline text-sm"
                   disabled={loading}
                 >
-                  {loading ? "Vui lòng chờ..." : "Review CV khác"}
+                  {loading ? "Please wait..." : "Review another CV"}
                 </button>
               </div>
             </div>

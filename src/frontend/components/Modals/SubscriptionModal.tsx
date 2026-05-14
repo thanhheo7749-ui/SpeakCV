@@ -33,7 +33,7 @@ export default function SubscriptionModal({
   return (
     <div
       className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
-      role="dialog" aria-modal="true" aria-label="Gói đăng ký"
+      role="dialog" aria-modal="true" aria-label="Subscription Plan"
       onClick={onClose}
     >
       <div
@@ -64,7 +64,7 @@ export default function SubscriptionModal({
             )}
           </div>
           <h2 className="text-2xl font-black text-white mb-2">
-            Gói cước của tôi
+            My Plan
           </h2>
         </div>
 
@@ -77,7 +77,7 @@ export default function SubscriptionModal({
                 : "bg-slate-800 text-slate-400 border border-slate-700"
             }`}
           >
-            {isPro ? "👑 PRO" : "⚡ FREE"} • {isPro ? "Nâng cao" : "Cơ bản"}
+            {isPro ? "👑 PRO" : "⚡ FREE"} • {isPro ? "Advanced" : "Basic"}
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export default function SubscriptionModal({
         <div className="bg-slate-950 rounded-2xl border border-slate-800 p-6 mb-6">
           <div className="flex justify-between items-center mb-3">
             <span className="text-slate-400 text-sm font-medium">
-              Lượt tương tác còn lại
+              Interactions remaining
             </span>
             <span
               className={`font-black text-lg ${
@@ -116,31 +116,31 @@ export default function SubscriptionModal({
         {/* Plan details */}
         <div className="bg-slate-950 rounded-2xl border border-slate-800 p-6 mb-6">
           <h3 className="text-white font-bold text-sm mb-4">
-            Quyền lợi hiện tại
+            Current Benefits
           </h3>
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-slate-400">Phỏng vấn</span>
+              <span className="text-slate-400">Interviews</span>
               <span
                 className={`font-bold ${isPro ? "text-emerald-400" : "text-slate-300"}`}
               >
-                {isPro ? "Không giới hạn" : "5 lượt / ngày"}
+                {isPro ? "Unlimited" : "5 per day"}
               </span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-slate-400">Tạo CV</span>
+              <span className="text-slate-400">CV Builder</span>
               <span
                 className={`font-bold ${isPro ? "text-emerald-400" : "text-slate-300"}`}
               >
-                {isPro ? "Chuyên nghiệp" : "Cơ bản"}
+                {isPro ? "Professional" : "Basic"}
               </span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-slate-400">Hỗ trợ</span>
+              <span className="text-slate-400">Support</span>
               <span
                 className={`font-bold ${isPro ? "text-cyan-400" : "text-slate-300"}`}
               >
-                {isPro ? "Ưu tiên 24/7" : "Cộng đồng"}
+                {isPro ? "Priority 24/7" : "Community"}
               </span>
             </div>
           </div>
@@ -159,13 +159,13 @@ export default function SubscriptionModal({
             }}
             className="w-full py-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 hover:opacity-90 text-white transition-all shadow-lg shadow-blue-500/30 active:scale-[0.98] flex items-center justify-center gap-2"
           >
-            <Sparkles size={16} /> Nâng cấp lên Pro
+            <Sparkles size={16} /> Upgrade to Pro
           </button>
         )}
 
         {isPro && (
           <div className="text-center text-sm text-slate-500">
-            Cảm ơn bạn đã sử dụng gói Pro!
+             Thank you for using the Pro plan!
           </div>
         )}
       </div>

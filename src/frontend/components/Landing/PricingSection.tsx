@@ -19,20 +19,20 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
   const { plan } = useSubscription();
 
   const freeBenefits = [
-    "100 lượt tương tác miễn phí",
-    "5 lượt phỏng vấn / ngày",
-    "Phỏng vấn AI cơ bản",
-    "Chấm điểm tự động",
-    "Hỗ trợ cộng đồng",
+    "100 free interactions",
+    "5 interviews per day",
+    "Basic AI interview",
+    "Auto scoring",
+    "Community support",
   ];
 
   const proBenefits = [
-    "10.000 lượt tương tác mỗi ngày",
-    "Phỏng vấn không giới hạn",
-    "Truy cập mọi tính năng VIP",
-    "Tạo CV chuyên nghiệp",
-    "Chấm điểm CV nâng cao",
-    "Ưu tiên hỗ trợ 24/7",
+    "10,000 interactions per day",
+    "Unlimited interviews",
+    "Access all VIP features",
+    "Professional CV builder",
+    "Advanced CV scoring",
+    "Priority 24/7 support",
   ];
 
   return (
@@ -48,14 +48,14 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
         {/* Header */}
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700/50 text-sm font-medium text-cyan-400 mb-6">
-            <Sparkles size={16} /> Bảng giá đơn giản, minh bạch
+            <Sparkles size={16} /> Simple, transparent pricing
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-white mb-6">
-            Chọn gói phù hợp với bạn
+            Choose the plan that fits you
           </h2>
           <p className="text-slate-400 text-lg sm:text-xl max-w-2xl mx-auto">
-            Bắt đầu miễn phí, nâng cấp khi cần. Không ràng buộc, hủy bất cứ lúc
-            nào.
+            Start for free, upgrade when needed. No commitments, cancel
+            anytime.
           </p>
         </div>
 
@@ -69,14 +69,14 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
               </div>
               <div>
                 <h3 className="text-xl font-black text-white">Free</h3>
-                <p className="text-slate-500 text-sm font-medium">Cơ bản</p>
+                <p className="text-slate-500 text-sm font-medium">Basic</p>
               </div>
             </div>
 
             <div className="mb-8">
               <span className="text-5xl font-black text-white">0đ</span>
               <span className="text-slate-500 text-sm font-medium ml-2">
-                / mãi mãi
+                / forever
               </span>
             </div>
 
@@ -95,7 +95,7 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
               onClick={() => router.push("/register")}
               className="w-full py-4 rounded-2xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-all active:scale-[0.98]"
             >
-              {plan === "free" ? "Đang sử dụng" : "Đăng ký miễn phí"}
+              {plan === "free" ? "Currently Using" : "Sign Up Free"}
             </button>
           </div>
 
@@ -108,7 +108,7 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
             {/* Popular badge */}
             <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
               <div className="px-5 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-blue-500/30">
-                🔥 Phổ biến nhất
+                🔥 Most Popular
               </div>
             </div>
 
@@ -119,7 +119,7 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
                 </div>
                 <div>
                   <h3 className="text-xl font-black text-white">Pro</h3>
-                  <p className="text-cyan-400 text-sm font-medium">Nâng cao</p>
+                  <p className="text-cyan-400 text-sm font-medium">Advanced</p>
                 </div>
               </div>
 
@@ -128,7 +128,7 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
                   99.000đ
                 </span>
                 <span className="text-slate-500 text-sm font-medium ml-2">
-                  / tháng
+                  / month
                 </span>
               </div>
 
@@ -151,10 +151,10 @@ export default function PricingSection({ onUpgrade }: PricingSectionProps) {
                 className="w-full py-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 hover:opacity-90 text-white transition-all shadow-lg shadow-blue-500/30 active:scale-[0.98] flex items-center justify-center gap-2"
               >
                 {plan === "pro" ? (
-                  "Đang sử dụng Pro ✓"
+                  "Currently Using Pro ✓"
                 ) : (
                   <>
-                    <Sparkles size={16} /> Nâng cấp ngay
+                    <Sparkles size={16} /> Upgrade Now
                   </>
                 )}
               </button>

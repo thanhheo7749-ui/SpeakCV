@@ -211,7 +211,7 @@ export function SupportTab() {
   if (!token)
     return (
       <div className="p-8 text-center text-slate-400 h-full flex items-center justify-center">
-        Đang tải xác thực...
+        Loading authentication...
       </div>
     );
 
@@ -227,7 +227,7 @@ export function SupportTab() {
         <div className="w-1/3 border-r border-slate-700 bg-slate-900 flex flex-col">
           <div className="p-4 border-b border-slate-700/50 bg-slate-800/50">
             <h2 className="font-semibold flex items-center gap-2 text-slate-200">
-              <Clock size={18} className="text-pink-400" /> Phiên hỗ trợ (
+              <Clock size={18} className="text-pink-400" /> Support Sessions (
               {activeChats.length})
             </h2>
           </div>
@@ -239,7 +239,7 @@ export function SupportTab() {
                   size={40}
                   className="mb-2 text-emerald-500/50 opacity-50"
                 />
-                Không có chat nào đang hoạt động
+                No active chats
               </div>
             ) : (
               <div className="divide-y divide-slate-800/50">
@@ -311,7 +311,7 @@ export function SupportTab() {
                 {messages.filter((m) => m.user_id === selectedUser.user_id)
                   .length === 0 ? (
                   <div className="flex justify-center container mx-auto text-slate-500 mt-20">
-                    Không có tin nhắn nào.
+                    No messages yet.
                   </div>
                 ) : (
                   messages
@@ -361,7 +361,7 @@ export function SupportTab() {
                         sendMessage();
                       }
                     }}
-                    placeholder="Nhập phản hồi của bạn... (Enter để gửi, Shift+Enter để xuống dòng)"
+                    placeholder="Type your reply... (Enter to send, Shift+Enter for new line)"
                     className="flex-1 max-h-32 min-h-11 bg-transparent border-none resize-none focus:ring-0 px-2 py-2 text-slate-200 text-sm placeholder:text-slate-600"
                     rows={1}
                   />
@@ -385,7 +385,7 @@ export function SupportTab() {
                 />
               </div>
               <p className="text-lg font-medium text-slate-400">
-                Chọn một cuộc hội thoại để bắt đầu hỗ trợ
+                Select a conversation to start supporting
               </p>
             </div>
           )}

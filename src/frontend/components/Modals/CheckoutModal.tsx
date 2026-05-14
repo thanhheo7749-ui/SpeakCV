@@ -48,7 +48,7 @@ export default function CheckoutModal({
 
   const handleInstantUpgrade = async () => {
     if (!formData.name.trim() || !formData.phone.trim()) return;
-    if (!window.confirm("Bạn có chắc chắn muốn nâng cấp lên Pro không?"))
+    if (!window.confirm("Are you sure you want to upgrade to Pro?"))
       return;
 
     setIsProcessing(true);
@@ -63,14 +63,14 @@ export default function CheckoutModal({
       });
 
       if (!res.ok) {
-        throw new Error("Lỗi khi nâng cấp");
+        throw new Error("Upgrade failed");
       }
 
       setStep(3);
       if (onSuccess) onSuccess();
     } catch (error) {
       console.error("Instant upgrade error:", error);
-      alert("Đã xảy ra lỗi khi nâng cấp. Vui lòng thử lại sau.");
+      alert("An error occurred during upgrade. Please try again later.");
     } finally {
       setIsProcessing(false);
     }
@@ -91,21 +91,21 @@ export default function CheckoutModal({
       });
 
       if (!res.ok) {
-        throw new Error("Lỗi khi tạo URL thanh toán");
+        throw new Error("Failed to create payment URL");
       }
 
       const data = await res.json();
       if (data.url) {
-        window.location.href = data.url; // Chuyển hướng sang VNPAY
+        window.location.href = data.url; // Redirect to VNPAY
       } else {
         setIsProcessing(false);
-        alert("Không nhận được URL thanh toán từ server.");
+        alert("No payment URL received from server.");
       }
     } catch (error) {
       console.error("Payment setup error:", error);
       setIsProcessing(false);
       alert(
-        "Đã xảy ra lỗi khi kết nối với cổng thanh toán. Vui lòng thử lại sau.",
+        "An error occurred connecting to the payment gateway. Please try again later.",
       );
     }
   };
@@ -144,7 +144,7 @@ export default function CheckoutModal({
   return (
     <div
       className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
-      role="dialog" aria-modal="true" aria-label="Thanh toán"
+      role="dialog" aria-modal="true" aria-label="Checkout"
       onClick={handleClose}
     >
       <div
@@ -169,10 +169,10 @@ export default function CheckoutModal({
                 <Crown className="text-yellow-400" size={32} />
               </div>
               <h2 className="text-2xl font-black text-white mb-2">
-                Nâng cấp lên Pro
+                Upgrade to Pro
               </h2>
               <p className="text-slate-400 text-sm">
-                Xác nhận thông tin gói cước trước khi thanh toán
+                Confirm plan details before payment
               </p>
             </div>
 
@@ -180,7 +180,7 @@ export default function CheckoutModal({
             <div className="bg-slate-950 rounded-2xl border border-slate-800 p-6 mb-6">
               <div className="flex justify-between items-center mb-4">
                 <span className="text-slate-400 text-sm font-medium">
-                  Gói cước
+                  Plan
                 </span>
                 <span className="text-white font-bold flex items-center gap-2">
                   <Crown size={14} className="text-yellow-400" /> Pro
@@ -188,27 +188,27 @@ export default function CheckoutModal({
               </div>
               <div className="flex justify-between items-center mb-4">
                 <span className="text-slate-400 text-sm font-medium">
-                  Lượt tương tác / ngày
+                  Interactions / day
                 </span>
-                <span className="text-cyan-400 font-bold">10.000 lượt</span>
+                <span className="text-cyan-400 font-bold">10,000 turns</span>
               </div>
               <div className="flex justify-between items-center mb-4">
                 <span className="text-slate-400 text-sm font-medium">
-                  Phỏng vấn
+                  Interviews
                 </span>
                 <span className="text-emerald-400 font-bold">
-                  Không giới hạn
+                  Unlimited
                 </span>
               </div>
               <div className="border-t border-slate-800 pt-4 mt-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-white font-bold">Tổng thanh toán</span>
+                  <span className="text-white font-bold">Total</span>
                   <span className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
                     99.000đ
                   </span>
                 </div>
                 <p className="text-slate-500 text-xs text-right mt-1">
-                  / tháng • Hủy bất cứ lúc nào
+                  / month • Cancel anytime
                 </p>
               </div>
             </div>
@@ -217,7 +217,7 @@ export default function CheckoutModal({
               onClick={() => setStep(2)}
               className="w-full py-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 hover:opacity-90 text-white transition-all shadow-lg shadow-blue-500/30 active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              Tiếp tục <ArrowRight size={16} />
+              Continue <ArrowRight size={16} />
             </button>
           </div>
         )}
@@ -230,10 +230,10 @@ export default function CheckoutModal({
                 <CreditCard className="text-purple-400" size={32} />
               </div>
               <h2 className="text-2xl font-black text-white mb-2">
-                Thông tin thanh toán
+                Payment Information
               </h2>
               <p className="text-slate-400 text-sm">
-                Điền thông tin để hoàn tất đăng ký gói Pro
+                Fill in your details to complete Pro registration
               </p>
             </div>
 
@@ -241,7 +241,7 @@ export default function CheckoutModal({
             <div className="space-y-4 mb-6">
               <div>
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-2">
-                  <User size={12} /> Họ và tên
+                  <User size={12} /> Full Name
                 </label>
                 <input
                   type="text"
@@ -249,13 +249,13 @@ export default function CheckoutModal({
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  placeholder="Nguyễn Văn A"
+                  placeholder="John Doe"
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-white text-sm placeholder:text-slate-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/50 transition-all"
                 />
               </div>
               <div>
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-2 mb-2">
-                  <Phone size={12} /> Số điện thoại
+                  <Phone size={12} /> Phone Number
                 </label>
                 <input
                   type="tel"
@@ -276,9 +276,9 @@ export default function CheckoutModal({
                   <Crown size={18} className="text-yellow-400" />
                 </div>
                 <div>
-                  <p className="text-white font-bold text-sm">Gói Pro</p>
+                  <p className="text-white font-bold text-sm">Pro Plan</p>
                   <p className="text-slate-500 text-xs">
-                    10.000 lượt tương tác / ngày
+                    10,000 interactions / day
                   </p>
                 </div>
               </div>
@@ -304,11 +304,11 @@ export default function CheckoutModal({
                 {isProcessing ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Đang xử lý...
+                    Processing...
                   </>
                 ) : (
                   <>
-                    <CreditCard size={16} /> Thanh toán qua VNPAY (Sandbox)
+                    <CreditCard size={16} /> Pay via VNPAY (Sandbox)
                   </>
                 )}
               </button>
@@ -331,11 +331,11 @@ export default function CheckoutModal({
                 {isProcessing ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Đang xử lý...
+                    Processing...
                   </>
                 ) : (
                   <>
-                    <Sparkles size={16} /> Nâng cấp ngay (Test Mode)
+                    <Sparkles size={16} /> Upgrade Now (Test Mode)
                   </>
                 )}
               </button>
@@ -345,7 +345,7 @@ export default function CheckoutModal({
               onClick={() => setStep(1)}
               className="w-full mt-3 py-2 text-sm text-slate-500 hover:text-slate-300 transition-colors font-medium"
             >
-              ← Quay lại
+              ← Go Back
             </button>
           </div>
         )}
@@ -362,14 +362,14 @@ export default function CheckoutModal({
             </div>
 
             <h2 className="text-2xl font-black text-white mb-3">
-              Thanh toán thành công! 🎉
+              Payment Successful! 🎉
             </h2>
             <p className="text-slate-400 text-sm mb-2 leading-relaxed">
-              Tài khoản của bạn đã được nâng cấp lên{" "}
+              Your account has been upgraded to{" "}
               <span className="text-cyan-400 font-bold">Pro</span>
             </p>
             <p className="text-slate-500 text-xs mb-8">
-              10.000 lượt tương tác đã được cộng vào tài khoản của bạn
+              10,000 interactions have been added to your account
             </p>
 
             {/* Upgrade summary */}
@@ -377,16 +377,16 @@ export default function CheckoutModal({
               <div className="flex items-center justify-center gap-2 mb-4">
                 <Crown size={18} className="text-yellow-400" />
                 <span className="text-white font-bold">
-                  Gói Pro đã được kích hoạt
+                  Pro Plan Activated
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div className="bg-slate-900 rounded-xl p-3">
-                  <p className="text-slate-500 text-xs mb-1">Lượt tương tác</p>
+                  <p className="text-slate-500 text-xs mb-1">Interactions</p>
                   <p className="text-cyan-400 font-black text-lg">10.000</p>
                 </div>
                 <div className="bg-slate-900 rounded-xl p-3">
-                  <p className="text-slate-500 text-xs mb-1">Phỏng vấn</p>
+                  <p className="text-slate-500 text-xs mb-1">Interviews</p>
                   <p className="text-emerald-400 font-black text-lg">∞</p>
                 </div>
               </div>
@@ -396,7 +396,7 @@ export default function CheckoutModal({
               onClick={handleGoHome}
               className="w-full py-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-600 to-cyan-500 hover:opacity-90 text-white transition-all shadow-lg shadow-emerald-500/30 active:scale-[0.98] flex items-center justify-center gap-2"
             >
-              <Home size={16} /> Quay về trang chủ
+              <Home size={16} /> Back to Home
             </button>
           </div>
         )}

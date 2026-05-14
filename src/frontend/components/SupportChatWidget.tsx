@@ -146,7 +146,7 @@ export default function SupportChatWidget() {
         setMessages(data);
       }
     } catch (e) {
-      console.error("Lỗi fetch lịch sử", e);
+      console.error("Error fetching history", e);
     }
   };
 
@@ -237,7 +237,7 @@ export default function SupportChatWidget() {
           {/* Header */}
           <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-4 flex justify-between items-center text-white">
             <h3 className="font-bold flex items-center gap-2">
-              <MessageCircle size={20} /> Hỗ trợ trực tuyến
+              <MessageCircle size={20} /> Live Support
             </h3>
             <div className="flex items-center gap-2">
               {/* Quota indicator for free users */}
@@ -261,8 +261,8 @@ export default function SupportChatWidget() {
               <div className="flex-1 overflow-y-auto space-y-3 pb-2 scrollbar-thin scrollbar-thumb-gray-300">
                 {messages.length === 0 && (
                   <div className="text-center text-sm text-gray-400 mt-10">
-                    Hãy gửi tin nhắn đầu tiên của bạn. Admin sẽ trả lời sớm nhất
-                    có thể.
+                    Send your first message. Our admin will respond as soon as
+                    possible.
                   </div>
                 )}
                 {messages.map((m, idx) => {
@@ -300,13 +300,13 @@ export default function SupportChatWidget() {
               {isQuotaExceeded && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-2.5 mb-2 text-center">
                   <p className="text-xs text-amber-700 font-medium">
-                    Bạn đã hết lượt chat hôm nay
+                    You've used all your chat turns for today
                   </p>
                   <button
                     onClick={() => (window.location.href = "/#pricing")}
                     className="mt-1 text-xs bg-indigo-600 text-white px-3 py-1 rounded-full font-semibold hover:bg-indigo-700 transition-colors"
                   >
-                    Nâng cấp Pro để Chat thả ga
+                    Upgrade to Pro for unlimited chat
                   </button>
                 </div>
               )}
@@ -320,8 +320,8 @@ export default function SupportChatWidget() {
                   className="flex-1 bg-white border border-gray-300 rounded-full px-4 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   placeholder={
                     isQuotaExceeded
-                      ? "Hết lượt chat hôm nay..."
-                      : "Nhập tin nhắn..."
+                      ? "No chat turns left today..."
+                      : "Type a message..."
                   }
                   disabled={isQuotaExceeded}
                 />
@@ -343,19 +343,19 @@ export default function SupportChatWidget() {
             <div className="absolute bottom-16 right-0 w-56 bg-white rounded-xl shadow-xl border border-gray-200 p-4 text-center animate-slide-in-left">
               <LogIn size={24} className="mx-auto text-indigo-500 mb-2" />
               <p className="text-sm text-gray-700 font-medium mb-2">
-                Đăng nhập để chat hỗ trợ
+                Log in to access support chat
               </p>
               <button
                 onClick={() => (window.location.href = "/login")}
                 className="bg-indigo-600 text-white px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-indigo-700 transition-all w-full"
               >
-                Đăng nhập ngay
+                Log in now
               </button>
               <button
                 onClick={() => setShowGuestPrompt(false)}
                 className="mt-1.5 text-xs text-gray-400 hover:text-gray-600"
               >
-                Đóng
+                Close
               </button>
             </div>
           )}

@@ -25,7 +25,7 @@ export function WebcamView({ onStreamReady, className = "" }: WebcamViewProps) {
     const startWebcam = async () => {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error("Trình duyệt không hỗ trợ Camera.");
+          throw new Error("Browser does not support Camera.");
         }
 
         activeStream = await navigator.mediaDevices.getUserMedia({
@@ -39,13 +39,13 @@ export function WebcamView({ onStreamReady, className = "" }: WebcamViewProps) {
           onStreamReady(activeStream);
         }
       } catch (err: any) {
-        console.error("Lỗi khi truy cập camera:", err);
+        console.error("Error accessing camera:", err);
         if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
-          setError("Vui lòng cấp quyền truy cập Camera để sử dụng tính năng này.");
+          setError("Please grant Camera access to use this feature.");
         } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
-          setError("Không tìm thấy Camera trên thiết bị của bạn.");
+          setError("No Camera found on your device.");
         } else {
-          setError("Không thể kết nối Camera. Vui lòng thử lại.");
+          setError("Cannot connect to Camera. Please try again.");
         }
       }
     };
@@ -90,7 +90,7 @@ export function WebcamView({ onStreamReady, className = "" }: WebcamViewProps) {
       {/* Name Tag Overlay */}
       <div className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-white text-xs font-medium border border-white/10 shadow-lg flex items-center gap-2 z-10">
         <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-        Bạn
+        You
       </div>
     </div>
   );

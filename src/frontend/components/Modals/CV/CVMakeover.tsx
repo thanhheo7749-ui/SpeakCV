@@ -37,9 +37,9 @@ type TemplateStyle = "tech" | "business" | "creative" | "fresher";
 const TEMPLATES = [
   {
     key: "tech" as TemplateStyle,
-    label: "Chuẩn IT / Tech",
+    label: "IT / Tech Standard",
     emoji: "💻",
-    desc: "Tech Stack → Projects → Experience\nAgile/Scrum & hiệu năng",
+    desc: "Tech Stack → Projects → Experience\nAgile/Scrum & performance",
     activeColor: "text-emerald-400",
     activeBg:
       "border-emerald-500 bg-emerald-500/10 shadow-[0_0_30px_rgba(16,185,129,0.15)]",
@@ -50,9 +50,9 @@ const TEMPLATES = [
   },
   {
     key: "business" as TemplateStyle,
-    label: "Kinh tế / Marketing",
+    label: "Business / Marketing",
     emoji: "📈",
-    desc: "KPI → Doanh thu → Chiến lược\nNhấn mạnh con số & kết quả",
+    desc: "KPI → Revenue → Strategy\nEmphasize numbers & results",
     activeColor: "text-amber-400",
     activeBg:
       "border-amber-500 bg-amber-500/10 shadow-[0_0_30px_rgba(245,158,11,0.15)]",
@@ -63,7 +63,7 @@ const TEMPLATES = [
   },
   {
     key: "creative" as TemplateStyle,
-    label: "Sáng tạo / Thiết kế",
+    label: "Creative / Design",
     emoji: "🎨",
     desc: "Creative Profile → Projects\nDesign Thinking & UX-first",
     activeColor: "text-pink-400",
@@ -76,9 +76,9 @@ const TEMPLATES = [
   },
   {
     key: "fresher" as TemplateStyle,
-    label: "Sinh viên / Fresher",
+    label: "Student / Fresher",
     emoji: "🚀",
-    desc: "Mục tiêu → Học vấn → Dự án\nNổi bật thái độ & tiềm năng",
+    desc: "Objective → Education → Projects\nHighlight attitude & potential",
     activeColor: "text-sky-400",
     activeBg:
       "border-sky-500 bg-sky-500/10 shadow-[0_0_30px_rgba(14,165,233,0.15)]",
@@ -90,10 +90,10 @@ const TEMPLATES = [
 ];
 
 const TEMPLATE_LABELS: Record<TemplateStyle, string> = {
-  tech: "Chuẩn IT / Tech",
-  business: "Kinh tế / Marketing",
-  creative: "Sáng tạo / Thiết kế",
-  fresher: "Sinh viên / Fresher",
+  tech: "IT / Tech Standard",
+  business: "Business / Marketing",
+  creative: "Creative / Design",
+  fresher: "Student / Fresher",
 };
 
 type CVTheme = "default" | "teal" | "brown" | "blue_modern";
@@ -121,7 +121,7 @@ const THEME_OPTIONS: {
 }[] = [
   {
     key: "default",
-    label: "Xanh Classic",
+    label: "Blue Classic",
     color: "bg-gradient-to-br from-blue-700 to-indigo-700",
     activeBorder: "border-blue-500",
   },
@@ -133,7 +133,7 @@ const THEME_OPTIONS: {
   },
   {
     key: "brown",
-    label: "Nâu Elegant",
+    label: "Brown Elegant",
     color: "bg-gradient-to-br from-amber-800 to-amber-950",
     activeBorder: "border-amber-500",
   },
@@ -207,11 +207,11 @@ export default function CVMakeover({
       !name.endsWith(".doc") &&
       !name.endsWith(".docx")
     ) {
-      toast.error("Chỉ hỗ trợ file PDF hoặc Word (DOCX)!");
+      toast.error("Only PDF or Word (DOCX) files are supported!");
       return false;
     }
     if (f.size > 10 * 1024 * 1024) {
-      toast.error("File quá lớn! Tối đa 10MB.");
+      toast.error("File too large! Maximum 10MB.");
       return false;
     }
     return true;
@@ -251,7 +251,7 @@ export default function CVMakeover({
 
   const handleMakeover = async () => {
     if (!file) {
-      toast.error("Vui lòng upload file CV!");
+      toast.error("Please upload a CV file!");
       return;
     }
 
@@ -263,12 +263,12 @@ export default function CVMakeover({
       const data = await uploadMakeoverCV(file, template);
       setCvData(data.cv_data || null);
       setExtractedText(
-        data.extracted_text || "Không thể trích xuất nội dung CV gốc.",
+        data.extracted_text || "Could not extract original CV content.",
       );
       setShowResult(true);
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || "Chỉnh sửa CV thất bại. Vui lòng thử lại!");
+      toast.error(err.message || "CV makeover failed. Please try again!");
     } finally {
       setLoading(false);
     }
@@ -278,10 +278,10 @@ export default function CVMakeover({
     try {
       await navigator.clipboard.writeText(JSON.stringify(cvData, null, 2));
       setCopied(true);
-      toast.success("Đã copy dữ liệu CV!");
+      toast.success("CV data copied!");
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Không thể copy. Vui lòng thử lại.");
+      toast.error("Cannot copy. Please try again.");
     }
   };
 
@@ -291,7 +291,7 @@ export default function CVMakeover({
       "draft_cv_data",
       JSON.stringify({ data: cvData, theme: selectedTheme }),
     );
-    toast.success("Đang chuyển sang trình soạn thảo CV...");
+    toast.success("Switching to CV editor...");
     onEditManually?.();
   };
 
@@ -315,10 +315,10 @@ export default function CVMakeover({
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">
-                Chỉnh sửa CV (CV Makeover)
+                CV Makeover
               </h2>
               <p className="text-xs text-slate-500">
-                Upload CV → Chọn ngành → AI viết lại chuyên nghiệp
+                Upload CV → Choose industry → AI rewrites professionally
               </p>
             </div>
           </div>
@@ -331,7 +331,7 @@ export default function CVMakeover({
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-lg shadow-blue-900/30 active:scale-95"
               >
                 <Printer size={16} />
-                📥 Tải CV (PDF)
+                📥 Download CV (PDF)
               </button>
             )}
             {/* Edit Manually Button */}
@@ -341,7 +341,7 @@ export default function CVMakeover({
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white shadow-lg shadow-amber-900/30 active:scale-95"
               >
                 <Pencil size={16} />
-                ✏️ Chỉnh sửa thủ công
+                ✏️ Edit Manually
               </button>
             )}
             {/* Copy Button */}
@@ -355,7 +355,7 @@ export default function CVMakeover({
                 }`}
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />}
-                {copied ? "Đã copy!" : "Copy JSON"}
+                {copied ? "Copied!" : "Copy JSON"}
               </button>
             )}
             <button
@@ -376,7 +376,7 @@ export default function CVMakeover({
                 {/* Template Selection Cards */}
                 <div>
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 block">
-                    1. Chọn ngành nghề
+                    1. Choose Industry
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {TEMPLATES.map((t) => {
@@ -431,7 +431,7 @@ export default function CVMakeover({
                 {/* File Upload — Drag & Drop Area */}
                 <div>
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 block">
-                    2. Upload file CV của bạn
+                    2. Upload your CV file
                   </label>
                   <div
                     onClick={() => fileInputRef.current?.click()}
@@ -467,7 +467,7 @@ export default function CVMakeover({
                             {(file.size / 1024 / 1024).toFixed(2)} MB
                           </p>
                           <p className="text-xs text-purple-400 mt-3 hover:text-purple-300 transition-colors">
-                            Bấm để đổi file khác
+                            Click to change file
                           </p>
                         </div>
                       ) : (
@@ -497,11 +497,11 @@ export default function CVMakeover({
                             }`}
                           >
                             {isDragging
-                              ? "Thả file vào đây!"
-                              : "Kéo thả hoặc bấm để tải CV"}
+                              ? "Drop file here!"
+                              : "Drag & drop or click to upload CV"}
                           </p>
                           <p className="text-sm text-slate-500 mt-2">
-                            Hỗ trợ PDF, DOCX (Tối đa 10MB)
+                            Supports PDF, DOCX (Max 10MB)
                           </p>
                         </div>
                       )}
@@ -518,12 +518,12 @@ export default function CVMakeover({
                   {loading ? (
                     <>
                       <Loader2 className="animate-spin" size={22} />
-                      <span>AI đang chỉnh sửa CV của bạn...</span>
+                      <span>AI is revamping your CV...</span>
                     </>
                   ) : (
                     <>
                       <Sparkles size={22} />
-                      <span>Chỉnh sửa CV Ngay</span>
+                      <span>Revamp CV Now</span>
                       <ArrowRight size={18} />
                     </>
                   )}
@@ -538,7 +538,7 @@ export default function CVMakeover({
                 <div className="px-5 py-3 border-b border-slate-800 shrink-0 flex items-center gap-2">
                   <FileText size={16} className="text-slate-400" />
                   <span className="text-sm font-bold text-slate-300">
-                    CV Gốc & Nhận Xét
+                    Original CV & Analysis
                   </span>
                   <span className="text-xs text-slate-600 ml-auto truncate max-w-[150px]">
                     {file?.name}
@@ -551,7 +551,7 @@ export default function CVMakeover({
                       <div className="flex items-center gap-2.5">
                         <span className="text-lg">🤖</span>
                         <h3 className="text-sm font-bold text-white tracking-wide">
-                          AI Nhận Xét
+                          AI Analysis
                         </h3>
                       </div>
 
@@ -581,7 +581,7 @@ export default function CVMakeover({
                           </div>
                           <div>
                             <p className="text-xs text-slate-400">
-                              Điểm tổng quan
+                              Overall Score
                             </p>
                             <p
                               className={`text-sm font-bold ${
@@ -593,10 +593,10 @@ export default function CVMakeover({
                               }`}
                             >
                               {cvData.analysis_feedback.overall_score >= 80
-                                ? "Tốt"
+                                ? "Good"
                                 : cvData.analysis_feedback.overall_score >= 60
-                                  ? "Khá"
-                                  : "Cần cải thiện"}
+                                  ? "Fair"
+                                  : "Needs Improvement"}
                             </p>
                           </div>
                         </div>
@@ -607,7 +607,7 @@ export default function CVMakeover({
                         cvData.analysis_feedback.strengths.length > 0 && (
                           <div>
                             <p className="text-xs font-bold text-emerald-400 mb-2 uppercase tracking-wider">
-                              Điểm mạnh
+                              Strengths
                             </p>
                             <ul className="space-y-1.5">
                               {cvData.analysis_feedback.strengths.map(
@@ -632,7 +632,7 @@ export default function CVMakeover({
                         cvData.analysis_feedback.weaknesses.length > 0 && (
                           <div>
                             <p className="text-xs font-bold text-amber-400 mb-2 uppercase tracking-wider">
-                              Cần cải thiện
+                              Needs Improvement
                             </p>
                             <ul className="space-y-1.5">
                               {cvData.analysis_feedback.weaknesses.map(
@@ -657,7 +657,7 @@ export default function CVMakeover({
                   {/* === ORIGINAL CV TEXT === */}
                   <div>
                     <p className="text-[10px] text-slate-600 uppercase tracking-wider font-bold mb-2">
-                      Nội dung CV gốc
+                      Original CV Content
                     </p>
                     <pre className="text-[12px] text-slate-400 whitespace-pre-wrap leading-relaxed font-mono">
                       {extractedText}
@@ -673,7 +673,7 @@ export default function CVMakeover({
                   <div className="flex items-center gap-2 mb-2.5">
                     <Sparkles size={16} className="text-purple-400" />
                     <span className="text-sm font-bold text-purple-300">
-                      CV Chuyên Nghiệp
+                      Professional CV
                     </span>
                     <span className="text-xs text-purple-500/60 ml-auto">
                       ✨ {TEMPLATE_LABELS[template]}
@@ -682,7 +682,7 @@ export default function CVMakeover({
                   {/* Template Selector Strip */}
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider shrink-0">
-                      Mẫu CV:
+                      CV Template:
                     </span>
                     <div className="flex gap-1.5">
                       {THEME_OPTIONS.map((opt) => (
@@ -735,7 +735,7 @@ export default function CVMakeover({
               onClick={handleReset}
               className="text-slate-400 hover:text-white text-sm font-medium underline underline-offset-4 transition-colors"
             >
-              ← Chỉnh sửa CV khác
+              ← Revamp Another CV
             </button>
             <div className="flex items-center gap-2 text-xs text-slate-600">
               <Sparkles size={12} />

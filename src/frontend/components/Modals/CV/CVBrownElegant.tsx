@@ -60,7 +60,7 @@ const CVBrownElegant = forwardRef<HTMLDivElement, CVBrownElegantProps>(
             )}
             <div className="flex-1 min-w-0">
               <h1 className="text-[28px] font-extrabold text-white tracking-tight leading-tight">
-                {info.name || "Ứng viên"}
+                {info.name || "Candidate"}
               </h1>
               {info.title && (
                 <p className="text-amber-200/80 text-[14px] font-medium mt-1 tracking-wide uppercase">
@@ -108,7 +108,7 @@ const CVBrownElegant = forwardRef<HTMLDivElement, CVBrownElegantProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <Wrench size={14} className="text-[#5D4037]" />
                   <h2 className="text-[13px] font-bold text-[#5D4037] uppercase tracking-wider">
-                    Kỹ năng
+                    Skills
                   </h2>
                 </div>
                 <div className="w-8 h-[2px] bg-[#8D6E63] mb-3 rounded-full" />
@@ -131,7 +131,7 @@ const CVBrownElegant = forwardRef<HTMLDivElement, CVBrownElegantProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <User size={14} className="text-[#5D4037]" />
                   <h2 className="text-[13px] font-bold text-[#5D4037] uppercase tracking-wider">
-                    Giới thiệu
+                    Summary
                   </h2>
                 </div>
                 <div className="w-8 h-[2px] bg-[#8D6E63] mb-3 rounded-full" />
@@ -150,7 +150,7 @@ const CVBrownElegant = forwardRef<HTMLDivElement, CVBrownElegantProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <Briefcase size={15} className="text-[#5D4037]" />
                   <h2 className="text-[14px] font-bold text-[#5D4037] uppercase tracking-wider">
-                    Kinh nghiệm Làm việc
+                    Work Experience
                   </h2>
                 </div>
                 <div className="w-10 h-[2px] bg-[#8D6E63] mb-4 rounded-full" />
@@ -199,7 +199,7 @@ const CVBrownElegant = forwardRef<HTMLDivElement, CVBrownElegantProps>(
                 <div className="flex items-center gap-2 mb-3">
                   <GraduationCap size={15} className="text-[#5D4037]" />
                   <h2 className="text-[14px] font-bold text-[#5D4037] uppercase tracking-wider">
-                    Học vấn
+                    Education
                   </h2>
                 </div>
                 <div className="w-10 h-[2px] bg-[#8D6E63] mb-4 rounded-full" />

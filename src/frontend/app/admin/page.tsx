@@ -37,7 +37,7 @@ export default function AdminPage() {
         setLoading(false);
       })
       .catch(() => {
-        setError("Khu vực cấm! Bạn không có quyền truy cập trang Quản trị.");
+        setError("Access Denied! You do not have permission to access the Admin panel.");
         setLoading(false);
       });
   }, []);
@@ -45,7 +45,7 @@ export default function AdminPage() {
   if (loading)
     return (
       <div className="h-screen bg-slate-950 flex items-center justify-center text-blue-400 font-bold animate-pulse">
-        Đang tải dữ liệu hệ thống...
+        Loading system data...
       </div>
     );
 
@@ -58,7 +58,7 @@ export default function AdminPage() {
           onClick={() => router.push("/interview")}
           className="px-8 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold transition-colors"
         >
-          <ArrowLeft size={18} className="inline mr-2" /> Quay lại
+          <ArrowLeft size={18} className="inline mr-2" /> Go Back
         </button>
       </div>
     );

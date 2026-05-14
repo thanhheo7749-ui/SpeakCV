@@ -262,8 +262,8 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     setQuestionCount(1);
     setStatus("Processing");
 
-    const companyText = config.company ? `tại công ty ${config.company}` : "";
-    const prompt = `Tôi ứng tuyển vị trí ${config.position} ${companyText}. Yêu cầu: ${config.jd}. Đóng vai HR chuyên nghiệp, BỎ QUA màn chào hỏi, hãy đặt NGAY MỘT CÂU HỎI ĐẦU TIÊN (xoáy sâu vào tình huống hoặc kỹ năng) để phỏng vấn tôi.`;
+    const companyText = config.company ? `at ${config.company}` : "";
+    const prompt = `I am applying for the position of ${config.position} ${companyText}. Requirements: ${config.jd}. Act as a professional HR interviewer, SKIP greetings, and immediately ask the FIRST QUESTION (deep-dive into a situation or skill) to interview me.`;
 
     sendMessage(prompt, config.jd, config.voice, config.mode, (blob) =>
       playAudio(blob),
@@ -300,7 +300,7 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
     let reconstructedChat: any[] = [];
 
     h.details.forEach((d: any) => {
-      rawHistory += `\nAI: ${d.question}\nỨng viên: ${d.candidate_answer}`;
+      rawHistory += `\nAI: ${d.question}\nCandidate: ${d.candidate_answer}`;
       lastQuestion = d.question;
 
       reconstructedChat.push({ role: "assistant", content: d.question });

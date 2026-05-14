@@ -13,36 +13,36 @@
 
 export const HINTS: Record<string, { title: string; tips: string[] }> = {
   summary: {
-    title: "Gợi ý viết Mục tiêu nghề nghiệp",
+    title: "Career Objective Tips",
     tips: [
-      "Nêu rõ số năm kinh nghiệm và chuyên môn cốt lõi của bạn.",
-      "Mục tiêu ngắn hạn: Mong muốn học hỏi, đóng góp gì cho công ty trong 1-2 năm tới.",
-      "Mục tiêu dài hạn: Định hướng trở thành chuyên gia, quản lý trong 3-5 năm.",
-      "Tránh viết chung chung kiểu 'Muốn tìm môi trường năng động'.",
+      "Clearly state your years of experience and core expertise.",
+      "Short-term goal: What you want to learn and contribute in the next 1-2 years.",
+      "Long-term goal: Your direction to become a specialist or manager in 3-5 years.",
+      "Avoid generic statements like 'Looking for a dynamic environment'.",
     ],
   },
   experience: {
-    title: "Gợi ý viết Kinh nghiệm làm việc",
+    title: "Work Experience Tips",
     tips: [
-      "Bắt đầu bằng các động từ mạnh: Quản lý, Thiết kế, Phân tích, Tối ưu...",
-      "Sử dụng công thức: Làm [Công việc] bằng [Công cụ] dẫn đến [Kết quả/Số liệu].",
-      "Ví dụ: 'Tối ưu hóa chiến dịch quảng cáo Facebook, giúp giảm 20% chi phí chuyển đổi (CPA)'.",
-      "Nên gạch đầu dòng (Sử dụng dấu - ở đầu câu) để dễ đọc.",
+      "Start with strong action verbs: Managed, Designed, Analyzed, Optimized...",
+      "Use the formula: Did [Task] using [Tool] resulting in [Outcome/Metric].",
+      "Example: 'Optimized Facebook ad campaigns, reducing CPA by 20%'.",
+      "Use bullet points (start lines with -) for readability.",
     ],
   },
   skills: {
-    title: "Gợi ý viết Kỹ năng",
+    title: "Skills Tips",
     tips: [
-      "Chỉ liệt kê các kỹ năng liên quan trực tiếp đến vị trí ứng tuyển.",
-      "Nên chia thành Kỹ năng cứng (ví dụ: ReactJS, Figma, SQL) và Kỹ năng mềm (Teamwork, Thuyết trình).",
-      "Tránh dùng các thanh đo lường (ví dụ: 80%, 4/5 sao) vì nó rất cảm tính.",
+      "Only list skills directly relevant to the target position.",
+      "Separate into Hard Skills (e.g., ReactJS, Figma, SQL) and Soft Skills (Teamwork, Presentation).",
+      "Avoid using gauge bars (e.g., 80%, 4/5 stars) as they are subjective.",
     ],
   },
   education: {
-    title: "Gợi ý viết Học vấn",
+    title: "Education Tips",
     tips: [
-      "Ghi rõ tên trường, chuyên ngành và thời gian theo học.",
-      "Có thể bổ sung điểm GPA (nếu cao, vd: 3.2/4.0) hoặc các giải thưởng, học bổng nổi bật.",
+      "Clearly state school name, major, and attendance period.",
+      "You can add GPA (if high, e.g., 3.2/4.0) or notable awards and scholarships.",
     ],
   },
 };
@@ -81,7 +81,7 @@ export const splitPeriod = (period?: string) => {
   const parts = period.split(/\s*[-\u2013\u2014]\s*/);
   return {
     start_date: parts[0]?.trim() || "",
-    end_date: parts[1]?.trim() || "Nay",
+    end_date: parts[1]?.trim() || "Present",
   };
 };
 
@@ -91,8 +91,8 @@ export function applyAiCvData(aiData: any, fallback: any) {
   const info = aiData.personal_info || {};
   return {
     ...fallback, // Preserve avatar and any other unmapped fields
-    full_name: info.name || fallback.full_name || "TÊN CỦA BẠN",
-    position: info.title || fallback.position || "Vị trí ứng tuyển",
+    full_name: info.name || fallback.full_name || "YOUR NAME",
+    position: info.title || fallback.position || "Target Position",
     phone: info.phone || fallback.phone || "",
     email: info.email || fallback.email || "",
     address: info.location || fallback.address || "",

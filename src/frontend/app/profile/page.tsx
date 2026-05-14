@@ -64,7 +64,7 @@ export default function ProfilePage() {
         setExps(data.experiences || []);
         setHistories(historyData.histories || []);
       })
-      .catch(() => alert("Lỗi tải dữ liệu!"))
+      .catch(() => alert("Error loading data!"))
       .finally(() => setLoading(false));
   }, [router]);
 
@@ -113,10 +113,10 @@ export default function ProfilePage() {
     try {
       await updateProfileInfo(info);
       if (info.full_name) sessionStorage.setItem("userName", info.full_name);
-      alert("🎉 Đã lưu thông tin thành công!");
+      alert("🎉 Profile saved successfully!");
       window.location.reload();
     } catch {
-      alert("❌ Có lỗi xảy ra khi lưu thông tin!");
+      alert("❌ An error occurred while saving!");
     } finally {
       setSaving(false);
     }
@@ -125,7 +125,7 @@ export default function ProfilePage() {
   // Add experience handler
   const handleAddExp = async () => {
     if (!newExp.company_name || !newExp.position)
-      return alert("Vui lòng điền đủ Tên công ty và Vị trí!");
+      return alert("Please fill in Company Name and Position!");
     try {
       await addExperience(newExp);
       const data = await getMyProfile();
@@ -137,26 +137,26 @@ export default function ProfilePage() {
         description: "",
       });
     } catch {
-      alert("Lỗi khi thêm kinh nghiệm!");
+      alert("Error adding experience!");
     }
   };
 
   // Delete experience handler
   const handleDeleteExp = async (id: number) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa kinh nghiệm này?")) return;
+    if (!confirm("Are you sure you want to delete this experience?")) return;
     try {
       await deleteExperience(id);
       setExps(exps.filter((e) => e.id !== id));
     } catch {
-      alert("Lỗi khi xóa!");
+      alert("Error deleting!");
     }
   };
 
   if (loading)
     return (
       <div className="h-screen flex items-center justify-center bg-slate-950 text-white gap-3">
-        <Loader2 className="animate-spin text-blue-500" size={32} /> Đang tải dữ
-        liệu...
+        <Loader2 className="animate-spin text-blue-500" size={32} /> Loading
+        data...
       </div>
     );
 
@@ -166,9 +166,9 @@ export default function ProfilePage() {
         {/* --- HEADER WITH EXIT BUTTON --- */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end border-b border-slate-800 pb-4 gap-4">
           <div>
-            <h1 className="text-3xl font-bold">Hồ sơ của tôi</h1>
+            <h1 className="text-3xl font-bold">My Profile</h1>
             <p className="text-slate-400 mt-2">
-              Dữ liệu này sẽ được dùng để tự động tạo CV cho bạn.
+              This data will be used to auto-generate your CV.
             </p>
           </div>
 
@@ -177,7 +177,7 @@ export default function ProfilePage() {
             onClick={() => router.push("/interview")}
             className="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl transition-all font-medium"
           >
-            <ArrowLeft size={18} /> Quay lại Trang chủ
+            <ArrowLeft size={18} /> Back to Home
           </button>
         </div>
 
@@ -198,7 +198,7 @@ export default function ProfilePage() {
               {/* Overlay on hover */}
               <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Camera className="text-white mb-1" size={24} />
-                <span className="text-xs font-bold text-white">Đổi ảnh</span>
+                <span className="text-xs font-bold text-white">Change Photo</span>
               </div>
               {/* Hidden file input for avatar upload */}
               <input
@@ -210,11 +210,11 @@ export default function ProfilePage() {
             </div>
             <div className="text-center md:text-left">
               <h2 className="text-2xl font-bold text-white">
-                {info.full_name || "Chưa cập nhật tên"}
+                {info.full_name || "Name not updated"}
               </h2>
               <p className="text-blue-400 mt-1">{info.email}</p>
               <p className="text-slate-400 text-sm mt-2">
-                Định dạng JPEG, PNG. Tối đa 2MB.
+                Format: JPEG, PNG. Max 2MB.
               </p>
             </div>
           </div>
@@ -223,7 +223,7 @@ export default function ProfilePage() {
             {/* Existing input fields */}
             <div>
               <label className="text-slate-400 text-sm font-bold uppercase">
-                Họ và tên
+                Full Name
               </label>
               <input
                 className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
@@ -237,7 +237,7 @@ export default function ProfilePage() {
               <label className="text-slate-400 text-sm font-bold uppercase flex items-center gap-1">
                 Email{" "}
                 <span className="text-red-400/80 text-xs lowercase font-normal">
-                  (Không thể thay đổi)
+                  (Cannot be changed)
                 </span>
               </label>
               <div className="relative mt-2">
@@ -254,7 +254,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <label className="text-slate-400 text-sm font-bold uppercase">
-                Số điện thoại
+                Phone Number
               </label>
               <input
                 className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
@@ -264,7 +264,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <label className="text-slate-400 text-sm font-bold uppercase">
-                Địa chỉ
+                Address
               </label>
               <input
                 className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
@@ -294,7 +294,7 @@ export default function ProfilePage() {
             </div>
             <div className="md:col-span-2">
               <label className="text-slate-400 text-sm font-bold uppercase">
-                Giới thiệu bản thân (Summary)
+                About Me (Summary)
               </label>
               <textarea
                 className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2 h-28 custom-scrollbar"
@@ -304,7 +304,7 @@ export default function ProfilePage() {
             </div>
             <div className="md:col-span-2">
               <label className="text-slate-400 text-sm font-bold uppercase">
-                Kỹ năng cốt lõi
+                Core Skills
               </label>
               <input
                 className="w-full bg-slate-950 border border-slate-700 focus:border-blue-500 outline-none p-3 rounded-xl mt-2"
@@ -325,7 +325,7 @@ export default function ProfilePage() {
               ) : (
                 <Save size={20} />
               )}{" "}
-              {saving ? "Đang lưu..." : "Lưu Hồ Sơ"}
+              {saving ? "Saving..." : "Save Profile"}
             </button>
           </div>
         </div>
@@ -333,13 +333,13 @@ export default function ProfilePage() {
         {/* --- SECTION 2: WORK EXPERIENCE --- */}
         <div className="bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-800 shadow-xl">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-yellow-400">
-            <Briefcase /> Kinh nghiệm làm việc
+            <Briefcase /> Work Experience
           </h2>
 
           <div className="space-y-4 mb-8">
             {exps.length === 0 && (
               <div className="p-8 border-2 border-dashed border-slate-800 rounded-2xl text-center text-slate-500">
-                Bạn chưa cập nhật kinh nghiệm làm việc nào.
+                You haven't added any work experience yet.
               </div>
             )}
             {exps.map((exp: any) => (
@@ -355,7 +355,7 @@ export default function ProfilePage() {
                     {exp.company_name}
                   </p>
                   <p className="text-xs text-slate-500 mt-1 uppercase font-bold tracking-wider">
-                    {exp.start_date} tới {exp.end_date || "Hiện tại"}
+                    {exp.start_date} to {exp.end_date || "Present"}
                   </p>
                   <p className="text-sm text-slate-300 mt-3 whitespace-pre-line leading-relaxed">
                     {exp.description}
@@ -364,7 +364,7 @@ export default function ProfilePage() {
                 <button
                   onClick={() => handleDeleteExp(exp.id)}
                   className="text-slate-600 hover:text-red-500 p-2 hover:bg-red-500/10 rounded-lg transition-colors"
-                  title="Xóa kinh nghiệm này"
+                  title="Delete this experience"
                 >
                   <Trash2 size={20} />
                 </button>
@@ -374,12 +374,12 @@ export default function ProfilePage() {
 
           <div className="border-t border-slate-800 pt-8 mt-8">
             <h3 className="font-bold mb-4 text-sm uppercase text-slate-500">
-              Thêm kinh nghiệm mới
+              Add New Experience
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
               <input
                 className="bg-slate-950 border border-slate-700 focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors"
-                placeholder="Tên công ty"
+                placeholder="Company Name"
                 value={newExp.company_name}
                 onChange={(e) =>
                   setNewExp({ ...newExp, company_name: e.target.value })
@@ -387,7 +387,7 @@ export default function ProfilePage() {
               />
               <input
                 className="bg-slate-950 border border-slate-700 focus:border-yellow-500 outline-none p-3 rounded-xl transition-colors"
-                placeholder="Vị trí / Chức danh"
+                placeholder="Position / Title"
                 value={newExp.position}
                 onChange={(e) =>
                   setNewExp({ ...newExp, position: e.target.value })
@@ -404,7 +404,7 @@ export default function ProfilePage() {
             </div>
             <textarea
               className="w-full bg-slate-950 border border-slate-700 focus:border-yellow-500 outline-none p-3 rounded-xl mb-4 h-24 custom-scrollbar transition-colors"
-              placeholder="Mô tả công việc và thành tựu của bạn..."
+              placeholder="Describe your responsibilities and achievements..."
               value={newExp.description}
               onChange={(e) =>
                 setNewExp({ ...newExp, description: e.target.value })
@@ -415,7 +415,7 @@ export default function ProfilePage() {
               onClick={handleAddExp}
               className="w-full py-4 border-2 border-dashed border-slate-700 hover:border-yellow-500 hover:text-yellow-400 hover:bg-yellow-500/5 rounded-xl flex justify-center items-center gap-2 font-bold transition-all"
             >
-              <Plus size={20} /> Thêm Kinh Nghiệm Này
+              <Plus size={20} /> Add This Experience
             </button>
           </div>
         </div>
@@ -423,13 +423,13 @@ export default function ProfilePage() {
         {/* --- SECTION 3: INTERVIEW HISTORY --- */}
         <div className="bg-slate-900 p-6 md:p-8 rounded-3xl border border-slate-800 shadow-xl">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-emerald-400">
-            <span className="text-xl">📊</span> Lịch sử phỏng vấn
+            <span className="text-xl">📊</span> Interview History
           </h2>
 
           <div className="space-y-4">
             {histories.length === 0 ? (
               <div className="p-8 border-2 border-dashed border-slate-800 rounded-2xl text-center text-slate-500">
-                Chưa có bài phỏng vấn nào. Hãy bắt đầu ngay!
+                No interviews yet. Start one now!
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -455,10 +455,10 @@ export default function ProfilePage() {
                     ></div>
                     <div className="pl-3">
                       <h3 className="font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">
-                        {h.title || h.position || "Phỏng vấn tự do"}
+                        {h.title || h.position || "Free Practice"}
                       </h3>
                       <p className="text-xs text-slate-500 flex items-center gap-1">
-                        {new Date(h.created_at).toLocaleDateString("vi-VN", {
+                        {new Date(h.created_at).toLocaleDateString("en-US", {
                           day: "2-digit",
                           month: "2-digit",
                           year: "numeric",

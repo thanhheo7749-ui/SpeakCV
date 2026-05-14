@@ -36,7 +36,7 @@ export function TransactionsTab() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Lỗi lấy transaction logs:", err);
+        console.error("Error fetching transaction logs:", err);
         setLoading(false);
       });
   }, []);
@@ -45,7 +45,7 @@ export function TransactionsTab() {
     return (
       <div className="flex justify-center items-center h-64 text-slate-400">
         <Loader2 className="animate-spin mr-3 text-emerald-500" size={28} />
-        Đang tải Lịch sử Giao dịch...
+        Loading Transaction History...
       </div>
     );
   }
@@ -59,7 +59,7 @@ export function TransactionsTab() {
             Transaction Logs
           </h2>
           <p className="text-slate-400 mt-2 text-sm font-medium">
-            Biến động số dư Credit của người dùng trên hệ thống
+            Credit balance changes for users on the system
           </p>
         </div>
       </div>
@@ -69,11 +69,11 @@ export function TransactionsTab() {
           <table className="w-full text-sm text-left">
             <thead className="bg-slate-800/80 text-slate-300 font-bold uppercase text-xs">
               <tr>
-                <th className="px-6 py-5">Giao dịch</th>
-                <th className="px-6 py-5">Người dùng</th>
-                <th className="px-6 py-5">Số Tiền (Credit)</th>
-                <th className="px-6 py-5">Thời gian</th>
-                <th className="px-6 py-5">Ghi chú</th>
+                <th className="px-6 py-5">Transaction</th>
+                <th className="px-6 py-5">User</th>
+                <th className="px-6 py-5">Amount (Credit)</th>
+                <th className="px-6 py-5">Time</th>
+                <th className="px-6 py-5">Note</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
@@ -82,13 +82,13 @@ export function TransactionsTab() {
                   log.amount > 0 ||
                   log.transaction_type === "add_credits" ||
                   log.transaction_type.startsWith("upgrade_pro");
-                let actionName = "Giao dịch khác";
+                let actionName = "Other Transaction";
                 if (log.transaction_type === "add_credits")
-                  actionName = "Nạp Credit Auth";
+                  actionName = "Add Credits";
                 else if (log.transaction_type.startsWith("upgrade_pro"))
-                  actionName = "Nâng cấp Pro";
+                  actionName = "Upgrade to Pro";
                 else if (log.transaction_type === "consume_credits")
-                  actionName = "Sử dụng Credit";
+                  actionName = "Use Credits";
                 else actionName = log.transaction_type;
 
                 return (
@@ -145,10 +145,10 @@ export function TransactionsTab() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-slate-400 font-medium">
-                      {new Date(log.created_at).toLocaleString("vi-VN")}
+                      {new Date(log.created_at).toLocaleString("en-US")}
                     </td>
                     <td className="px-6 py-4 text-slate-400 italic text-sm">
-                      {log.note || "Hệ thống cập nhật"}
+                      {log.note || "System update"}
                     </td>
                   </tr>
                 );
@@ -156,7 +156,7 @@ export function TransactionsTab() {
               {logs.length === 0 && (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-500">
-                    Chưa có lịch sử giao dịch nào.
+                    No transaction history yet.
                   </td>
                 </tr>
               )}
