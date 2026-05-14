@@ -19,7 +19,10 @@ from .. import models
 from ..database import sql_models
 from ..database.database import get_db
 from .profile import get_current_user
-from ..ai_service import call_ai_chat
+from ..ai_service import call_ai_chat, call_ai_chat_with_meta
+from ..services.orchestrator import build_interview_result, new_trace_id
+from ..services.prosody_scoring import score_speaking_signals
+from ..services.transcript_quality import score_transcript_quality
 
 # Import dynamic prompting modules
 import sys
@@ -188,22 +191,151 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
     requested_lang = (request.lang or "").strip().lower()
     is_english = requested_lang.startswith("en") or is_english_voice(request.voice_id)
 
+    trace_id = request.trace_id or new_trace_id()
+
+    transcript_analysis = score_transcript_quality(request.user_text, requested_lang or "vi")
+    speaking_signals = score_speaking_signals(request.user_text, request.audio_meta)
+
     # === DYNAMIC PROMPTING: Analyze candidate response ===
     analysis = analyze_candidate_response(request.user_text)
     print(f"[Nunchi Analysis] Intent: {analysis['intent']}, Confidence: {analysis['confidence_level']}, Fillers: {analysis['filler_count']}")
+    print(
+        f"[Transcript Quality] Confidence: {transcript_analysis['transcript_confidence']}, "
+        f"LowQuality: {transcript_analysis['low_quality_flag']}"
+    )
+    print(
+        f"[Speaking Signals] Clarity: {speaking_signals['clarity_score']}, "
+        f"Signal: {speaking_signals['speaking_signal']}"
+    )
 
-    # === KNOWLEDGE GRAPH: Determine next topic ===
-    # Extract current topic from chat history or default to foundation
-    current_topic = "JavaScript Fundamentals"  # Default starting point
-    candidate_passed = True  # Default assumption
-
-    # Simple heuristic: if candidate is skipping or has low confidence, they likely didn't pass
+    # === KNOWLEDGE GRAPH / CONTEXT: Determine next topic ===
+    current_topic = request.current_topic or "JavaScript Fundamentals"
+    candidate_passed = True
     if analysis['intent'] == 'skipping' or analysis['confidence_level'] == 'Low Confidence / Nervous':
         candidate_passed = False
 
-    # Get next topic from knowledge graph
-    next_topic = get_next_topic(current_topic, candidate_passed)
+    target_topics = (request.interview_context or {}).get("target_topics") or request.target_topics or []
+    if target_topics:
+        next_topic = target_topics[0]
+    else:
+        next_topic = get_next_topic(current_topic, candidate_passed)
+    print(f"[Interview Routing] Current: {current_topic}, Passed: {candidate_passed}, Next: {next_topic}")
+
+    if transcript_analysis["low_quality_flag"]:
+        analysis["prompt_hint"] = "Ask a short clarifying follow-up if the answer seems incomplete or unclear after transcription."
+
+    if speaking_signals["speaking_signal"] == "hesitant":
+        analysis["speaking_prompt_hint"] = "Keep the response supportive and use a concise follow-up if clarification is useful."
+
+    structured_analysis = {
+        "transcript": transcript_analysis,
+        "speaking_signals": speaking_signals,
+    }
+
+    if request.interview_context:
+        structured_analysis["interview_context"] = request.interview_context
+
+    if target_topics:
+        structured_analysis["target_topics"] = target_topics
+
+    structured_analysis["next_topic"] = next_topic
+    structured_analysis["trace_id"] = trace_id
+    structured_analysis["route"] = "low_latency_interview_loop"
+    structured_analysis["context_source"] = "cv_jd_context" if request.interview_context else "default"
+    structured_analysis["current_topic"] = current_topic
+    structured_analysis["low_latency"] = request.low_latency
+    structured_analysis["intent"] = analysis["intent"]
+    structured_analysis["confidence_level"] = analysis["confidence_level"]
+    structured_analysis["filler_count"] = analysis["filler_count"]
+    structured_analysis["candidate_passed"] = candidate_passed
+    structured_analysis["requested_lang"] = requested_lang or "vi"
+    structured_analysis["is_english"] = is_english
+    structured_analysis["mode"] = request.mode
+    structured_analysis["jd_text"] = request.jd_text
+    structured_analysis["voice_id"] = request.voice_id
+    structured_analysis["audio_meta"] = request.audio_meta or {}
+    structured_analysis["chat_history_size"] = len(request.chat_history or [])
+    structured_analysis["interview_position"] = request.jd_text
+    structured_analysis["pipeline_version"] = "interview-first-v1"
+    structured_analysis["trace_source"] = "server"
+    structured_analysis["quality_reason"] = transcript_analysis["quality_reason"]
+    structured_analysis["speaking_signal"] = speaking_signals["speaking_signal"]
+    structured_analysis["clarity_score"] = speaking_signals["clarity_score"]
+    structured_analysis["transcript_confidence"] = transcript_analysis["transcript_confidence"]
+    structured_analysis["low_quality_flag"] = transcript_analysis["low_quality_flag"]
+    structured_analysis["pause_hint"] = speaking_signals["pause_hint"]
+    structured_analysis["filler_rate"] = speaking_signals["filler_rate"]
+    structured_analysis["word_count"] = transcript_analysis["word_count"]
+    structured_analysis["session_state"] = "active"
+    structured_analysis["turn_state"] = "evaluated"
+    structured_analysis["planner_state"] = "lightweight"
+    structured_analysis["evaluator_state"] = "lightweight"
+    structured_analysis["coaching_state"] = "deferred"
+    structured_analysis["response_mode"] = "audio_stream"
+    structured_analysis["fallback_enabled"] = True
+    structured_analysis["provider_hint"] = "gemini_or_openai"
+    structured_analysis["target_role"] = request.jd_text
+    structured_analysis["expected_difficulty"] = "adaptive"
+    structured_analysis["interview_language"] = requested_lang or "vi"
+    structured_analysis["history_available"] = bool(request.chat_history)
+    structured_analysis["context_available"] = bool(request.interview_context)
+    structured_analysis["topic_selection_mode"] = "context_first" if target_topics else "graph_fallback"
+    structured_analysis["analysis_mode"] = "low_latency"
+    structured_analysis["routing_mode"] = "turn_based"
+    structured_analysis["coaching_ready"] = False
+    structured_analysis["post_interview_ready"] = False
+    structured_analysis["signals_ready"] = True
+    structured_analysis["question_planning_ready"] = True
+    structured_analysis["turn_evaluation_ready"] = False
+    structured_analysis["metadata"] = {
+        "trace_id": trace_id,
+        "route": "low_latency_interview_loop",
+    }
+    structured_analysis["prompt_hints"] = {
+        "transcript": analysis.get("prompt_hint"),
+        "speaking": analysis.get("speaking_prompt_hint"),
+    }
+    structured_analysis["input_summary"] = {
+        "has_context": bool(request.interview_context),
+        "has_audio_meta": bool(request.audio_meta),
+        "has_history": bool(request.chat_history),
+    }
+    structured_analysis["decision_summary"] = {
+        "next_topic": next_topic,
+        "candidate_passed": candidate_passed,
+    }
+    structured_analysis["turn_metrics"] = {
+        "transcript_confidence": transcript_analysis["transcript_confidence"],
+        "clarity_score": speaking_signals["clarity_score"],
+        "filler_rate": speaking_signals["filler_rate"],
+    }
+    structured_analysis["notes"] = "Low-latency interview loop using post-STT transcript signals and lightweight speaking signals."
+    analysis = structured_analysis
+
+    turn_target_topic = resolve_turn_target_topic(request.chat_history, next_topic)
+    analysis = build_turn_analysis(request.user_text, turn_target_topic, analysis)
+    print(f"[Knowledge Graph] TurnTarget: {turn_target_topic}")
     print(f"[Knowledge Graph] Current: {current_topic}, Passed: {candidate_passed}, Next: {next_topic}")
+
+    turn_scores = analysis["turn_evaluation"]
+    structured_analysis = analysis
+    structured_analysis["turn_target_topic"] = turn_target_topic
+    structured_analysis["turn_evaluation_ready"] = True
+    structured_analysis["correctness"] = turn_scores["correctness"]
+    structured_analysis["depth"] = turn_scores["depth"]
+    structured_analysis["communication"] = turn_scores["communication"]
+    analysis = structured_analysis
+
+    if analysis.get("prompt_hint"):
+        print(f"[Turn Hint] {analysis['prompt_hint']}")
+    print(
+        "[Turn Evaluation] "
+        f"Correctness: {turn_scores['correctness']}, Depth: {turn_scores['depth']}, Communication: {turn_scores['communication']}"
+    )
+
+    structured_analysis = analysis
+    structured_analysis["coaching_ready"] = True
+    analysis = structured_analysis
 
     # === DYNAMIC PROMPT GENERATION ===
     temperature = float(temp_config.setting_value) if temp_config else 0.7
@@ -225,6 +357,16 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
     # Add context about position and mode
     base_prompt += f"\n\nInterview Position: {request.jd_text}\nInterview Mode: {request.mode}"
 
+    if request.interview_context:
+        context_strengths = ", ".join((request.interview_context or {}).get("highlighted_strengths", []))
+        context_gaps = ", ".join((request.interview_context or {}).get("skill_gaps", []))
+        context_topics = ", ".join((request.interview_context or {}).get("target_topics", []))
+        base_prompt += (
+            f"\n\n[INTERVIEW CONTEXT] Strengths: {context_strengths or 'N/A'}"
+            f"\nSkill gaps: {context_gaps or 'N/A'}"
+            f"\nTarget topics: {context_topics or 'N/A'}"
+        )
+
     # Always enforce response language from current settings.
     # This prevents DB-configured system prompts (often Vietnamese) from
     # unintentionally overriding the selected AI voice/language.
@@ -232,6 +374,12 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
         base_prompt += "\n\n[LANGUAGE POLICY] You MUST respond in natural English only. Do not use Vietnamese."
     else:
         base_prompt += "\n\n[CHÍNH SÁCH NGÔN NGỮ] Bạn PHẢI trả lời bằng tiếng Việt tự nhiên. Không dùng tiếng Anh."
+
+    if analysis["low_quality_flag"]:
+        base_prompt += "\n\n[TRANSCRIPT QUALITY] The transcribed answer may be incomplete or unclear. Do not over-interpret missing details. Ask a short clarifying follow-up only if needed."
+
+    if analysis["speaking_signal"] == "hesitant":
+        base_prompt += "\n\n[SPEAKING SIGNAL] The user's answer appears hesitant or filler-heavy. Keep the response supportive and use a concise follow-up if clarification is useful."
 
     # === STEP 2: Build cognitive architecture rules ===
     if is_english:
@@ -266,38 +414,30 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
 5. Giữ câu trả lời CỰC KỲ ngắn gọn (DƯỚI 50 từ).
 """
 
-    turn_target_topic = resolve_turn_target_topic(request.chat_history, next_topic)
-    turn_analysis = build_turn_analysis(request.user_text, turn_target_topic, analysis)
-    turn_scores = turn_analysis["turn_evaluation"]
-
     if is_english:
         base_prompt += (
             f"\n\n[TURN SIGNALS] correctness={turn_scores['correctness']}, "
             f"depth={turn_scores['depth']}, communication={turn_scores['communication']}"
         )
-        if turn_analysis.get("prompt_hint"):
+        if analysis.get("prompt_hint"):
             cognitive_rules += (
-                f"\n7. If the answer is shallow, ask one concise follow-up using this hint: {turn_analysis['prompt_hint']}"
+                f"\n7. If the answer is shallow, ask one concise follow-up using this hint: {analysis['prompt_hint']}"
             )
     else:
         base_prompt += (
             f"\n\n[TÍN HIỆU CÂU TRẢ LỜI] correctness={turn_scores['correctness']}, "
             f"depth={turn_scores['depth']}, communication={turn_scores['communication']}"
         )
-        if turn_analysis.get("prompt_hint"):
+        if analysis.get("prompt_hint"):
             cognitive_rules += (
-                f"\n6. Nếu câu trả lời còn nông, hỏi sâu thêm bằng gợi ý này: {turn_analysis['prompt_hint']}"
+                f"\n6. Nếu câu trả lời còn nông, hỏi sâu thêm bằng gợi ý này: {analysis['prompt_hint']}"
             )
 
-    print(
-        "[Turn Evaluation] "
-        f"Correctness: {turn_scores['correctness']}, Depth: {turn_scores['depth']}, Communication: {turn_scores['communication']}"
-    )
-    if turn_analysis.get("prompt_hint"):
-        print(f"[Turn Hint] {turn_analysis['prompt_hint']}")
+    structured_analysis = analysis
+    structured_analysis["question_planning_ready"] = True
+    structured_analysis["turn_state"] = "planned"
+    analysis = structured_analysis
 
-
-    # === STEP 3: Concatenate base prompt + cognitive rules ===
     final_system_prompt = base_prompt + cognitive_rules
 
     print(f"[Dynamic Prompt] Base: {len(base_prompt)} chars, Cognitive: {len(cognitive_rules)} chars, Total: {len(final_system_prompt)} chars")
@@ -307,16 +447,23 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
         messages.extend(request.chat_history)
     messages.append({"role": "user", "content": request.user_text})
 
+    usage_meta = {}
     for attempt in range(3):
         try:
             print(f"[*] Calling AI (attempt {attempt + 1})...")
-            ai_text = call_ai_chat(
+            llm_result = call_ai_chat_with_meta(
                 messages=messages,
                 model="gpt-4o-mini",
                 temperature=temperature,
                 max_tokens=250,
-                timeout=90
+                timeout=90,
             )
+            ai_text = llm_result["content"]
+            usage_meta = {
+                "provider": llm_result["provider"],
+                "model": llm_result["model"],
+                "latency_ms": llm_result["latency_ms"],
+            }
             if ai_text:
                 if user:
                     user.credits -= 1
@@ -331,6 +478,18 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
     safe_ai_text = ai_text.encode('ascii', 'ignore').decode('ascii')
     print(f"[AI Reply] AI: {safe_ai_text}")
 
+    final_result = build_interview_result(
+        ai_text=ai_text,
+        analysis=analysis,
+        usage=usage_meta,
+        trace_id=trace_id,
+    )
+
+    encoded_ai_text = urllib.parse.quote(ai_text)
+    encoded_trace_id = urllib.parse.quote(final_result["trace_id"])
+    encoded_analysis = urllib.parse.quote(json.dumps(final_result["analysis"], ensure_ascii=False))
+    encoded_usage = urllib.parse.quote(json.dumps(final_result["usage"], ensure_ascii=False))
+
     try:
         voice = request.voice_id if not request.voice_id.startswith("openai-") else "en-US-AndrewMultilingualNeural"
         communicate = edge_tts.Communicate(ai_text, voice)
@@ -338,10 +497,28 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
         async for chunk in communicate.stream():
             if chunk["type"] == "audio": audio_stream.write(chunk["data"])
         audio_stream.seek(0)
-        return StreamingResponse(audio_stream, media_type="audio/mpeg", headers={"X-AI-Response-Text": urllib.parse.quote(ai_text)})
+        return StreamingResponse(
+            audio_stream,
+            media_type="audio/mpeg",
+            headers={
+                "X-AI-Response-Text": encoded_ai_text,
+                "X-Interview-Trace-Id": encoded_trace_id,
+                "X-Interview-Analysis": encoded_analysis,
+                "X-Interview-Usage": encoded_usage,
+            },
+        )
     except Exception as e:
         print(f"[Error] TTS error: {e}")
-        return StreamingResponse(io.BytesIO(), media_type="audio/mpeg", headers={"X-AI-Response-Text": urllib.parse.quote("Audio error.")})
+        return StreamingResponse(
+            io.BytesIO(),
+            media_type="audio/mpeg",
+            headers={
+                "X-AI-Response-Text": urllib.parse.quote("Audio error."),
+                "X-Interview-Trace-Id": encoded_trace_id,
+                "X-Interview-Analysis": encoded_analysis,
+                "X-Interview-Usage": encoded_usage,
+            },
+        )
 
 @router.post("/api/hint")
 async def get_hint(request: models.HintRequest):

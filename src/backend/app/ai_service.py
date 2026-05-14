@@ -6,6 +6,7 @@ Fallback: OpenAI (newapi.ccfilm.online)
 
 import os
 import json
+import time
 import requests
 import google.generativeai as genai
 from dotenv import load_dotenv
@@ -158,6 +159,35 @@ def call_ai_chat(
             raise Exception("Both Gemini and OpenAI failed: " + str(e))
 
     raise Exception("No AI API keys configured (GEMINI_API_KEY and OPENAI_API_KEY are both missing).")
+
+
+def call_ai_chat_with_meta(
+    messages: list,
+    model: str = "gpt-4o-mini",
+    temperature: float = 0.7,
+    max_tokens: int = None,
+    response_format: dict = None,
+    timeout: int = 90,
+) -> dict:
+    started_at = time.time()
+    content = call_ai_chat(
+        messages=messages,
+        model=model,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        response_format=response_format,
+        timeout=timeout,
+    )
+    provider = "gemini" if GEMINI_API_KEY else "openai"
+    return {
+        "content": content,
+        "provider": provider,
+        "model": model,
+        "latency_ms": int((time.time() - started_at) * 1000),
+    }
+
+
+__all__ = ["call_ai_chat", "call_ai_chat_stream", "call_ai_chat_with_meta"]
 
 
 def call_ai_chat_stream(
