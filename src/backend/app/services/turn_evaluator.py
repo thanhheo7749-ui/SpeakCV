@@ -87,67 +87,14 @@ def extract_last_ai_question(chat_history: list) -> str:
     return ""
 
 
-def build_turn_target_topic(chat_history: list, fallback_topic: str) -> str:
+def resolve_turn_target_topic(chat_history: list, fallback_topic: str) -> str:
     last_question = extract_last_ai_question(chat_history)
     return last_question or fallback_topic
 
 
-def build_turn_prompt_additions(answer_text: str, target_topic: str, analysis: Dict[str, str], is_english: bool) -> tuple[Dict[str, object], str, str]:
-    turn_analysis = build_turn_analysis(answer_text, target_topic, analysis)
-    turn_scores = turn_analysis["turn_evaluation"]
-
-    if is_english:
-        prompt_context = (
-            f"\n\n[TURN SIGNALS] correctness={turn_scores['correctness']}, "
-            f"depth={turn_scores['depth']}, communication={turn_scores['communication']}"
-        )
-        prompt_hint_rule = ""
-        if turn_analysis.get("prompt_hint"):
-            prompt_hint_rule = (
-                f"\n7. If the answer is shallow, ask one concise follow-up using this hint: {turn_analysis['prompt_hint']}"
-            )
-    else:
-        prompt_context = (
-            f"\n\n[TÍN HIỆU CÂU TRẢ LỜI] correctness={turn_scores['correctness']}, "
-            f"depth={turn_scores['depth']}, communication={turn_scores['communication']}"
-        )
-        prompt_hint_rule = ""
-        if turn_analysis.get("prompt_hint"):
-            prompt_hint_rule = (
-                f"\n6. Nếu câu trả lời còn nông, hỏi sâu thêm bằng gợi ý này: {turn_analysis['prompt_hint']}"
-            )
-
-    return turn_analysis, prompt_context, prompt_hint_rule
-
-
-def log_turn_analysis(turn_analysis: Dict[str, object]) -> None:
-    turn_scores = turn_analysis["turn_evaluation"]
-    print(
-        "[Turn Evaluation] "
-        f"Correctness: {turn_scores['correctness']}, Depth: {turn_scores['depth']}, Communication: {turn_scores['communication']}"
-    )
-    if turn_analysis.get("prompt_hint"):
-        print(f"[Turn Hint] {turn_analysis['prompt_hint']}")
-
-
-def merge_turn_analysis_into_prompt(answer_text: str, chat_history: list, next_topic: str, analysis: Dict[str, str], is_english: bool) -> tuple[str, str]:
-    target_topic = build_turn_target_topic(chat_history, next_topic)
-    turn_analysis, prompt_context, prompt_hint_rule = build_turn_prompt_additions(
-        answer_text,
-        target_topic,
-        analysis,
-        is_english,
-    )
-    log_turn_analysis(turn_analysis)
-    return prompt_context, prompt_hint_rule
-
-
 __all__ = [
     "build_turn_analysis",
-    "build_turn_prompt_additions",
-    "build_turn_target_topic",
     "evaluate_turn",
     "extract_last_ai_question",
-    "log_turn_analysis",
-    "merge_turn_analysis_into_prompt",
+    "resolve_turn_target_topic",
 ]

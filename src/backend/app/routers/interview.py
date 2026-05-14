@@ -26,7 +26,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../'))
 from core.knowledge_graph import get_next_topic
 from core.nunchi_analyzer import analyze_candidate_response
-from ..services.turn_evaluator import merge_turn_analysis_into_prompt
+from ..services.turn_evaluator import build_turn_analysis, resolve_turn_target_topic
 
 load_dotenv() 
 
@@ -266,15 +266,36 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
 5. Giữ câu trả lời CỰC KỲ ngắn gọn (DƯỚI 50 từ).
 """
 
-    turn_prompt_context, turn_prompt_hint_rule = merge_turn_analysis_into_prompt(
-        request.user_text,
-        request.chat_history,
-        next_topic,
-        analysis,
-        is_english,
+    turn_target_topic = resolve_turn_target_topic(request.chat_history, next_topic)
+    turn_analysis = build_turn_analysis(request.user_text, turn_target_topic, analysis)
+    turn_scores = turn_analysis["turn_evaluation"]
+
+    if is_english:
+        base_prompt += (
+            f"\n\n[TURN SIGNALS] correctness={turn_scores['correctness']}, "
+            f"depth={turn_scores['depth']}, communication={turn_scores['communication']}"
+        )
+        if turn_analysis.get("prompt_hint"):
+            cognitive_rules += (
+                f"\n7. If the answer is shallow, ask one concise follow-up using this hint: {turn_analysis['prompt_hint']}"
+            )
+    else:
+        base_prompt += (
+            f"\n\n[TÍN HIỆU CÂU TRẢ LỜI] correctness={turn_scores['correctness']}, "
+            f"depth={turn_scores['depth']}, communication={turn_scores['communication']}"
+        )
+        if turn_analysis.get("prompt_hint"):
+            cognitive_rules += (
+                f"\n6. Nếu câu trả lời còn nông, hỏi sâu thêm bằng gợi ý này: {turn_analysis['prompt_hint']}"
+            )
+
+    print(
+        "[Turn Evaluation] "
+        f"Correctness: {turn_scores['correctness']}, Depth: {turn_scores['depth']}, Communication: {turn_scores['communication']}"
     )
-    base_prompt += turn_prompt_context
-    cognitive_rules += turn_prompt_hint_rule
+    if turn_analysis.get("prompt_hint"):
+        print(f"[Turn Hint] {turn_analysis['prompt_hint']}")
+
 
     # === STEP 3: Concatenate base prompt + cognitive rules ===
     final_system_prompt = base_prompt + cognitive_rules
