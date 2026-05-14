@@ -4,6 +4,7 @@
 
 import io
 import json
+import re
 
 import pdfplumber
 import docx
@@ -12,6 +13,7 @@ from fastapi.responses import StreamingResponse
 
 from .. import models
 from ..ai_service import call_ai_chat, call_ai_chat_stream
+from ..services.interview_context import build_interview_context
 from .cv_prompts import CV_JSON_SYSTEM_PROMPT, CV_INDUSTRY_TONES, CV_TAILOR_SYSTEM_PROMPT
 
 router = APIRouter()
@@ -72,6 +74,52 @@ def parse_and_validate_cv(raw_text: str) -> dict:
     cv_json = json.loads(cleaned)
     validated = models.CVMakeoverData(**cv_json)
     return validated.model_dump()
+
+
+def extract_skill_candidates(text: str) -> list[str]:
+    normalized_text = (text or "").strip()
+    if not normalized_text:
+        return []
+
+    segments = re.split(r"[\n,;|]+", normalized_text)
+    candidates = []
+    seen = set()
+
+    for segment in segments:
+        cleaned = segment.strip(" .:-\t()[]{}")
+        if not cleaned:
+            continue
+
+        lowered = cleaned.lower()
+        prefixes = ["we need ", "required: ", "requirements: ", "must have ", "experience with "]
+        for prefix in prefixes:
+            if lowered.startswith(prefix):
+                cleaned = cleaned[len(prefix):].strip()
+                lowered = cleaned.lower()
+                break
+
+        if len(cleaned) < 2:
+            continue
+        key = lowered
+        if key in seen:
+            continue
+        seen.add(key)
+        candidates.append(cleaned)
+
+    return candidates
+
+
+@router.post("/api/cv/interview-context", response_model=models.InterviewContextResponse)
+async def analyze_interview_context(request: models.InterviewContextRequest):
+    cv_skills = extract_skill_candidates(request.cv_text)
+    jd_skills = extract_skill_candidates(request.jd_text)
+    interview_context = build_interview_context(cv_skills, jd_skills)
+
+    return {
+        "interview_context": interview_context,
+        "cv_skills": cv_skills,
+        "jd_skills": jd_skills,
+    }
 
 
 # ──────────────────────────────────────────────

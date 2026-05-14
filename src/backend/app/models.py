@@ -3,7 +3,7 @@
 # See the LICENSE file in the project root for more information.
 
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import date
 
 # ── Profile & Experience ──────────────────────
@@ -72,6 +72,21 @@ class CVRewriteRequest(BaseModel):
 class CVTailorRequest(BaseModel):
     master_cv_json: dict
     jd_text: str
+
+class InterviewContextRequest(BaseModel):
+    cv_text: str
+    jd_text: str
+
+class InterviewContextData(BaseModel):
+    match_score: float
+    highlighted_strengths: List[str] = Field(default_factory=list)
+    skill_gaps: List[str] = Field(default_factory=list)
+    target_topics: List[str] = Field(default_factory=list)
+
+class InterviewContextResponse(BaseModel):
+    interview_context: InterviewContextData
+    cv_skills: List[str] = Field(default_factory=list)
+    jd_skills: List[str] = Field(default_factory=list)
 
 # ── Auth & Users ─────────────────────────────
 
