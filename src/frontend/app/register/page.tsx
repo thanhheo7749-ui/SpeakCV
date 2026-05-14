@@ -34,11 +34,11 @@ export default function RegisterPage() {
     try {
       await registerUser(email, password, fullName);
       toast.success(
-        "Registration successful! Redirecting to login page...",
+        "Đăng ký thành công! Đang chuyển hướng đến trang đăng nhập...",
       );
       router.push("/login");
     } catch (err: any) {
-      setError(err.message || "This email is already in use or an error occurred!");
+      setError(err.message || "Email này đã được sử dụng hoặc có lỗi xảy ra!");
     } finally {
       setLoading(false);
     }
@@ -53,50 +53,50 @@ export default function RegisterPage() {
         login(data.access_token, data.user_name, data.role || "user");
         router.push("/interview");
       } catch (err: any) {
-        setError(err.message || "Google login error!");
+        setError(err.message || "Lỗi đăng nhập qua Google!");
         setLoading(false);
       }
     },
     onError: () => {
-      setError("Google login failed!");
+      setError("Đăng nhập Google thất bại!");
     },
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <div className="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-800 p-8 shadow-2xl">
-        <button className="absolute top-6 left-6 text-slate-400 hover:text-white flex items-center gap-2 font-bold transition-colors bg-slate-800/50 px-4 py-2 rounded-xl">
+    <div className="min-h-screen bg-theme-secondary flex items-center justify-center p-4">
+      <div className="bg-theme-primary w-full max-w-md rounded-3xl border border-theme-border p-8 shadow-2xl">
+        <button className="absolute top-6 left-6 text-theme-text-secondary hover:text-theme-text flex items-center gap-2 font-bold transition-colors bg-theme-surface/70 px-4 py-2 rounded-xl">
           <ArrowLeft size={20} />
-          <Link href="/">Exit</Link>
+          <Link href="/">Thoát</Link>
         </button>
-        <h2 className="text-3xl font-bold text-white mb-6 text-center">
-          Create Account
+        <h2 className="text-3xl font-bold text-theme-text mb-6 text-center">
+          Tạo Tài Khoản
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* SPLIT FIRST AND LAST NAME INTO 2 COLUMNS */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
-                Last Name
+              <label className="block text-xs font-bold text-theme-muted mb-2 uppercase">
+                Họ và đệm
               </label>
               <input
                 type="text"
                 required
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white focus:border-blue-500 outline-none transition-colors"
+                className="w-full bg-theme-secondary border border-theme-border rounded-xl p-4 text-theme-text focus:border-blue-600 outline-none transition-colors"
                 value={ho}
                 onChange={(e) => setHo(e.target.value)}
-                placeholder="e.g. Smith"
+                placeholder="VD: Nguyễn Văn"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
-                First Name
+              <label className="block text-xs font-bold text-theme-muted mb-2 uppercase">
+                Tên
               </label>
               <input
                 type="text"
                 required
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white focus:border-blue-500 outline-none transition-colors"
+                className="w-full bg-theme-secondary border border-theme-border rounded-xl p-4 text-theme-text focus:border-blue-600 outline-none transition-colors"
                 value={ten}
                 onChange={(e) => setTen(e.target.value)}
                 placeholder="VD: A"
@@ -105,13 +105,13 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
+            <label className="block text-xs font-bold text-theme-muted mb-2 uppercase">
               Email
             </label>
             <input
               type="email"
               required
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white focus:border-blue-500 outline-none transition-colors"
+              className="w-full bg-theme-secondary border border-theme-border rounded-xl p-4 text-theme-text focus:border-blue-600 outline-none transition-colors"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="email@example.com"
@@ -119,22 +119,22 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-500 mb-2 uppercase">
-              Password
+            <label className="block text-xs font-bold text-theme-muted mb-2 uppercase">
+              Mật khẩu
             </label>
             <input
               type="password"
               required
               minLength={6}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white focus:border-blue-500 outline-none transition-colors"
+              className="w-full bg-theme-secondary border border-theme-border rounded-xl p-4 text-theme-text focus:border-blue-600 outline-none transition-colors"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
+              placeholder="Ít nhất 6 ký tự"
             />
           </div>
 
           {error && (
-            <p className="text-red-400 text-sm bg-red-400/10 p-3 rounded-lg">
+            <p className="text-red-600 text-sm bg-red-50 p-3 rounded-lg">
               {error}
             </p>
           )}
@@ -142,30 +142,30 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold flex justify-center items-center gap-2 transition-all shadow-lg shadow-emerald-900/20 active:scale-[0.98]"
+            className="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-theme-text rounded-xl font-bold flex justify-center items-center gap-2 transition-all shadow-lg shadow-emerald-900/20 active:scale-[0.98]"
           >
             {loading ? (
               <Loader2 className="animate-spin" />
             ) : (
               <UserPlus size={20} />
             )}
-            {loading ? "Creating..." : "Create Account"}
+            {loading ? "Đang tạo..." : "Đăng Ký Tài Khoản"}
           </button>
         </form>
 
         <div className="mt-6 flex items-center justify-between">
-          <span className="border-b border-slate-700 flex-grow"></span>
-          <span className="text-slate-500 text-xs px-2 uppercase font-semibold">
-            Or continue with
+          <span className="border-b border-theme-border flex-grow"></span>
+          <span className="text-theme-muted text-xs px-2 uppercase font-semibold">
+            Hoặc tiếp tục với
           </span>
-          <span className="border-b border-slate-700 flex-grow"></span>
+          <span className="border-b border-theme-border flex-grow"></span>
         </div>
 
         <button
           type="button"
           onClick={() => handleGoogleLogin()}
           disabled={loading}
-          className="mt-6 w-full py-4 bg-white hover:bg-slate-100 text-slate-800 rounded-xl font-bold flex justify-center items-center gap-3 transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
+          className="mt-6 w-full py-4 bg-theme-primary hover:bg-theme-secondary text-theme-text rounded-xl font-bold flex justify-center items-center gap-3 transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path
@@ -189,13 +189,13 @@ export default function RegisterPage() {
           Google
         </button>
 
-        <p className="text-center text-slate-400 text-sm mt-8">
-          Already have an account?{" "}
+        <p className="text-center text-theme-text-secondary text-sm mt-8">
+          Đã có tài khoản?{" "}
           <Link
             href="/login"
             className="text-emerald-400 hover:text-emerald-300 font-bold hover:underline"
           >
-            Sign in now
+            Đăng nhập ngay
           </Link>
         </p>
       </div>

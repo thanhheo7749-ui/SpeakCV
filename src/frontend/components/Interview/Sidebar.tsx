@@ -143,7 +143,7 @@ export function Sidebar({
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-30 md:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-slate-900/45 z-30 md:hidden backdrop-blur-sm"
           onClick={onClose}
         />
       )}
@@ -184,7 +184,7 @@ export function Sidebar({
                       }}
                     />
                   ) : (
-                    <User className="text-white" size={20} />
+                    <User className="text-theme-text" size={20} />
                   )}
                 </div>
                 <div className="flex-1 overflow-hidden">
@@ -226,7 +226,7 @@ export function Sidebar({
                       if (onOpenSubscription) onOpenSubscription();
                       setShowUserMenu(false);
                     }}
-                    className="w-full text-left px-4 py-2 text-sm text-theme-text hover:bg-theme-border hover:text-cyan-400 rounded-lg flex items-center gap-3"
+                    className="w-full text-left px-4 py-2 text-sm text-theme-text hover:bg-theme-border hover:text-blue-600 rounded-lg flex items-center gap-3"
                   >
                     <CreditCard size={16} /> My Subscription
                   </button>
@@ -256,7 +256,7 @@ export function Sidebar({
           ) : (
             <button
               onClick={() => router.push("/login")}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 active:scale-95 transition-all"
+              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-theme-text rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 active:scale-95 transition-all"
             >
               <LogIn size={18} /> Sign In / Sign Up
             </button>
@@ -273,9 +273,9 @@ export function Sidebar({
               <Briefcase size={18} className="text-yellow-500" /> Tools
             </span>
             {showToolsMenu ? (
-              <ChevronUp size={16} className="text-slate-400" />
+              <ChevronUp size={16} className="text-theme-muted" />
             ) : (
-              <ChevronDown size={16} className="text-slate-400" />
+              <ChevronDown size={16} className="text-theme-muted" />
             )}
           </button>
 
@@ -290,13 +290,13 @@ export function Sidebar({
               <button
                 id="tour-step-cv"
                 onClick={() => toggleModal("review", true)}
-                className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-purple-400 rounded-lg flex items-center gap-3"
+                className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-purple-400 rounded-lg flex items-center gap-3"
               >
                 <FileText size={16} /> Review CV
               </button>
               <button
                 onClick={() => toggleModal("makeover", true)}
-                className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-pink-400 rounded-lg flex items-center gap-3"
+                className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-pink-400 rounded-lg flex items-center gap-3"
               >
                 <Wand2 size={16} /> Edit CV
               </button>
@@ -305,13 +305,13 @@ export function Sidebar({
                   <div className="border-t border-theme-border/50 my-1" />
                   <button
                     onClick={() => router.push("/dashboard")}
-                    className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-blue-400 rounded-lg flex items-center gap-3"
+                    className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-blue-400 rounded-lg flex items-center gap-3"
                   >
                     <BarChart3 size={16} /> My Dashboard
                   </button>
                   <button
                     onClick={() => router.push("/questions")}
-                    className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded-lg flex items-center gap-3"
+                    className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-emerald-400 rounded-lg flex items-center gap-3"
                   >
                     <HelpCircle size={16} /> Question Bank
                   </button>
@@ -321,7 +321,7 @@ export function Sidebar({
                       if (onOpenCameraMode) onOpenCameraMode();
                       setShowToolsMenu(false);
                     }}
-                    className="w-full text-left px-3 py-2.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-indigo-400 rounded-lg flex items-center gap-3"
+                    className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-indigo-400 rounded-lg flex items-center gap-3"
                   >
                     <Camera size={16} /> Camera Interview <span className="ml-auto text-[10px] bg-indigo-500/20 text-indigo-400 px-1.5 rounded">NEW</span>
                   </button>
@@ -339,7 +339,7 @@ export function Sidebar({
             </h3>
             <button
               onClick={handleRetry}
-              className="text-blue-400 hover:text-white p-1.5 bg-blue-500/10 rounded-lg hover:bg-blue-500/20 transition-colors"
+              className="text-blue-400 hover:text-theme-text p-1.5 bg-blue-500/10 rounded-lg hover:bg-blue-700/20 transition-colors"
               title="Start new interview"
             >
               <PlusCircle size={16} />
@@ -532,12 +532,12 @@ export function Sidebar({
           <button
             onClick={() => handleOpenReport(false)}
             disabled={isGeneratingReport}
-            className={`w-12 flex flex-shrink-0 items-center justify-center p-3 rounded-xl transition-all ${isGeneratingReport ? "bg-slate-700 text-slate-500 cursor-not-allowed" : "bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white"}`}
+            className={`w-12 flex flex-shrink-0 items-center justify-center p-3 rounded-xl transition-all ${isGeneratingReport ? "bg-theme-surface text-theme-muted cursor-not-allowed" : "bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700"}`}
             title="Finish & Score"
             aria-label="Finish and score"
           >
             {isGeneratingReport ? (
-              <div className="w-5 h-5 border-2 border-slate-500 border-t-white rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-theme-border border-t-blue-600 rounded-full animate-spin" />
             ) : (
               <Flag size={18} />
             )}

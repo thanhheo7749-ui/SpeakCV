@@ -75,7 +75,7 @@ export function UsersTab({ users }: { users: any[] }) {
   const handleDelete = async (userId: number, userName: string) => {
     if (
       !window.confirm(
-        `WARNING: Are you sure you want to permanently delete the account "${userName}"? All interview data for this user will be lost!`,
+        `WARNING: Are you sure you want to permanently delete account "${userName}"? All interview data for this user will be lost!`,
       )
     ) {
       return;
@@ -83,7 +83,7 @@ export function UsersTab({ users }: { users: any[] }) {
 
     try {
       await deleteUser(userId);
-      toast.success(`Successfully deleted account ${userName}!`);
+      toast.success(`Deleted account ${userName} successfully!`);
       setTimeout(() => {
         window.location.reload();
       }, 1000);
@@ -104,12 +104,12 @@ export function UsersTab({ users }: { users: any[] }) {
     try {
       await addUserCredits(creditModalUser.id, creditAmount);
       toast.success(
-        `Successfully added ${creditAmount} Credits for ${creditModalUser.name}!`,
+        `Successfully topped up ${creditAmount} credits for ${creditModalUser.name}!`,
       );
       setCreditModalUser(null); // Close popup
       setTimeout(() => window.location.reload(), 1000);
     } catch (error: any) {
-      toast.error(error.message || "An error occurred while adding Credits!");
+      toast.error(error.message || "An error occurred while topping up credits!");
     }
   };
 
@@ -156,13 +156,13 @@ export function UsersTab({ users }: { users: any[] }) {
         // Update
         await updateUserAsAdmin(editingUser.id, userFormData);
         toast.success(
-          `Updated user ${userFormData.full_name} successfully!`,
+          `User updated ${userFormData.full_name} successfully!`,
         );
       } else {
         // Create
         await createUserAsAdmin(userFormData);
         toast.success(
-          `Created new user ${userFormData.full_name} successfully!`,
+          `New user created ${userFormData.full_name} successfully!`,
         );
       }
       setShowUserModal(false);
@@ -182,7 +182,7 @@ export function UsersTab({ users }: { users: any[] }) {
       setDetailInterviews(data.interviews || []);
       setDetailTransactions(data.transactions || []);
     } catch (error: any) {
-      toast.error(error.message || "Unable to load detailed information!");
+      toast.error(error.message || "Cannot load detail information!");
     } finally {
       setDetailLoading(false);
     }
@@ -191,7 +191,7 @@ export function UsersTab({ users }: { users: any[] }) {
   const formatDate = (dateStr: string) => {
     if (!dateStr) return "—";
     const d = new Date(dateStr);
-    return d.toLocaleDateString("en-US", {
+    return d.toLocaleDateString("vi-VN", {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -204,7 +204,7 @@ export function UsersTab({ users }: { users: any[] }) {
     <div className="animate-in fade-in slide-in-from-bottom-4 relative">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <h2 className="text-3xl font-bold text-white">
-          Manage User Accounts
+          Candidate Account Management
         </h2>
 
         {/* SEARCH BAR & ADD USER BUTTON */}
@@ -237,7 +237,7 @@ export function UsersTab({ users }: { users: any[] }) {
       <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-3xl overflow-hidden shadow-2xl">
         <div className="p-6 border-b border-slate-800 bg-slate-800/30 flex justify-between items-center">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Users className="text-blue-400" /> System User List
+            <Users className="text-blue-400" /> System user list
           </h3>
           <span className="text-sm px-3 py-1 bg-slate-800 rounded-lg text-slate-300 font-medium border border-slate-700">
             Found:{" "}
@@ -261,7 +261,7 @@ export function UsersTab({ users }: { users: any[] }) {
                   Plan
                 </th>
                 <th className="p-5 border-b border-slate-800 text-center">
-                  Interviews
+                  Interview Count
                 </th>
                 <th className="p-5 border-b border-slate-800 text-center">
                   Credit Balance
@@ -275,7 +275,7 @@ export function UsersTab({ users }: { users: any[] }) {
               {filteredUsers?.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-10 text-center text-slate-500">
-                    No users found matching "{searchTerm}
+                    No users found matching keyword "{searchTerm}
                     "
                   </td>
                 </tr>
@@ -366,7 +366,7 @@ export function UsersTab({ users }: { users: any[] }) {
                             setCreditAmount(100);
                           }}
                           className="p-2 text-yellow-400 hover:text-yellow-300 hover:bg-yellow-400/10 rounded-lg transition-colors"
-                          title="Add Credits"
+                          title="Top up Credit"
                         >
                           <Zap size={18} />
                         </button>
@@ -409,10 +409,10 @@ export function UsersTab({ users }: { users: any[] }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm px-4">
           <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <h3 className="text-xl font-bold text-white flex items-center gap-2 mb-2">
-              <Coins className="text-yellow-400" /> Add Credits
+              <Coins className="text-yellow-400" /> Top Up (Credit)
             </h3>
             <p className="text-slate-400 text-sm mb-6">
-              You are adding credits for user{" "}
+              You are topping up credit for candidate{" "}
               <span className="text-white font-bold">
                 {creditModalUser.name}
               </span>
@@ -421,7 +421,7 @@ export function UsersTab({ users }: { users: any[] }) {
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-slate-300 mb-2 block">
-                  Enter the amount of Credits to add:
+                  Enter credit amount to top up:
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -448,7 +448,7 @@ export function UsersTab({ users }: { users: any[] }) {
                   onClick={submitAddCredits}
                   className="px-6 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-yellow-950 rounded-xl font-black transition-all shadow-lg shadow-yellow-500/20 transform hover:-translate-y-0.5"
                 >
-                  Confirm
+                  Confirm Top-up
                 </button>
               </div>
             </div>
@@ -520,7 +520,7 @@ export function UsersTab({ users }: { users: any[] }) {
                     Password{" "}
                     {editingUser && (
                       <span className="text-slate-500 text-xs">
-                        (Leave blank to keep unchanged)
+                        (Leave blank if unchanged)
                       </span>
                     )}
                   </label>
@@ -540,7 +540,7 @@ export function UsersTab({ users }: { users: any[] }) {
 
                 <div>
                   <label className="text-sm font-medium text-slate-300 mb-1 block">
-                    Role
+                    Role (Role)
                   </label>
                   <select
                     value={userFormData.role}
@@ -599,7 +599,7 @@ export function UsersTab({ users }: { users: any[] }) {
                   onClick={handleSaveUser}
                   className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20"
                 >
-                  <Save size={18} /> Save
+                  <Save size={18} /> Save Information
                 </button>
               </div>
             </div>
@@ -669,7 +669,7 @@ export function UsersTab({ users }: { users: any[] }) {
                     </div>
                     <div className="bg-slate-800/50 border border-slate-700 rounded-2xl p-4 text-center">
                       <p className="text-xs text-slate-400 uppercase tracking-wider font-bold mb-1">
-                        Current Plan
+                        Current plan
                       </p>
                       <span
                         className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-black ${
@@ -711,7 +711,7 @@ export function UsersTab({ users }: { users: any[] }) {
                       }`}
                     >
                       <FileText size={16} />
-                      Interview History
+                      Interview history
                       <span
                         className={`ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${
                           detailTab === "interviews"
@@ -731,7 +731,7 @@ export function UsersTab({ users }: { users: any[] }) {
                       }`}
                     >
                       <Coins size={16} />
-                      Transaction History
+                      Transaction history
                       <span
                         className={`ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${
                           detailTab === "transactions"
@@ -756,7 +756,7 @@ export function UsersTab({ users }: { users: any[] }) {
                             className="text-slate-600 mx-auto mb-3"
                           />
                           <p className="text-slate-500 font-medium">
-                             No interview history yet
+                            No interview history yet
                           </p>
                         </div>
                       ) : (
@@ -831,9 +831,9 @@ export function UsersTab({ users }: { users: any[] }) {
                               <div className="flex-1">
                                 <p className="font-bold text-white text-sm">
                                   {txn.transaction_type === "add_credits"
-                                    ? "Add Credits"
+                                    ? "Credit Top-up"
                                     : txn.transaction_type === "consume_credits"
-                                      ? "Use Credits"
+                                      ? "Credit Spend"
                                       : txn.transaction_type}
                                 </p>
                                 {txn.note && (

@@ -59,7 +59,7 @@ export function TransactionsTab() {
             Transaction Logs
           </h2>
           <p className="text-slate-400 mt-2 text-sm font-medium">
-            Credit balance changes for users on the system
+            Credit balance changes of users across the system
           </p>
         </div>
       </div>
@@ -82,13 +82,13 @@ export function TransactionsTab() {
                   log.amount > 0 ||
                   log.transaction_type === "add_credits" ||
                   log.transaction_type.startsWith("upgrade_pro");
-                let actionName = "Other Transaction";
+                let actionName = "Other transaction";
                 if (log.transaction_type === "add_credits")
-                  actionName = "Add Credits";
+                  actionName = "Auth Credit Top-up";
                 else if (log.transaction_type.startsWith("upgrade_pro"))
                   actionName = "Upgrade to Pro";
                 else if (log.transaction_type === "consume_credits")
-                  actionName = "Use Credits";
+                  actionName = "Credit usage";
                 else actionName = log.transaction_type;
 
                 return (
@@ -145,7 +145,7 @@ export function TransactionsTab() {
                       </span>
                     </td>
                     <td className="px-6 py-4 text-slate-400 font-medium">
-                      {new Date(log.created_at).toLocaleString("en-US")}
+                      {new Date(log.created_at).toLocaleString("vi-VN")}
                     </td>
                     <td className="px-6 py-4 text-slate-400 italic text-sm">
                       {log.note || "System update"}
@@ -156,7 +156,7 @@ export function TransactionsTab() {
               {logs.length === 0 && (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-500">
-                    No transaction history yet.
+                    No transaction history found.
                   </td>
                 </tr>
               )}

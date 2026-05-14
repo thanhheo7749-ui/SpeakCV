@@ -31,7 +31,7 @@ export function TemplatesTab() {
       const res = await getJdTemplates();
       setTemplates(res.templates || []);
     } catch (err) {
-      toast.error("Error loading JD templates");
+      toast.error("Error loading JD list");
     }
   };
 
@@ -94,7 +94,7 @@ export function TemplatesTab() {
       <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-3xl overflow-hidden shadow-2xl">
         <div className="p-6 border-b border-slate-800 bg-slate-800/30">
           <h3 className="text-xl font-bold text-white flex items-center gap-2">
-            <Briefcase className="text-yellow-400" /> Manage Interview Content
+            <Briefcase className="text-yellow-400" /> Manage interview content
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -102,7 +102,7 @@ export function TemplatesTab() {
             <thead>
               <tr className="bg-slate-950 text-slate-400 text-xs uppercase tracking-widest font-bold">
                 <th className="p-5 border-b border-slate-800 w-1/4">
-                  Position Name
+                  Position Title
                 </th>
                 <th className="p-5 border-b border-slate-800 w-2/4">
                   JD Content
@@ -173,19 +173,19 @@ export function TemplatesTab() {
             <div className="p-8 flex flex-col gap-6">
               <div>
                 <label className="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-wider">
-                  Position Name
+                  Position title
                 </label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-5 py-3.5 text-white font-medium focus:outline-none focus:border-yellow-500 focus:ring-1 focus:ring-yellow-500 transition-all"
-                  placeholder="Enter position name..."
+                  placeholder="Enter position title..."
                 />
               </div>
               <div>
                 <label className="block text-sm font-bold text-slate-300 mb-2 uppercase tracking-wider">
-                  Detailed Description (JD)
+                  Detailed description (JD)
                 </label>
                 <textarea
                   value={description}
@@ -207,7 +207,7 @@ export function TemplatesTab() {
                 onClick={handleSaveJD}
                 className="px-6 py-3 rounded-xl font-bold bg-yellow-600 hover:bg-yellow-500 text-white shadow-lg shadow-yellow-600/20 transition-all"
               >
-                {editingId ? "Save Changes" : "Create New JD"}
+                {editingId ? "Save changes" : "Create New JD"}
               </button>
             </div>
           </div>

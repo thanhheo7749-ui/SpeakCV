@@ -66,7 +66,7 @@ export const ChatBox = ({
             ref={textareaRef}
             className="w-full h-full bg-transparent p-4 outline-none resize-none text-theme-text-secondary text-lg leading-relaxed custom-scrollbar placeholder:text-theme-muted"
             placeholder="Speak or type your answer..."
-            value={userText + (tempText ? " " + tempText : "")}
+            value={userText}
             onChange={(e) => onUserTextChange(e.target.value)}
             onFocus={handleFocus}
             onKeyDown={(e) => {
@@ -76,10 +76,15 @@ export const ChatBox = ({
               }
             }}
           />
+          {tempText && (
+            <div className="pointer-events-none absolute left-4 right-14 bottom-4 text-base text-theme-muted italic truncate">
+              {tempText}
+            </div>
+          )}
           <button
             onClick={onSend}
             disabled={(!userText && !tempText) || status === "Processing"}
-            className="absolute bottom-3 right-3 bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg shadow-lg disabled:opacity-50 transition-all active:scale-95"
+            className="absolute bottom-3 right-3 bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg shadow-md disabled:opacity-50 transition-all active:scale-95"
           >
             <Send size={20} />
           </button>
@@ -87,7 +92,7 @@ export const ChatBox = ({
       </div>
 
       {/* AI's panel */}
-      <div className="bg-gradient-to-br from-theme-primary/80 to-blue-950/20 border border-theme-border/30 rounded-3xl p-6 backdrop-blur-md shadow-xl flex flex-col">
+      <div className="bg-theme-primary border border-theme-border rounded-2xl p-6 shadow-md flex flex-col">
         <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-4 flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>{" "}
           AI Response

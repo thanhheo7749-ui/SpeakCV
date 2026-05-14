@@ -79,12 +79,12 @@ export function OverviewTab({ stats }: { stats: any }) {
       {/* Stat Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         <StatCard
-          icon={Users} label="Total Users"
+          icon={Users} label="Total Candidates"
           value={stats?.total_users || 0}
           color="text-blue-400" bgColor="bg-blue-500/10" borderColor="border-slate-700 hover:border-blue-500/50"
         />
         <StatCard
-          icon={Mic} label="Total Interviews"
+          icon={Mic} label="Interview Sessions"
           value={stats?.total_interviews || 0}
           color="text-emerald-400" bgColor="bg-emerald-500/10" borderColor="border-slate-700 hover:border-emerald-500/50"
         />
@@ -109,7 +109,7 @@ export function OverviewTab({ stats }: { stats: any }) {
       <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-2xl p-6 shadow-xl">
         <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-6">
           <TrendingUp size={20} className="text-blue-400" />
-          Interviews in the Last 7 Days
+          Interview sessions in last 7 days
         </h3>
         <div className="h-64">
           <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-500">Loading chart...</div>}>
@@ -121,7 +121,7 @@ export function OverviewTab({ stats }: { stats: any }) {
                 <LazyTooltip
                   contentStyle={{ background: "#1e293b", border: "1px solid #475569", borderRadius: "12px", color: "#e2e8f0" }}
                   labelStyle={{ color: "#94a3b8" }}
-                  formatter={(value: any) => [`${value} sessions`, "Interviews"]}
+                  formatter={(value: any) => [`${value} sessions`, "Interview"]}
                 />
                 <LazyBar dataKey="count" fill="#3b82f6" radius={[6, 6, 0, 0]} />
               </LazyBarChart>
@@ -136,7 +136,7 @@ export function OverviewTab({ stats }: { stats: any }) {
         <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-2xl p-6 shadow-xl">
           <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-5">
             <Trophy size={20} className="text-yellow-400" />
-            Top Active Users
+            Most Active Candidates
           </h3>
           {topUsers.length === 0 ? (
             <p className="text-slate-500 text-sm text-center py-8">No data yet</p>
@@ -200,7 +200,7 @@ export function OverviewTab({ stats }: { stats: any }) {
                       )}
                       {iv.created_at && (
                         <p className="text-slate-600 text-[10px] mt-0.5">
-                          {new Date(iv.created_at).toLocaleDateString("en-US", {
+                          {new Date(iv.created_at).toLocaleDateString("vi-VN", {
                             day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
                           })}
                         </p>

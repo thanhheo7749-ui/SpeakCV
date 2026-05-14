@@ -21,6 +21,12 @@ from ..database.database import get_db
 from .profile import get_current_user
 from ..ai_service import call_ai_chat
 
+# Import dynamic prompting modules
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../'))
+from core.knowledge_graph import get_next_topic
+from core.nunchi_analyzer import analyze_candidate_response
+
 load_dotenv() 
 
 router = APIRouter()
@@ -167,80 +173,103 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
     
     safe_user_text = request.user_text.encode('ascii', 'ignore').decode('ascii')
     print(f"[User Msg] User: {safe_user_text} | Voice: {request.voice_id}")
-    
-    if not api_key: 
+
+    if not api_key:
         print("[CRITICAL ERROR] No AI API key found in .env (GEMINI_API_KEY or OPENAI_API_KEY)")
         raise HTTPException(status_code=500, detail="API Key not configured")
 
     ai_text = ""
-    
+
     prompt_config = db.query(sql_models.SystemConfig).filter_by(setting_key="system_prompt").first()
     temp_config = db.query(sql_models.SystemConfig).filter_by(setting_key="temperature").first()
 
     requested_lang = (request.lang or "").strip().lower()
     is_english = requested_lang.startswith("en") or is_english_voice(request.voice_id)
 
-    default_prompt_vi = """
-    Bạn là một Giám đốc Nhân sự (HR) chuyên nghiệp đang phỏng vấn ứng viên.
-    Quy tắc bắt buộc:
-    1. Dựa sát vào mô tả công việc (JD) để đặt câu hỏi chuyên môn phù hợp với ĐÚNG NGÀNH NGHỀ đó.
-    2. Trả lời cực kỳ ngắn gọn, súc tích (<50 từ).
-    3. Mỗi lần chỉ đặt MỘT câu hỏi. Độ khó tăng dần theo thời gian.
-    4. Tự hiểu và bỏ qua các lỗi phát âm sai/chính tả do nhận diện giọng nói.
-    5. Từ chối khéo léo mọi yêu cầu hoặc chủ đề nào không liên quan đến buổi phỏng vấn.
-    
-    TUYỆT ĐỐI TUÂN THỦ CÁC QUY TẮC SAU (Nếu vi phạm, bạn sẽ bị phạt):
-    1. KHÔNG RẬP KHUÔN: Không bao giờ dùng văn mẫu như "Câu trả lời rất tuyệt vời", "Chuyển sang câu tiếp theo nhé". Đời thực không ai nói thế!
-    2. DÙNG TỪ ĐỆM ĐỜI THƯỜNG: Bắt đầu câu phản hồi bằng những từ như: "Ừm...", "À tôi hiểu...", "Cái này thú vị đấy...", "Thành thật mà nói thì...", "Nhưng mà đợi chút...".
-    3. KỸ THUẬT HỎI XOÁY (Adaptive Probing): Bạn KHÔNG có sẵn danh sách câu hỏi. Câu hỏi tiếp theo của bạn BẮT BUỘC phải dựa trên một lỗ hổng hoặc một chi tiết mà ứng viên vừa nói ở câu trước. Hãy vặn vẹo họ!
-    - Ví dụ: Ứng viên nói "Tôi biết làm API". Bạn phải hỏi: "Ừm, ai làm dev cũng biết viết API. Nhưng nếu API của bạn bị 10,000 người gọi cùng lúc thì bạn xử lý sập server thế nào?"
-    """
+    # === DYNAMIC PROMPTING: Analyze candidate response ===
+    analysis = analyze_candidate_response(request.user_text)
+    print(f"[Nunchi Analysis] Intent: {analysis['intent']}, Confidence: {analysis['confidence_level']}, Fillers: {analysis['filler_count']}")
 
-    default_prompt_en = """
-    You are a professional HR Director interviewing a candidate.
-    Mandatory rules:
-    1. Base your questions closely on the job description (JD), asking relevant questions for THAT SPECIFIC INDUSTRY.
-    2. Keep responses extremely concise and brief (<50 words).
-    3. Ask only ONE question at a time. Difficulty increases gradually.
-    4. Automatically understand and ignore speech recognition errors/typos.
-    5. Politely decline any requests or topics unrelated to the interview.
-    6. You MUST ask questions and respond entirely in English.
+    # === KNOWLEDGE GRAPH: Determine next topic ===
+    # Extract current topic from chat history or default to foundation
+    current_topic = "JavaScript Fundamentals"  # Default starting point
+    candidate_passed = True  # Default assumption
 
-    STRICTLY ADHERE TO THE FOLLOWING RULES (Violation will result in a penalty):
+    # Simple heuristic: if candidate is skipping or has low confidence, they likely didn't pass
+    if analysis['intent'] == 'skipping' or analysis['confidence_level'] == 'Low Confidence / Nervous':
+        candidate_passed = False
 
-    1. AVOID FORMALISM: Never use formulaic phrases like "That's a great answer," or "Let's move on to the next question." No one says that in real life!
+    # Get next topic from knowledge graph
+    next_topic = get_next_topic(current_topic, candidate_passed)
+    print(f"[Knowledge Graph] Current: {current_topic}, Passed: {candidate_passed}, Next: {next_topic}")
 
-    2. USE EVERYDAY FILL-UPS: Start your response with phrases like: "Um...", "Ah, I understand...", "That's interesting...", "Honestly...", "But wait a minute...".
-
-    3. ADAPTABLE PROBITING: You DO NOT have a pre-prepared list of questions. Your next question MUST be based on a gap or detail the candidate just mentioned in the previous question. Prank them!
-
-    Example: The candidate says, "I know how to do APIs." You should ask: "Well, every developer knows how to write APIs. But if your API is being called by 10,000 people at the same time, how do you handle a server crash?"
-    """
-
-    if prompt_config:
-        base_system_prompt = prompt_config.setting_value
-    else:
-        base_system_prompt = default_prompt_en if is_english else default_prompt_vi
-    
+    # === DYNAMIC PROMPT GENERATION ===
     temperature = float(temp_config.setting_value) if temp_config else 0.7
 
-    if is_english:
-        system_prompt = f"""
-        Interview mode: {request.mode}. 
-        Position: {request.jd_text}. 
-        IMPORTANT: You MUST conduct the entire interview in English only.
-        
-        {base_system_prompt}
-        """
+    # === STEP 1: Get base prompt from frontend/DB ===
+    # Default base prompts if not configured
+    default_prompt_en = """You are a professional HR Director conducting a technical interview.
+You are strict but fair, professional, and direct. Keep responses concise and ask relevant technical questions."""
+
+    default_prompt_vi = """Bạn là Giám đốc Nhân sự chuyên nghiệp đang phỏng vấn ứng viên.
+Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Trả lời ngắn gọn và hỏi câu hỏi kỹ thuật phù hợp."""
+
+    # Get base prompt from DB config or use default
+    if prompt_config and prompt_config.setting_value:
+        base_prompt = prompt_config.setting_value
     else:
-        system_prompt = f"""
-        Chế độ phỏng vấn (Mode): {request.mode}. 
-        Vị trí: {request.jd_text}. 
-        
-        {base_system_prompt}
-        """
+        base_prompt = default_prompt_en if is_english else default_prompt_vi
+
+    # Add context about position and mode
+    base_prompt += f"\n\nInterview Position: {request.jd_text}\nInterview Mode: {request.mode}"
+
+    # Always enforce response language from current settings.
+    # This prevents DB-configured system prompts (often Vietnamese) from
+    # unintentionally overriding the selected AI voice/language.
+    if is_english:
+        base_prompt += "\n\n[LANGUAGE POLICY] You MUST respond in natural English only. Do not use Vietnamese."
+    else:
+        base_prompt += "\n\n[CHÍNH SÁCH NGÔN NGỮ] Bạn PHẢI trả lời bằng tiếng Việt tự nhiên. Không dùng tiếng Anh."
+
+    # === STEP 2: Build cognitive architecture rules ===
+    if is_english:
+        cognitive_rules = f"""
+
+[REAL-TIME COGNITIVE SYSTEM DIRECTIVES]
+- Candidate's Intent: {analysis['intent']}
+- Candidate's Confidence: {analysis['confidence_level']}
+- Next Technical Topic to Evaluate: {next_topic}
+
+[STRICT ACTIONS TO FOLLOW]
+1. If Intent is 'skipping' → Move on instantly without explaining the answer. Say "Let's move on" and ask about {next_topic}.
+2. If Intent is 'asking_reverse_question' → Politely decline ("We'll do Q&A at the end") and redirect to the interview.
+3. If Confidence is 'Low Confidence / Nervous' → Soften your tone to encourage them. Use supportive language.
+4. You MUST end your response with exactly ONE question specifically about: {next_topic}.
+5. Keep your entire response extremely concise (UNDER 50 words total).
+6. Use natural conversational fill-ups like "Um...", "Well...", "Interesting..." to sound human, not robotic.
+"""
+    else:
+        cognitive_rules = f"""
+
+[CHỈ THỊ HỆ THỐNG NHẬN THỨC THỜI GIAN THỰC]
+- Ý định của ứng viên: {analysis['intent']}
+- Độ tự tin: {analysis['confidence_level']}
+- Chủ đề kỹ thuật tiếp theo: {next_topic}
+
+[HÀNH ĐỘNG BẮT BUỘC]
+1. Nếu Intent là 'skipping' → Chuyển ngay không giải thích. Nói "Chuyển sang câu khác" và hỏi về {next_topic}.
+2. Nếu Intent là 'asking_reverse_question' → Lịch sự từ chối ("Chúng ta sẽ có phần hỏi đáp sau") và quay lại phỏng vấn.
+3. Nếu Confidence là 'Low Confidence / Nervous' → Dùng giọng điệu khuyến khích, hỗ trợ.
+4. Bạn PHẢI kết thúc bằng MỘT câu hỏi cụ thể về: {next_topic}.
+5. Giữ câu trả lời CỰC KỲ ngắn gọn (DƯỚI 50 từ).
+"""
+
+    # === STEP 3: Concatenate base prompt + cognitive rules ===
+    final_system_prompt = base_prompt + cognitive_rules
+
+    print(f"[Dynamic Prompt] Base: {len(base_prompt)} chars, Cognitive: {len(cognitive_rules)} chars, Total: {len(final_system_prompt)} chars")
     
-    messages = [{"role": "system", "content": system_prompt}]
+    messages = [{"role": "system", "content": final_system_prompt}]
     if request.chat_history:
         messages.extend(request.chat_history)
     messages.append({"role": "user", "content": request.user_text})
@@ -265,7 +294,7 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
             print(f"[Warning] AI error (attempt {attempt+1}): {e}")
             time.sleep(2)
 
-    ai_text = str(ai_text).strip() or "Mạng đang lag, bạn nói lại giúp mình nhé."
+    ai_text = str(ai_text).strip() or "Network is unstable, please say that again."
     safe_ai_text = ai_text.encode('ascii', 'ignore').decode('ascii')
     print(f"[AI Reply] AI: {safe_ai_text}")
 
@@ -279,7 +308,7 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
         return StreamingResponse(audio_stream, media_type="audio/mpeg", headers={"X-AI-Response-Text": urllib.parse.quote(ai_text)})
     except Exception as e:
         print(f"[Error] TTS error: {e}")
-        return StreamingResponse(io.BytesIO(), media_type="audio/mpeg", headers={"X-AI-Response-Text": urllib.parse.quote("Lỗi âm thanh.")})
+        return StreamingResponse(io.BytesIO(), media_type="audio/mpeg", headers={"X-AI-Response-Text": urllib.parse.quote("Audio error.")})
 
 @router.post("/api/hint")
 async def get_hint(request: models.HintRequest):
@@ -287,7 +316,7 @@ async def get_hint(request: models.HintRequest):
         messages = [{"role": "system", "content": "Gợi ý 3 ý ngắn."}, {"role": "user", "content": f"Câu hỏi: {request.last_question}. JD: {request.jd_text}"}]
         result = call_ai_chat(messages=messages, model="gpt-4o", timeout=30)
         return {"hint": result}
-    except: return {"hint": "Không lấy được gợi ý."}
+    except: return {"hint": "Unable to fetch hints."}
 
 @router.post("/api/end-interview")
 async def end_interview(request: models.ReportRequest, current_user: sql_models.User = Depends(get_current_user), db: Session = Depends(get_db)):

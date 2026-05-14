@@ -32,7 +32,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 const DIFF_STYLE: Record<string, { label: string; cls: string }> = {
   easy: { label: "Easy", cls: "text-emerald-400 bg-emerald-500/15" },
-  medium: { label: "Medium", cls: "text-yellow-400 bg-yellow-500/15" },
+  medium: { label: "TB", cls: "text-yellow-400 bg-yellow-500/15" },
   hard: { label: "Hard", cls: "text-red-400 bg-red-500/15" },
 };
 
@@ -111,7 +111,7 @@ export function QuestionsTab() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-white flex items-center gap-3">
-          <HelpCircle className="text-emerald-400" size={28} /> Manage Questions
+          <HelpCircle className="text-emerald-400" size={28} /> Question Management
         </h1>
         <div className="flex gap-2">
           <button
@@ -180,7 +180,7 @@ export function QuestionsTab() {
                       </span>
                       {q.created_at && (
                         <span className="text-xs text-slate-600">
-                          {new Date(q.created_at).toLocaleDateString("en-US")}
+                          {new Date(q.created_at).toLocaleDateString("vi-VN")}
                         </span>
                       )}
                     </div>

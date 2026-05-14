@@ -24,8 +24,8 @@ export function PromptConfigTab() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Error loading config:", err);
-        toast.error("Unable to load system configuration");
+        console.error("Error fetching configuration:", err);
+        toast.error("Cannot load system configuration");
         setLoading(false);
       });
   }, []);
@@ -46,7 +46,7 @@ export function PromptConfigTab() {
     return (
       <div className="flex justify-center items-center h-64 text-slate-400">
         <Loader2 className="animate-spin mr-3 text-blue-500" size={28} />
-        Loading System Configuration...
+        Loading system configuration...
       </div>
     );
   }
@@ -60,7 +60,7 @@ export function PromptConfigTab() {
             AI Prompt Configuration
           </h2>
           <p className="text-slate-400 mt-2 text-sm font-medium">
-            Customize Prompt Engineering for the AI Interviewer
+            Prompt engineering settings for the AI interviewer
           </p>
         </div>
         <button
@@ -82,17 +82,17 @@ export function PromptConfigTab() {
         <div>
           <label className="flex items-center gap-2 text-lg font-bold text-slate-200 mb-3">
             <Settings2 size={20} className="text-purple-400" />
-            System Prompt (AI Instructions)
+            System Prompt (AI instruction)
           </label>
           <p className="text-xs text-slate-500 mb-4">
-            This text will be concatenated with the Job Position and Interview Mode
-            before being sent to the AI Model (GPT-4o-mini).
+            This text is appended with Job Position and Interview Mode
+            before sending to the AI model (GPT-4o-mini).
           </p>
           <textarea
             value={systemPrompt}
             onChange={(e) => setSystemPrompt(e.target.value)}
             className="w-full h-80 bg-slate-800 text-slate-200 border border-slate-700 rounded-xl p-5 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition-all font-mono text-sm leading-relaxed"
-            placeholder="Enter the base System Prompt for the AI..."
+            placeholder="Enter base AI system prompt..."
           />
         </div>
 
@@ -100,16 +100,15 @@ export function PromptConfigTab() {
         <div className="pt-4 border-t border-slate-800/80">
           <label className="flex items-center justify-between text-lg font-bold text-slate-200 mb-4">
             <div className="flex items-center gap-2">
-              <span className="text-blue-400">🌡️</span> Temperature (Creativity
-              Level)
+              <span className="text-blue-400">🌡️</span> Temperature (Creativity)
             </div>
             <span className="text-purple-400 bg-purple-500/10 px-3 py-1 rounded-lg">
               {temperature.toFixed(1)}
             </span>
           </label>
           <p className="text-xs text-slate-500 mb-6">
-            0.0: Rigid, precise responses | 1.0: Free, creative responses.
-            Recommended level for AI Interviewer is 0.5 - 0.7.
+            0.0: Deterministic, precise responses | 1.0: Creative, diverse
+            responses. Recommended for AI interview: 0.5 - 0.7.
           </p>
           <div className="flex items-center gap-6">
             <span className="text-slate-400 font-bold">0.0</span>

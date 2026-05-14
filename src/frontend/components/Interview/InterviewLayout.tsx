@@ -176,7 +176,7 @@ export function InterviewLayout({
                 <button
                   onClick={() => setHint({ show: false, content: "" })}
                   aria-label="Close hint"
-                  className="absolute top-3 right-3 text-slate-400 hover:text-white transition-colors bg-slate-800/50 rounded-full p-1.5 hover:bg-slate-700/50 z-10"
+                  className="absolute top-3 right-3 text-theme-muted hover:text-theme-text transition-colors bg-theme-surface/50 rounded-full p-1.5 hover:bg-slate-700/50 z-10"
                 >
                   <X size={16} />
                 </button>
@@ -185,7 +185,7 @@ export function InterviewLayout({
                   <Lightbulb size={14} /> AI Hint
                 </div>
 
-                <div className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words font-medium pl-1 overflow-y-auto pr-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-slate-500 transition-colors">
+                <div className="text-sm text-theme-text-secondary leading-relaxed whitespace-pre-wrap break-words font-medium pl-1 overflow-y-auto pr-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-slate-500 transition-colors">
                   {hint.content}
                 </div>
               </div>
@@ -207,7 +207,7 @@ export function InterviewLayout({
           {hint.show && (
             <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:hidden" role="dialog" aria-modal="true" aria-label="AI Hint">
               <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+                className="absolute inset-0 bg-slate-900/45 backdrop-blur-sm"
                 onClick={() => setHint({ show: false, content: "" })}
               />
               <div
@@ -220,7 +220,7 @@ export function InterviewLayout({
                 <button
                   onClick={() => setHint({ show: false, content: "" })}
                   aria-label="Close hint"
-                  className="absolute top-3 right-3 text-slate-400 hover:text-white transition-colors bg-slate-800/50 rounded-full p-1.5 hover:bg-slate-700/50 z-10"
+                  className="absolute top-3 right-3 text-theme-muted hover:text-theme-text transition-colors bg-theme-surface/50 rounded-full p-1.5 hover:bg-slate-700/50 z-10"
                 >
                   <X size={16} />
                 </button>
@@ -229,7 +229,7 @@ export function InterviewLayout({
                   <Lightbulb size={14} /> AI Hint
                 </div>
 
-                <div className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words font-medium pl-1 overflow-y-auto pr-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-slate-500 transition-colors">
+                <div className="text-sm text-theme-text-secondary leading-relaxed whitespace-pre-wrap break-words font-medium pl-1 overflow-y-auto pr-3 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-slate-500 transition-colors">
                   {hint.content}
                 </div>
               </div>

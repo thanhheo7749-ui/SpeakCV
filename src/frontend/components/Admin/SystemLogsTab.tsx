@@ -55,7 +55,7 @@ export function SystemLogsTab() {
             System Logs
           </h2>
           <p className="text-slate-400 mt-2 text-sm font-medium">
-            Full interview history on the SpeakCV system
+            Complete interview history across the SpeakCV system
           </p>
         </div>
       </div>
@@ -67,9 +67,9 @@ export function SystemLogsTab() {
               <tr>
                 <th className="px-6 py-5">User</th>
                 <th className="px-6 py-5">Interview Position</th>
-                <th className="px-6 py-5">Created Date</th>
+                <th className="px-6 py-5">Created At</th>
                 <th className="px-6 py-5">Score</th>
-                <th className="px-6 py-5 text-right">Actions</th>
+                <th className="px-6 py-5 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/50">
@@ -97,7 +97,7 @@ export function SystemLogsTab() {
                     {log.position}
                   </td>
                   <td className="px-6 py-4 text-slate-400 font-medium">
-                    {new Date(log.created_at).toLocaleString("en-US")}
+                    {new Date(log.created_at).toLocaleString("vi-VN")}
                   </td>
                   <td className="px-6 py-4">
                     <span className="font-bold text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full text-xs">
@@ -118,7 +118,7 @@ export function SystemLogsTab() {
               {logs.length === 0 && (
                 <tr>
                   <td colSpan={5} className="text-center py-10 text-slate-500">
-                    No interview history yet.
+                    No interview history found.
                   </td>
                 </tr>
               )}
@@ -134,7 +134,7 @@ export function SystemLogsTab() {
             <div className="p-6 border-b border-slate-800 bg-slate-800/30 flex justify-between items-center">
               <div>
                 <h3 className="text-xl font-bold text-white mb-1">
-                  Chat log: {selectedLog.user_name}
+                  Chat transcript: {selectedLog.user_name}
                 </h3>
                 <p className="text-sm border text-blue-400 border-blue-500/30 bg-blue-500/10 inline-block px-2 py-0.5 rounded-md">
                   Position: {selectedLog.position}
@@ -191,7 +191,7 @@ export function SystemLogsTab() {
                 ))
               ) : (
                 <div className="text-center text-slate-500 py-10">
-                  No chat details found.
+                  Chat transcript details not found.
                 </div>
               )}
             </div>

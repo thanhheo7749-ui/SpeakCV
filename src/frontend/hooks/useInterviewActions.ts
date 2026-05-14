@@ -286,8 +286,20 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
 
   const handleLoadOldInterview = (h: any) => {
     if (!h.details || h.details.length === 0) return;
-    setPendingResumeData(h);
-    toggleModal("resumeConfig", true);
+    setCurrentHistoryId(h.id);
+    setSavedReport({
+      score: h.score,
+      overall_feedback: h.overall_feedback,
+      details: h.details || [],
+      inferred_position: h.position || h.title || "Free",
+    });
+    setReportData({
+      score: h.score,
+      overall_feedback: h.overall_feedback,
+      details: h.details || [],
+      inferred_position: h.position || h.title || "Free",
+    });
+    toggleModal("report", true);
   };
 
   const handleConfirmResume = async (resumeSettings: any) => {

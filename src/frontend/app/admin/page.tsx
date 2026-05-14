@@ -31,13 +31,36 @@ export default function AdminPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
+    const validTabs = new Set([
+      "overview",
+      "users",
+      "logs",
+      "transactions",
+      "config",
+      "templates",
+      "support",
+      "questions",
+    ]);
+
+    const syncTabFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab") || "overview";
+      setActiveTab(validTabs.has(tab) ? tab : "overview");
+    };
+
+    syncTabFromUrl();
+    window.addEventListener("popstate", syncTabFromUrl);
+    return () => window.removeEventListener("popstate", syncTabFromUrl);
+  }, []);
+
+  useEffect(() => {
     getAdminDashboard()
       .then((res) => {
         setData(res);
         setLoading(false);
       })
       .catch(() => {
-        setError("Access Denied! You do not have permission to access the Admin panel.");
+        setError("Access denied! You do not have permission to view the Admin page.");
         setLoading(false);
       });
   }, []);
@@ -58,7 +81,7 @@ export default function AdminPage() {
           onClick={() => router.push("/interview")}
           className="px-8 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold transition-colors"
         >
-          <ArrowLeft size={18} className="inline mr-2" /> Go Back
+          <ArrowLeft size={18} className="inline mr-2" /> Back
         </button>
       </div>
     );

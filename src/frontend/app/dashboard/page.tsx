@@ -94,7 +94,7 @@ export default function DashboardPage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-theme-secondary flex items-center justify-center">
         <Loader2 className="animate-spin text-blue-400" size={40} />
       </div>
     );
@@ -103,21 +103,21 @@ export default function DashboardPage() {
   const scoreColor = (score: number) => {
     if (score >= 8) return "text-emerald-400";
     if (score >= 6) return "text-yellow-400";
-    return "text-red-400";
+    return "text-red-600";
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-200">
+    <div className="min-h-screen bg-theme-secondary text-slate-200">
       {/* Header */}
-      <div className="bg-slate-900/50 border-b border-slate-800/50 backdrop-blur-xl sticky top-0 z-30">
+      <div className="bg-theme-primary/50 border-b border-theme-border/50 backdrop-blur-xl sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <button
             onClick={() => router.push("/interview")}
-            className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors font-bold"
+            className="flex items-center gap-2 text-theme-text-secondary hover:text-theme-text transition-colors font-bold"
           >
-            <ArrowLeft size={18} /> Go Back
+            <ArrowLeft size={18} /> Quay lại
           </button>
-          <h1 className="text-lg font-bold text-white flex items-center gap-2">
+          <h1 className="text-lg font-bold text-theme-text flex items-center gap-2">
             <BarChart3 size={20} className="text-blue-400" /> Dashboard
           </h1>
           <div className="w-20" />
@@ -127,11 +127,11 @@ export default function DashboardPage() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
         {/* Welcome */}
         <div>
-          <h2 className="text-2xl sm:text-3xl font-black text-white">
-            Hi, {user} 👋
+          <h2 className="text-2xl sm:text-3xl font-black text-theme-text">
+            Chào, {user} 👋
           </h2>
-          <p className="text-slate-400 mt-1">
-            Here are your interview practice statistics
+          <p className="text-theme-text-secondary mt-1">
+            Đây là thống kê hành trình luyện phỏng vấn của bạn
           </p>
         </div>
 
@@ -139,27 +139,27 @@ export default function DashboardPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             icon={<Target className="text-blue-400" size={22} />}
-            label="Total Sessions"
+            label="Tổng buổi"
             value={stats?.total_interviews || 0}
             color="blue"
           />
           <StatCard
             icon={<TrendingUp className="text-emerald-400" size={22} />}
-            label="Avg Score"
+            label="Điểm TB"
             value={stats?.avg_score || 0}
             suffix="/10"
             color="emerald"
           />
           <StatCard
             icon={<Trophy className="text-yellow-400" size={22} />}
-            label="Best Score"
+            label="Điểm cao nhất"
             value={stats?.best_score || 0}
             suffix="/10"
             color="yellow"
           />
           <StatCard
             icon={<Flame className="text-orange-400" size={22} />}
-            label="Trend"
+            label="Xu hướng"
             value={`${(stats?.score_trend || 0) > 0 ? "+" : ""}${stats?.score_trend || 0}%`}
             color="orange"
             isText
@@ -168,10 +168,10 @@ export default function DashboardPage() {
 
         {/* Score Chart */}
         {stats && stats.history.length > 0 ? (
-          <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <div className="bg-theme-primary/80 border border-theme-border/60 rounded-2xl p-6">
+            <h3 className="text-lg font-bold text-theme-text mb-4 flex items-center gap-2">
               <TrendingUp size={18} className="text-blue-400" />
-              Score Over Time
+              Biểu đồ Điểm theo Thời gian
             </h3>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -196,8 +196,8 @@ export default function DashboardPage() {
                       borderRadius: "12px",
                       color: "#fff",
                     }}
-                    formatter={(value: any) => [`${value}/10`, "Score"]}
-                    labelFormatter={(label: any) => `Date: ${label}`}
+                    formatter={(value: any) => [`${value}/10`, "Điểm"]}
+                    labelFormatter={(label: any) => `Ngày: ${label}`}
                   />
                   <Line
                     type="monotone"
@@ -212,35 +212,35 @@ export default function DashboardPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-12 text-center">
-            <Award size={48} className="text-slate-600 mx-auto mb-4" />
-            <h3 className="text-lg font-bold text-slate-400">
-              No data yet
+          <div className="bg-theme-primary/80 border border-theme-border/60 rounded-2xl p-12 text-center">
+            <Award size={48} className="text-theme-muted mx-auto mb-4" />
+            <h3 className="text-lg font-bold text-theme-text-secondary">
+              Chưa có dữ liệu
             </h3>
-            <p className="text-slate-500 mt-2">
-              Complete your first interview to see statistics!
+            <p className="text-theme-muted mt-2">
+              Hãy hoàn thành buổi phỏng vấn đầu tiên để xem thống kê!
             </p>
             <button
               onClick={() => router.push("/interview")}
-              className="mt-6 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-colors"
+              className="mt-6 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-theme-text rounded-xl font-bold transition-colors"
             >
-              Start Interview
+              Bắt đầu phỏng vấn
             </button>
           </div>
         )}
 
         {/* Position Stats */}
         {stats && stats.position_stats.length > 0 && (
-          <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <div className="bg-theme-primary/80 border border-theme-border/60 rounded-2xl p-6">
+            <h3 className="text-lg font-bold text-theme-text mb-4 flex items-center gap-2">
               <Award size={18} className="text-purple-400" />
-              Statistics by Position
+              Thống kê theo Vị trí
             </h3>
             <div className="space-y-3">
               {stats.position_stats.map((ps, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between bg-slate-800/50 rounded-xl px-4 py-3 border border-slate-700/30"
+                  className="flex items-center justify-between bg-theme-surface/70 rounded-xl px-4 py-3 border border-theme-border/30"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
@@ -248,13 +248,13 @@ export default function DashboardPage() {
                         {ps.count}
                       </span>
                     </div>
-                    <span className="font-semibold text-white text-sm">
+                    <span className="font-semibold text-theme-text text-sm">
                       {ps.position}
                     </span>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-slate-400 text-xs">
-                      {ps.count} sessions
+                    <span className="text-theme-text-secondary text-xs">
+                      {ps.count} buổi
                     </span>
                     <span
                       className={`font-bold text-sm ${scoreColor(ps.avg_score)}`}
@@ -270,10 +270,10 @@ export default function DashboardPage() {
 
         {/* Recent History */}
         {stats && stats.history.length > 0 && (
-          <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+          <div className="bg-theme-primary/80 border border-theme-border/60 rounded-2xl p-6">
+            <h3 className="text-lg font-bold text-theme-text mb-4 flex items-center gap-2">
               <Clock size={18} className="text-cyan-400" />
-              Recent History
+              Lịch sử Gần đây
             </h3>
             <div className="space-y-2">
               {stats.history
@@ -283,7 +283,7 @@ export default function DashboardPage() {
                 .map((h, i) => (
                   <div
                     key={h.id}
-                    className="flex items-center justify-between bg-slate-800/30 rounded-xl px-4 py-3 border border-slate-700/20 hover:border-slate-600/40 transition-colors"
+                    className="flex items-center justify-between bg-theme-surface/60 rounded-xl px-4 py-3 border border-theme-border/20 hover:border-theme-border transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div
@@ -294,10 +294,10 @@ export default function DashboardPage() {
                         }`}
                       />
                       <div>
-                        <p className="text-sm font-semibold text-white">
+                        <p className="text-sm font-semibold text-theme-text">
                           {h.title}
                         </p>
-                        <p className="text-xs text-slate-500">{h.date}</p>
+                        <p className="text-xs text-theme-muted">{h.date}</p>
                       </div>
                     </div>
                     <span
@@ -331,16 +331,16 @@ function StatCard({
   isText?: boolean;
 }) {
   return (
-    <div className="bg-slate-900/80 border border-slate-800/60 rounded-2xl p-5 hover:border-slate-700/60 transition-colors">
+    <div className="bg-theme-primary/80 border border-theme-border/60 rounded-2xl p-5 hover:border-theme-border/60 transition-colors">
       <div className="flex items-center gap-2 mb-3">{icon}
-        <span className="text-xs font-bold text-slate-500 uppercase">
+        <span className="text-xs font-bold text-theme-muted uppercase">
           {label}
         </span>
       </div>
-      <p className="text-2xl sm:text-3xl font-black text-white">
+      <p className="text-2xl sm:text-3xl font-black text-theme-text">
         {value}
         {suffix && (
-          <span className="text-sm font-normal text-slate-500">{suffix}</span>
+          <span className="text-sm font-normal text-theme-muted">{suffix}</span>
         )}
       </p>
     </div>
