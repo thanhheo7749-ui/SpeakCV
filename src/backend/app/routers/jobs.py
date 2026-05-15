@@ -61,7 +61,7 @@ async def match_jobs(file: UploadFile = File(...)):
         
         content = call_ai_chat(
             messages=messages,
-            model="gpt-4o",
+            model="gpt-4.1",
             temperature=0.2,
             timeout=90
         )

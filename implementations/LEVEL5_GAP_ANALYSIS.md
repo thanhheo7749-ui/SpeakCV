@@ -1,329 +1,369 @@
 # SpeakCV Level 5 Gap Analysis
 
-## 1. Mục tiêu đánh giá
-Tài liệu này đối chiếu trạng thái hiện tại của SpeakCV với tiêu chí Level 5 trong [ideamvp.md](../ideamvp.md):
-- LLM chỉ là một phần của core engine
-- Có grounding / data riêng / explainability
-- Có agentic workflow
-- Có specialized models ngoài LLM
-- Có guardrails, evaluation, realtime, fallback
-- Có yếu tố Korean-specific rõ ràng
+## 1. Mục tiêu của bản đánh giá này
+Tài liệu này không chỉ nhằm chỉ ra SpeakCV còn thiếu gì, mà còn nhằm **định vị lại SpeakCV theo hướng có thể tự tin claim Level 5 trong buổi demo/pitch**, với điều kiện chúng ta xây đúng các bằng chứng cốt lõi.
 
-Kết luận ngắn: SpeakCV hiện đã có nền tảng tốt ở mức **Level 2.5 đến 3** và có vài mầm mống của Level 4, nhưng **chưa đạt Level 5**. Hệ thống hiện vẫn chủ yếu là **prompt-driven LLM application** với một số heuristic module đi kèm, chưa phải hybrid AI architecture hoàn chỉnh.
+Vì vậy, thay vì dùng một tiêu chuẩn quá “hàn lâm” kiểu phải hoàn thiện toàn bộ hệ thống hybrid AI production-scale mới được gọi là Level 5, bản đánh giá này dùng góc nhìn thực tế hơn:
+
+> SpeakCV có thể được trình bày là một hệ thống **Level 5-capable** nếu sản phẩm chứng minh được rằng core AI engine không chỉ dựa vào LLM prompt, mà có thêm các **specialist scoring components**, **explainability rõ ràng**, **kiến trúc orchestration hợp lý**, và **2 proof points chạy thật trong demo**.
+
+Theo framing này, SpeakCV hiện **chưa hoàn chỉnh ở Level 5**, nhưng **đã có nền đủ tốt để phát triển thành một bản demo/pitch đạt chuẩn Level 5 thuyết phục**.
 
 ---
 
-## 2. Bằng chứng hiện trạng trong codebase
-
-### 2.1 Những gì đã có
-1. **LLM integration thực tế**
-   - Provider layer có Gemini primary + OpenAI fallback trong [src/backend/app/ai_service.py](../src/backend/app/ai_service.py).
-   - Nhiều flow AI đã chạy production cho interview, CV review, CV makeover, CV tailor.
-
-2. **Speech pipeline cơ bản**
-   - Audio transcription đang dùng Groq Whisper trong [src/backend/app/routers/interview.py](../src/backend/app/routers/interview.py).
-   - Có kiểm tra chất lượng transcript tiếng Anh bằng heuristic `_english_transcript_is_low_quality`.
-
-3. **Adaptive interview logic bước đầu**
-   - Có `knowledge_graph.py` và `nunchi_analyzer.py` trong [src/backend/core/](../src/backend/core/).
-   - Interview prompt được gắn thêm context động về intent, confidence, next topic trong [src/backend/app/routers/interview.py](../src/backend/app/routers/interview.py).
-
-4. **Guardrails prompt-level cho CV**
-   - Có prompt cấm hallucination, cấm thêm kỹ năng ảo trong [src/backend/app/routers/cv_prompts.py](../src/backend/app/routers/cv_prompts.py).
-   - Có JSON schema-oriented output cho CV makeover/tailor.
-
-5. **Streaming và fallback bước đầu**
-   - CV review dùng streaming response trong [src/backend/app/routers/cv.py](../src/backend/app/routers/cv.py).
-   - AI provider fallback giữa Gemini và OpenAI đã tồn tại trong [src/backend/app/ai_service.py](../src/backend/app/ai_service.py).
-
-### 2.2 Những gì còn mang tính wrapper/prompt-centric
-1. **Business logic AI vẫn chủ yếu nằm trong prompt**
-   - CV review ở [src/backend/app/routers/cv.py](../src/backend/app/routers/cv.py) chỉ lấy text CV + JD rồi gửi thẳng vào LLM để chấm ATS.
-   - End-interview report ở [src/backend/app/routers/interview.py](../src/backend/app/routers/interview.py) vẫn phụ thuộc gần như hoàn toàn vào một prompt rất dài.
-
-2. **Heuristic modules chưa trở thành hybrid pipeline thực sự**
-   - `knowledge_graph.py` là graph tĩnh trong memory, chưa dùng data người dùng, chưa có retrieval, chưa có scoring độc lập đủ mạnh.
-   - `nunchi_analyzer.py` là regex/filler heuristic, chưa phải specialized model.
-
-3. **Chưa có orchestration layer rõ ràng**
-   - Chưa thấy `orchestrator` hay multi-step controller riêng biệt; router đang tự nối các bước với nhau.
-   - Chưa có trace chuẩn cho từng step trong pipeline.
-
----
-
-## 3. Đánh giá theo 10 tiêu chí Level 5 trong ideamvp.md
-
-## 3.1 Không chỉ là wrapper quanh ChatGPT / LLM
-**Trạng thái:** Đạt một phần.
-
-**Điểm có:**
-- Có nhiều flow AI khác nhau, không chỉ một prompt duy nhất.
-- Có module phụ trợ như knowledge graph, transcript quality heuristic, nunchi analysis.
-
-**Thiếu:**
-- Các module phụ trợ chưa đủ mạnh để trở thành core engine độc lập với prompt.
-- Nhiều quyết định chính vẫn do LLM quyết định trực tiếp từ raw input.
-
-**Kết luận:**
-- SpeakCV vượt qua Level 1 rõ ràng.
-- Nhưng vẫn chưa ra khỏi vùng “LLM app with supporting heuristics”.
-
-## 3.2 Có data / knowledge riêng (RAG hoặc KG)
-**Trạng thái:** Chưa đạt.
-
-**Điểm có:**
-- Có `knowledge_graph.py`, nhưng đây là graph kỹ thuật tĩnh cho frontend topics.
-
-**Thiếu:**
-- Chưa có vector DB, retrieval layer, company knowledge corpus, Korean business culture corpus, recruiter memory, JD taxonomy store.
-- Chưa có citation/evidence trả ngược về UI.
-- Chưa có data store cho explainable grounding.
-
-**Kết luận:**
-- Đây là một gap rất lớn vì grounding là điều kiện gần như bắt buộc để lên top-level trong hackathon AI thực dụng.
-
-## 3.3 Có ít nhất 1 specialized model ngoài LLM
-**Trạng thái:** Chưa đạt production-level.
-
-**Điểm có:**
-- Có Whisper transcription API qua Groq trong [interview.py](../src/backend/app/routers/interview.py).
-- Có heuristic transcript quality check.
-
-**Thiếu:**
-- Whisper hiện mới là external ASR service, chưa được đóng gói như một scoring component trong pipeline hybrid.
-- Chưa có prosody model, classifier, ranking model, embedding model domain-specific, hoặc graph scorer độc lập.
-- `nunchi_analyzer.py` chưa phải model học máy.
-
-**Kết luận:**
-- Có tín hiệu multi-model nhưng chưa đạt mức “specialized models are part of core architecture”.
-
-## 3.4 Agentic workflow / multi-step planning
-**Trạng thái:** Có mầm mống, chưa đạt.
-
-**Điểm có:**
-- Interview flow đã có vài bước: transcript -> intent/confidence heuristic -> topic selection -> prompt generation -> LLM reply.
-
-**Thiếu:**
-- Chưa có nhiều agent chuyên trách như Extractor, Verifier, Matcher, Critic.
-- Chưa có planning loop, self-reflection, retry-by-step, critic stage, decision trace.
-- Chưa có persistent task memory cho các agent.
-
-**Kết luận:**
-- Hiện tại là dynamic prompting pipeline, chưa phải agentic orchestration.
-
-## 3.5 Output có explanation rõ ràng
-**Trạng thái:** Đạt một phần.
-
-**Điểm có:**
-- CV review trả markdown có Match Percentage, Missing Keywords, Detailed Feedback.
-- Interview report có `evaluation` và `ideal_answer` trong JSON report.
-
-**Thiếu:**
-- Chưa có evidence-backed explanation.
-- Chưa có citation tới JD spans, CV spans, policy source, company docs.
-- Chưa có reasoning trace tách lớp scoring và lớp explanation.
-
-**Kết luận:**
-- Có “explanation text”, nhưng chưa có “defensible explainability”.
-
-## 3.6 Guardrails / safety
-**Trạng thái:** Trung bình.
-
-**Điểm có:**
-- Guardrails prompt-level cho CV tailoring.
-- Có vài limit cơ bản như guest turn cap trong [interview.py](../src/backend/app/routers/interview.py).
-
-**Thiếu:**
-- Chưa thấy PII redaction pipeline cho CV raw text.
-- Chưa thấy bias detection cho CV ranking/interview scoring.
-- Chưa có policy enforcement layer tách khỏi prompt.
-- Chưa có moderation / safety audit log / confidence-based refusal.
-
-**Kết luận:**
-- Mức guardrails hiện tại chưa đủ để thuyết phục ban giám khảo doanh nghiệp.
-
-## 3.7 Evaluation / benchmark số liệu
-**Trạng thái:** Chưa đạt.
-
-**Điểm có:**
-- Chưa thấy eval suite hay benchmark report trong code đọc được.
-
-**Thiếu:**
-- Không có offline eval set cho CV-JD matching.
-- Không có recruiter-labeled benchmark.
-- Không có transcript quality benchmark.
-- Không có dashboard precision/recall/latency/cost.
-
-**Kết luận:**
-- Đây là gap cực lớn. Nếu không có benchmark, rất khó claim top 5%.
-
-## 3.8 Demo realtime / latency dưới 3s
-**Trạng thái:** Đạt một phần.
-
-**Điểm có:**
-- Có streaming CV review.
-- Interview chat/audio có tính chất thời gian thực.
-
-**Thiếu:**
-- Chưa thấy measurement p50/p95 latency theo route.
-- Chưa thấy optimization layer như caching, batching, async step orchestration, fast-path scoring.
-- Chưa có chứng cứ dưới 3 giây ổn định trên stage.
-
-**Kết luận:**
-- Có realtime feel, nhưng chưa có realtime discipline.
-
-## 3.9 Fallback khi AI fail
-**Trạng thái:** Đạt mức cơ bản.
-
-**Điểm có:**
-- Gemini -> OpenAI fallback trong [ai_service.py](../src/backend/app/ai_service.py).
-- Một vài route có fallback text khi lỗi.
-
-**Thiếu:**
-- Chưa có step-level fallback cho transcript, graph scoring, explanation, report generation.
-- Chưa có degrade modes rõ ràng: no-audio-score mode, no-grounding mode, no-citation mode.
-- Chưa có observability để biết fallback xảy ra bao nhiêu lần.
-
-**Kết luận:**
-- Có nền tảng tốt, nhưng chưa đủ production-grade.
-
-## 3.10 Korean-specific element rõ ràng
-**Trạng thái:** Rất yếu.
-
-**Điểm có:**
-- ideamvp nhấn mạnh South Korean business context, nhưng trong code hiện tại dấu hiệu này chưa rõ.
-
-**Thiếu:**
-- Chưa thấy Korean business culture corpus.
-- Chưa có formality/politeness classifier cho tiếng Hàn/English-to-Korean business adaptation.
-- Chưa có recruiter/company policy grounding cho bối cảnh Hàn.
-- Chưa có scenario đặc thù: Korean HR interview norms, honorific formality, onboarding etiquette, work-culture suggestions.
-
-**Kết luận:**
-- Đây là điểm yếu chiến lược nếu mục tiêu là gây ấn tượng với ban giám khảo doanh nghiệp Hàn.
-
----
-
-## 4. Mapping theo khung 5 level của ideamvp
-
-### Level 1 - AI Wrapper
-SpeakCV **đã vượt qua** mức này.
-
-### Level 2 - AI + Prompt Engineering
-SpeakCV **đạt chắc** mức này.
-- Có prompt tách file cho CV.
-- Có JSON mode.
-- Có multi-step prompting nhẹ.
-
-### Level 3 - AI + RAG / Tool Use
-SpeakCV **mới chạm mép**, chưa đạt đầy đủ.
-- Có tool-like modules, nhưng thiếu retrieval/data moat thật sự.
-- Chưa có RAG/citation.
-
-### Level 4 - Agentic Workflow / Multi-agent
-SpeakCV **có mầm mống** nhưng chưa đủ.
-- Có dynamic prompting + graph-based topic shift.
-- Chưa có multi-agent orchestration, critic loop, memory, planner.
-
-### Level 5 - Specialized Models / Hybrid Architecture
-SpeakCV **chưa đạt**.
-- Chưa có specialized model layer chạy như first-class component.
-- Chưa có eval-driven hybrid pipeline.
-
-**Đánh giá tổng quát:**
-> Nếu demo hiện tại, SpeakCV phù hợp để kể câu chuyện “strong Level 2, early Level 3, experimental Level 4 hints”. Chưa nên tự claim Level 5.
-
----
-
-## 5. Các chi tiết cần cải thiện để tiến gần Level 5
-
-## 5.1 Kiến trúc AI
-1. Tách `router -> orchestrator -> specialist services -> explainer`.
-2. Mỗi route AI cần có `decision_trace_id` và step logs.
-3. Chuyển heuristic modules thành service contracts ổn định.
-
-## 5.2 Grounding / data moat
-1. Thêm RAG cho JD, recruiter rubric, company policy, Korean work-culture docs.
-2. Thêm citation block trong output.
-3. Lưu chunk metadata để explainability có thể truy vết.
-
-## 5.3 Specialized models
-1. Interview Coach:
-   - prosody scorer
-   - transcript confidence scorer
-   - nervousness / fluency classifier
-2. CV Matcher:
-   - skill graph scorer
-   - CV inflation classifier
-   - domain embedding reranker
-
-## 5.4 Agentic workflow
-1. CV flow nên tách thành:
-   - Extractor
-   - Matcher
-   - Verifier
-   - Explainer
-   - Critic
-2. Interview flow nên có:
-   - Listener
-   - Transcript QA
-   - Topic Planner
-   - Response Coach
-   - Evaluator
-
-## 5.5 Explainability
-1. Mọi score nên có `reason` và `evidence`.
-2. Tách `raw score` khỏi `natural-language explanation`.
-3. UI nên hiển thị matched skills, missing prerequisites, inflation signals.
-
-## 5.6 Guardrails
-1. PII redaction trước khi log CV/interview text.
-2. Bias audit cho CV scoring.
-3. Confidence threshold để từ chối hoặc yêu cầu xác nhận transcript.
-4. Structured policy checks ngoài prompt.
-
-## 5.7 Evaluation
-1. Tạo eval set 100-300 CV/JD pairs có nhãn recruiter.
-2. Tạo eval set audio EN/VI nhiều accent.
-3. Log cost, latency, fallback rate.
-4. Có bảng so sánh baseline vs hybrid.
-
-## 5.8 Korean-specific differentiation
-1. Corpus về Korean business etiquette.
-2. Formality / politeness adaptation layer.
-3. Scenario bank theo Korean interview style.
-4. Company-specific onboarding and communication guidance.
-
----
-
-## 6. Ưu tiên nâng cấp theo tác động
-
-### Nhóm A - Phải có để thoát khỏi Level 2/3
-1. Orchestrator layer
-2. RAG + citation
-3. Eval suite
-4. Structured observability
-
-### Nhóm B - Phải có để kể câu chuyện Level 5
-1. Prosody scoring
-2. Skill graph scorer
-3. Inflation classifier
-4. Critic / verifier stage
-
-### Nhóm C - Phần tạo khác biệt trên sân khấu
-1. Korean-specific intelligence
-2. Realtime explainability UI
-3. Admin hybrid metrics dashboard
-
----
-
-## 7. Kết luận cuối
-SpeakCV hiện **không thiếu ý tưởng**, mà thiếu **kiến trúc AI có thể defend được**. Repo đã có nền tốt để nâng cấp: provider abstraction, interview flow, transcription, graph heuristic, prompt guardrails. Tuy nhiên để đạt Level 5 theo chuẩn trong [ideamvp.md](../ideamvp.md), dự án cần chuyển từ:
-
-- **prompt-centric app**
-- sang **hybrid, grounded, observable, benchmarked AI system**
+## 2. Kết luận ngắn gọn
+Nếu đánh giá SpeakCV theo kiểu cũ, câu trả lời sẽ là: “chưa đạt Level 5”.
+
+Nhưng nếu đánh giá theo hướng **dual-proof Level 5** — tức là:
+1. có một kiến trúc Level 5 rõ ràng,
+2. có ít nhất **2 bằng chứng hybrid AI chạy thật**, và
+3. có cách giải thích value proposition đủ mạnh cho audience thực dụng,
+
+thì SpeakCV **hoàn toàn có thể được reposition từ một app Level 2-3 thành một sản phẩm có thể claim hướng Level 5 một cách hợp lý và thuyết phục**.
 
 Nói ngắn gọn:
-- **Đã có nền để pitch là AI product nghiêm túc**
-- **Chưa đủ bằng chứng để pitch là top-5% Level 5 system**
-- **Cần nâng cấp mạnh nhất ở 4 điểm: grounding, specialized models, orchestration, evaluation**
+- **SpeakCV hiện chưa phải Level 5 hoàn chỉnh**
+- nhưng **đã đủ nền để xây một bản Level 5 demo có sức nặng**
+- và mục tiêu nên là: **không cố build mọi thứ**, mà build đúng **2 proof points Level 5** để chống lại cảm giác “LLM wrapper”
+
+---
+
+## 3. Bằng chứng hiện trạng trong codebase
+
+## 3.1 Những gì SpeakCV đã có và đáng tận dụng
+1. **LLM integration thực tế, không phải prototype giả lập**
+   - Provider layer có Gemini primary + OpenAI fallback trong [src/backend/app/ai_service.py](../src/backend/app/ai_service.py).
+   - Nhiều flow AI đã tồn tại: interview, CV review, CV makeover, CV tailor.
+
+2. **Speech pipeline đủ để làm proof point cho Interview Intelligence**
+   - Audio transcription đang dùng Groq Whisper trong [src/backend/app/routers/interview.py](../src/backend/app/routers/interview.py).
+   - Có heuristic kiểm tra transcript quality tiếng Anh.
+   - Đây là nền phù hợp để nâng cấp thành transcript quality + speaking analysis.
+
+3. **Adaptive interview logic bước đầu đã tồn tại**
+   - Có `knowledge_graph.py` và `nunchi_analyzer.py` trong [src/backend/core/](../src/backend/core/).
+   - Prompt interview đã biết inject intent, confidence, next topic trong [src/backend/app/routers/interview.py](../src/backend/app/routers/interview.py).
+   - Điều này rất quan trọng vì nó cho thấy SpeakCV đã đi xa hơn chatbot trả lời tĩnh.
+
+4. **CV flow đã có cấu trúc đủ để nâng cấp thành reasoning pipeline**
+   - Có CV review, CV makeover, CV tailor trong [src/backend/app/routers/cv.py](../src/backend/app/routers/cv.py).
+   - Có prompt guardrails khá tốt trong [src/backend/app/routers/cv_prompts.py](../src/backend/app/routers/cv_prompts.py).
+   - Đây là nền phù hợp để thêm skill graph scoring + inflation-risk detection.
+
+5. **Fallback đã có mầm production thinking**
+   - Có Gemini -> OpenAI fallback.
+   - Đây là điểm nhỏ nhưng rất tốt để kể câu chuyện “operationally believable AI system”.
+
+## 3.2 Điểm yếu hiện tại — nhưng cũng chính là cơ hội để nâng cấp thành Level 5
+1. **Logic AI vẫn còn quá prompt-centric**
+   - Nhiều quyết định quan trọng vẫn nằm trong prompt thay vì nằm ở specialist layers.
+
+2. **Chưa có orchestration layer rõ ràng**
+   - Router đang gánh nhiều logic.
+   - Chưa có `orchestrator` tách riêng để thể hiện hybrid architecture.
+
+3. **Chưa có output signals đủ mạnh để demo “AI có cấu trúc”**
+   - Hiện tại output vẫn thiên về natural-language result.
+   - Chưa có score cards, evidence blocks, confidence indicators đủ rõ.
+
+4. **Chưa có bằng chứng định lượng hoặc benchmark để đóng khung Level 5**
+   - Chưa có eval suite.
+   - Chưa có observability dashboard.
+
+Điểm quan trọng là: **các điểm yếu này không làm SpeakCV mất cơ hội Level 5**. Ngược lại, chúng chỉ ra rất rõ nơi nào cần đầu tư để biến sản phẩm thành một bản demo Level 5 có sức nặng hơn nhiều.
+
+---
+
+## 4. Đánh giá lại SpeakCV theo framing “dual-proof Level 5”
+
+## 4.1 Level 5 ở đây nên được hiểu như thế nào
+Trong bối cảnh hackathon hoặc demo sản phẩm, Level 5 không nhất thiết phải có nghĩa là:
+- train full custom models ở quy mô lớn,
+- multi-agent framework đầy đủ production,
+- hay GNN/SLM chạy ở mức enterprise.
+
+Thay vào đó, SpeakCV có thể được xem là **Level 5-capable** nếu hội đủ 4 điều sau:
+1. **LLM không phải thành phần duy nhất quyết định đầu ra**
+2. **Có specialist AI/scoring components chạy thật**
+3. **Có explainability và signals người xem nhìn thấy được**
+4. **Có kiến trúc đủ rõ để chứng minh đây là hybrid system, không phải wrapper**
+
+Nếu đạt 4 điều này, claim Level 5 sẽ thực tế hơn, trung thực hơn, và cũng thuyết phục hơn với khách mời thực dụng.
+
+---
+
+## 4.2 SpeakCV hiện đang ở đâu theo framing mới
+### SpeakCV đã có nền cho Level 5 ở 3 lớp
+
+#### Lớp 1 — Product foundation
+- Có 2 use cases rất mạnh: **Interview Coach** và **CV Evaluation / Tailoring**
+- Đây là lợi thế lớn vì có thể tạo **2 proof points** khác nhau nhưng bổ trợ nhau
+
+#### Lớp 2 — AI workflow foundation
+- Đã có speech input
+- Đã có adaptive prompting
+- Đã có graph heuristic
+- Đã có guardrail prompt
+- Đã có provider fallback
+
+#### Lớp 3 — Upgrade potential
+- Interview side rất hợp để nâng cấp bằng **transcript quality + prosody scoring**
+- CV side rất hợp để nâng cấp bằng **skill graph scoring + inflation risk detection**
+
+### Kết luận vị trí hiện tại
+SpeakCV hiện **không nên được mô tả là Level 5 hoàn chỉnh**, nhưng **nên được mô tả là một sản phẩm có nền tảng rất phù hợp để xây bản Level 5 demo bằng hai hybrid proof points**.
+
+Đây là sự khác biệt rất quan trọng trong cách viết file này:
+- Không tự phủ nhận sản phẩm
+- Không overclaim rằng mọi thứ đã xong
+- Mà khẳng định rằng **đường đi đến Level 5 là rõ, logic, và buildable**
+
+---
+
+## 5. Hai bằng chứng Level 5 nên được build thật
+
+## 5.1 Proof Point A — Interview Intelligence
+### Điều cần chứng minh
+SpeakCV không chỉ nghe nội dung câu trả lời, mà còn đánh giá **chất lượng phát biểu** và dùng tín hiệu đó để điều chỉnh coaching.
+
+### Những gì hiện tại đã có thể tận dụng
+- Audio transcription
+- Transcript quality heuristic
+- Dynamic prompting
+- Knowledge graph + nunchi analyzer
+
+### Những gì cần thêm để biến thành proof point Level 5 thật sự
+1. **Transcript confidence score**
+2. **Confirmation flow khi transcript yếu**
+3. **Prosody / speaking quality metrics**
+   - pace
+   - pause ratio
+   - filler density
+   - confidence proxy
+4. **Adaptive feedback dựa trên signals đó**
+
+### Vì sao đây là proof point mạnh
+- Dễ thấy trên demo
+- Không cần build model quá nặng vẫn tạo cảm giác hybrid AI rõ ràng
+- Tránh cảm giác “voice chatbot đơn thuần”
+
+### Cách kể trên sân khấu
+> Our interview AI evaluates not only what the user says, but also how clearly and confidently they say it.
+
+Đây là câu rất mạnh vì vừa dễ hiểu, vừa cho thấy có specialist layer ngoài LLM.
+
+---
+
+## 5.2 Proof Point B — CV Reasoning Intelligence
+### Điều cần chứng minh
+SpeakCV không chỉ keyword match CV với JD, mà có reasoning layer để đánh giá mức độ phù hợp và độ tin cậy của CV.
+
+### Những gì hiện tại đã có thể tận dụng
+- CV review
+- CV tailor
+- Prompt guardrails
+- Structured JSON CV outputs
+
+### Những gì cần thêm để biến thành proof point Level 5 thật sự
+1. **Skill graph scoring**
+   - score theo prerequisite path, không chỉ keyword overlap
+2. **Inflation-risk detection**
+   - phát hiện overclaim, mismatch giữa experience và signals trong CV
+3. **Evidence block**
+   - matched skills
+   - missing prerequisites
+   - inflation signals
+4. **LLM explanation layer**
+   - chuyển structured scores thành feedback dễ hiểu
+
+### Vì sao đây là proof point mạnh
+- Tạo khác biệt rõ với ATS checker thông thường
+- Có explainability trực quan
+- Tăng mạnh business value và recruiter-facing credibility
+
+### Cách kể trên sân khấu
+> Our CV engine does not only match keywords. It reasons over skill dependencies and flags potential overstatement risks before generating the final explanation.
+
+Câu này giúp đưa SpeakCV ra khỏi vùng “AI viết CV đẹp”.
+
+---
+
+## 6. Đánh giá lại 10 tiêu chí Level 5 theo hướng thực dụng hơn
+
+## 6.1 Không chỉ là wrapper quanh ChatGPT / LLM
+**Đánh giá cũ:** mới vượt Level 1
+
+**Đánh giá lại:** SpeakCV đã có đủ nền để thoát khỏi framing “wrapper”, nếu hai proof points trên được build thật.
+
+**Lý do:**
+- đã có nhiều workflow AI khác nhau
+- đã có dynamic prompting, graph heuristic, fallback
+- chỉ còn thiếu lớp specialist outputs đủ rõ để người xem “thấy được” đây không phải wrapper
+
+**Kết luận mới:**
+- Hiện tại: gần vùng wrapper nâng cao
+- Sau dual-proof: có thể claim thoát hẳn wrapper framing
+
+## 6.2 Data / knowledge riêng
+**Đánh giá cũ:** chưa đạt
+
+**Đánh giá lại:** vẫn là gap thật, nhưng không cần full RAG production mới có thể pitch tốt.
+
+**Hướng hợp lý hơn:**
+- ngắn hạn: evidence blocks + curated rubric / taxonomy / skill graph
+- trung hạn: RAG + citation
+
+**Kết luận mới:**
+- Đây là gap cần xử lý, nhưng không phải điều làm sập toàn bộ câu chuyện Level 5 nếu ta có dual-proof rõ ràng.
+
+## 6.3 Specialized model ngoài LLM
+**Đánh giá cũ:** chưa đạt production-level
+
+**Đánh giá lại:** đây là tiêu chí quyết định nhất, và cũng là tiêu chí SpeakCV có khả năng đạt nhanh nhất.
+
+**Cách đạt:**
+- Interview side: transcript quality + prosody scoring
+- CV side: skill graph scorer + inflation detector
+
+**Kết luận mới:**
+- SpeakCV chưa đạt tiêu chí này hôm nay
+- nhưng đây là tiêu chí có thể biến từ đỏ sang xanh nhanh nhất nếu build đúng
+
+## 6.4 Agentic workflow / multi-step planning
+**Đánh giá cũ:** có mầm mống, chưa đạt
+
+**Đánh giá lại:** đúng, nhưng trong ngắn hạn không cần cố xây “multi-agent platform” quá lớn.
+
+**Hướng hợp lý:**
+- dùng `orchestrator` + multi-stage pipeline
+- gọi là hybrid staged reasoning thay vì cố khoe agent framework
+
+**Kết luận mới:**
+- Agentic behavior nên được hiểu theo nghĩa practical orchestration, không nhất thiết phải framework-heavy.
+
+## 6.5 Explainability
+**Đánh giá cũ:** mới có explanation text, chưa có defensible explainability
+
+**Đánh giá lại:** rất đúng, nhưng đây cũng là cơ hội lớn nhất để tăng sức thuyết phục.
+
+**Cần chuyển từ:**
+- prose output
+
+**sang:**
+- score + evidence + explanation
+
+**Kết luận mới:**
+- Đây là một trong những nâng cấp đáng làm nhất vì vừa giúp pitch, vừa giúp UX.
+
+## 6.6 Guardrails / safety
+**Đánh giá cũ:** trung bình
+
+**Đánh giá lại:** vẫn đúng, nhưng không nên để phần này làm narrative trở nên quá nặng.
+
+**Hướng dùng trong pitch:**
+- nhấn nhẹ vào confidence check, fallback, anti-hallucination guardrails
+- không cần biến safety thành trọng tâm lớn nhất của demo
+
+## 6.7 Evaluation / benchmark
+**Đánh giá cũ:** thiếu lớn
+
+**Đánh giá lại:** đúng, nhưng có thể chia 2 lớp:
+1. **demo-grade measurement**: latency, fallback, score visibility
+2. **full eval suite**: recruiter-labeled benchmark
+
+**Kết luận mới:**
+- Để pitch tốt, chỉ cần có một số metric đủ cụ thể trước
+- Không nhất thiết phải có full benchmark học thuật ngay lập tức
+
+## 6.8 Realtime / latency
+**Đánh giá cũ:** mới có realtime feel
+
+**Đánh giá lại:** đúng, và đây là phần nên coi là “presentation quality booster”, không phải trụ cột chính của Level 5 claim.
+
+## 6.9 Fallback
+**Đánh giá cũ:** đạt mức cơ bản
+
+**Đánh giá lại:** đây là điểm rất nên giữ lại trong narrative vì nó giúp hệ thống trông đáng tin hơn.
+
+## 6.10 Korean-specific element
+**Đánh giá cũ:** rất yếu
+
+**Đánh giá lại:** đúng nếu hiểu theo nghĩa Korea-specific features.
+
+Nhưng nếu mục tiêu là **thuyết phục người Hàn** chứ không phải “biến thành sản phẩm Hàn hóa”, thì điều quan trọng hơn là:
+- professionalism
+- explainability
+- practical usefulness
+- consistent structure
+- non-magical AI framing
+
+**Kết luận mới:**
+- Không cần biến Korean-specific thành core pillar.
+- Nên biến nó thành **presentation-quality layer** và **optional enhancement layer**.
+
+---
+
+## 7. Đánh giá lại định vị tổng thể của SpeakCV
+SpeakCV nên được định vị là:
+
+> A hybrid AI decision-support system for interview preparation and CV evaluation.
+
+Đây là định vị tốt hơn nhiều so với:
+- AI interviewer thuần túy
+- CV optimization tool thuần túy
+- hay một chatbot nghề nghiệp chung chung
+
+Lý do là vì định vị này cho phép SpeakCV:
+1. kể câu chuyện business rõ ràng
+2. kể câu chuyện AI đủ mạnh
+3. justify việc có nhiều specialist layers
+4. justify explainability, scoring, fallback, metrics
+
+---
+
+## 8. Những gì cần chỉnh ngay trong roadmap để hỗ trợ claim Level 5
+
+## 8.1 Điều nên ưu tiên số 1
+Không phải build thật nhiều feature, mà là build **hai proof points nhìn thấy được ngay**.
+
+### Ưu tiên build đầu tiên
+1. **Interview proof**
+   - transcript confidence
+   - prosody score
+   - visible signal cards
+   - adaptive response behavior
+
+2. **CV proof**
+   - skill graph score
+   - inflation-risk summary
+   - evidence block
+   - explanation from structured signals
+
+## 8.2 Điều nên ưu tiên số 2
+**Orchestrator layer** để biến câu chuyện kỹ thuật thành believable architecture.
+
+## 8.3 Điều nên ưu tiên số 3
+**Metrics / observability nhẹ** để có vài con số nói chuyện trên sân khấu.
+
+---
+
+## 9. Kết luận cuối cùng
+Bản cũ của file này đúng ở chỗ: SpeakCV hiện chưa hoàn chỉnh ở Level 5.
+
+Nhưng nếu giữ nguyên framing cũ, file này sẽ khiến người đọc có cảm giác sản phẩm còn quá xa Level 5, trong khi thực tế không hẳn như vậy.
+
+Framing hợp lý hơn là:
+
+> SpeakCV hiện chưa phải một Level 5 system hoàn chỉnh, nhưng đã có nền rất tốt để trở thành một **Level 5-capable hybrid AI demo** nếu chúng ta triển khai đúng hai proof points: **Interview Intelligence** và **CV Reasoning Intelligence**.
+
+Đây là kết luận nên dùng vì nó vừa:
+- trung thực
+- tích cực
+- có hướng đi rõ
+- phù hợp với pitch/demo
+- và quan trọng nhất: cho phép chúng ta **claim Level 5 bằng bằng chứng nhìn thấy được**, thay vì chỉ bằng tham vọng kiến trúc.
+
+Nói ngắn gọn:
+- **SpeakCV chưa hoàn chỉnh Level 5**
+- **nhưng hoàn toàn có thể được trình bày như một Level 5-capable system**
+- **nếu build đúng hai hybrid proof points và cho người xem thấy chúng hoạt động thật**

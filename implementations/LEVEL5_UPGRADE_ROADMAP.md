@@ -1,324 +1,335 @@
 # SpeakCV Level 5 Upgrade Roadmap
 
-## 1. Mục tiêu roadmap
-Roadmap này biến các gap trong [LEVEL5_GAP_ANALYSIS.md](./LEVEL5_GAP_ANALYSIS.md) thành kế hoạch nâng cấp thực tế để SpeakCV tiến gần Level 5 trong [ideamvp.md](../ideamvp.md).
+## 1. Mục tiêu của roadmap này
+Roadmap này không chỉ liệt kê các hạng mục kỹ thuật cần làm, mà còn nhằm biến SpeakCV thành một sản phẩm **có thể claim Level 5 một cách thuyết phục** trong demo/pitch.
 
-Mục tiêu không phải thêm AI cho có, mà là xây dựng một **core AI engine** có thể:
-- explain được
-- ground được
-- đo được
-- fallback được
-- và khác biệt với app chỉ gọi LLM API
+Mục tiêu ở đây không phải là cố build một hệ thống AI quá lớn trong thời gian ngắn, mà là:
+1. tạo ra một **kiến trúc Level 5 đủ rõ**,
+2. build **2 proof points hybrid AI chạy thật**,
+3. làm cho audience có thể **nhìn thấy ngay** sự khác biệt giữa SpeakCV và một app chỉ gọi LLM API.
 
----
-
-## 2. North-star architecture
-
-## 2.1 Đích kiến trúc
-Cho cả Interview Coach và CV Matcher, kiến trúc đích nên là:
-
-`Client -> API Route -> AI Orchestrator -> Specialist Services -> LLM Explainer -> Response + Evidence + Metrics`
-
-### Specialist services cần có
-1. **Transcript Quality Service**
-   - chấm chất lượng transcript
-   - quyết định có cần confirm lại không
-
-2. **Prosody Service**
-   - pace, pause ratio, filler density, confidence proxy
-
-3. **Skill Graph Service**
-   - tính match không chỉ theo keyword mà theo prerequisite path
-
-4. **Inflation Classifier**
-   - phát hiện tín hiệu CV overclaim / phóng đại
-
-5. **Retrieval Service**
-   - lấy evidence từ JD corpus, recruiter rubric, Korean business knowledge, company docs
-
-6. **Critic / Verifier Service**
-   - kiểm tra output trước khi trả về
-
-### Vai trò của LLM trong kiến trúc mới
-LLM không còn là nơi gánh toàn bộ logic. LLM nên làm 3 việc chính:
-1. extract có cấu trúc
-2. explain kết quả
-3. generate output thân thiện với user
+Roadmap này vì vậy ưu tiên mạnh vào:
+- visible proof
+- explainability
+- structured signals
+- orchestration rõ ràng
+- presentation-ready output
 
 ---
 
-## 3. Lộ trình triển khai theo giai đoạn
+## 2. North-star direction
+SpeakCV nên được phát triển và trình bày như:
 
-## Phase 0 - Chuẩn hóa nền tảng hiện tại
-**Mục tiêu:** dọn đường để hybrid hóa mà không phá UX hiện có.
+> A hybrid AI decision-support system for interview preparation and CV evaluation.
+
+Điều này có nghĩa là:
+- LLM vẫn rất quan trọng
+- nhưng LLM không được là nơi duy nhất quyết định đầu ra
+- hệ thống phải có thêm specialist scoring layers
+- output phải có evidence, sub-scores, hoặc quality indicators đủ rõ
+
+Roadmap không theo hướng “thêm AI cho có”, mà theo hướng:
+- biến các workflow hiện tại thành **hybrid workflows có thể defend được**
+- để khi demo, người xem thấy rõ đây là một hệ thống có cấu trúc
+
+---
+
+## 3. Trọng tâm chiến lược: Dual-Proof Level 5
+Roadmap này xoay quanh hai bằng chứng phải build thật.
+
+## 3.1 Proof Point A — Interview Intelligence
+### Điều cần chứng minh
+SpeakCV không chỉ hiểu **what the user says**, mà còn đánh giá được **how the user says it**.
+
+### Kết quả người xem phải thấy được
+1. transcript confidence
+2. speaking quality signals
+3. phản hồi hoặc coaching thay đổi theo tín hiệu đó
+
+### Tác động chiến lược
+Proof point này giúp SpeakCV thoát khỏi hình ảnh “voice chatbot” và tiến gần hơn tới một interview coach có specialist AI layers.
+
+## 3.2 Proof Point B — CV Reasoning Intelligence
+### Điều cần chứng minh
+SpeakCV không chỉ keyword match CV với JD, mà có một reasoning/scoring layer đủ rõ để đánh giá mức độ phù hợp và độ tin cậy của CV.
+
+### Kết quả người xem phải thấy được
+1. graph-informed score hoặc structured skill score
+2. missing prerequisite skills
+3. inflation-risk signal hoặc summary
+4. final explanation sinh ra từ các signals trên
+
+### Tác động chiến lược
+Proof point này giúp SpeakCV thoát khỏi hình ảnh “CV checker dùng LLM” và trở thành một decision-support engine đáng tin hơn.
+
+---
+
+## 4. Kiến trúc đích
+Kiến trúc cần tiến hóa từ:
+
+`Route -> Prompt -> LLM -> UI`
+
+to:
+
+`Route -> Orchestrator -> Specialist Scoring / Retrieval -> LLM Explainer -> Evidence + Metrics -> UI`
+
+## 4.1 Vai trò từng lớp
+1. **Route layer**
+   - giữ API ổn định
+   - nhận request từ frontend
+
+2. **Orchestrator layer**
+   - quyết định pipeline nào chạy
+   - gom signals từ các specialist modules
+   - quản lý fallback
+   - tạo response cuối cùng có cấu trúc
+
+3. **Specialist scoring layer**
+   - transcript quality
+   - prosody scoring
+   - skill graph scoring
+   - inflation-risk scoring
+
+4. **LLM explainer layer**
+   - biến các signals có cấu trúc thành giải thích tự nhiên
+   - không nên là nơi duy nhất quyết định result
+
+5. **Evidence and metrics layer**
+   - expose score blocks
+   - attach evidence
+   - ghi latency / fallback / step success
+
+### Tại sao kiến trúc này là bắt buộc
+Nếu không có lớp orchestrator và specialist signals, mọi nâng cấp sau cùng vẫn sẽ bị nhìn như prompt engineering nâng cao. Kiến trúc mới chính là thứ biến câu chuyện Level 5 từ “ý tưởng” thành “hệ thống”.
+
+---
+
+## 5. Lộ trình triển khai theo giai đoạn
+
+## Phase 0 — Chuẩn hóa nền tảng để hỗ trợ claim Level 5
+**Mục tiêu:** tạo xương sống kỹ thuật để 2 proof points có chỗ gắn vào.
 
 ### Việc cần làm
-1. Tạo `orchestrator` riêng cho interview và CV routes.
-2. Chuẩn hóa AI response schema:
+1. Tạo `orchestrator` cho interview và CV flows.
+2. Chuẩn hóa response schema:
    - `content`
    - `analysis`
    - `evidence`
    - `usage`
    - `trace_id`
 3. Tách logging AI thành event chuẩn.
-4. Đo latency và fallback rate hiện tại để có baseline.
-
-### Kết quả mong muốn
-- Có “xương sống” để thêm nhiều model/service mà không nhét hết vào router.
-
-### Vì sao ưu tiên
-- Nếu không làm bước này, mọi nâng cấp sau sẽ chỉ làm code phức tạp hơn chứ không tạo ra kiến trúc Level 5 thật.
-
----
-
-## Phase 1 - Từ prompt app thành grounded system
-**Mục tiêu:** đưa SpeakCV từ Level 2/3 lên Level 3 rõ ràng.
-
-### 1.1 Xây RAG / grounding layer
-#### Nguồn dữ liệu nên có
-- Job descriptions đã chuẩn hóa
-- recruiter scoring rubrics
-- taxonomy kỹ năng
-- Korean work-culture handbook
-- company-specific onboarding/interview notes nếu có
-
-### 1.2 Cần bổ sung kỹ thuật
-- vector store hoặc retrieval index
-- chunking + metadata
-- citation object trong response
-- retrieval logs
-
-### 1.3 Ứng dụng vào từng flow
-#### CV Matcher
-- retrieve skill taxonomy, prerequisite concepts, recruiter rubric
-- trả lại missing skills + evidence spans
-
-#### Interview Coach
-- retrieve role rubric, question bank, Korean interview etiquette snippets
-- dùng grounding để chọn câu hỏi và feedback
+4. Định nghĩa nơi chứa specialist outputs.
 
 ### Definition of done
-- Output có `evidence[]`
-- UI hiển thị nguồn giải thích
-- Demo được “AI nói gì cũng chỉ ra là dựa vào đâu”
+- Router không còn ôm toàn bộ logic AI
+- Response shape đủ chỗ để hiển thị signals trong UI
+- Có cấu trúc đủ rõ để kể kiến trúc trên slide
+
+### Vì sao phase này quan trọng
+Không có phase này thì các proof points sau dễ bị gắn chắp vá, khiến demo vẫn trông như nhiều prompt được chồng lên nhau.
 
 ---
 
-## Phase 2 - Thêm specialized models có tác dụng thật
-**Mục tiêu:** bắt đầu đạt dấu hiệu Level 5.
+## Phase 1 — Build Proof Point A: Interview Intelligence
+**Mục tiêu:** tạo ra một bằng chứng Level 5 nhìn thấy được ngay trong luồng interview.
 
-## 2.1 Interview Coach hybrid
-### Model/service 1: Transcript Quality
-- Input: transcript, lang, audio metadata
-- Output:
-  - confidence score
-  - low-quality flags
-  - needs_confirmation
+### 1.1 Thành phần cần build
+1. **Transcript quality scoring**
+   - input: transcript, lang, audio metadata
+   - output: confidence score, low-quality flags, needs_confirmation
 
-### Model/service 2: Prosody Scoring
-- Output:
-  - pace_wpm
-  - pause_ratio
-  - filler_rate
-  - confidence_score
+2. **Transcript confirmation flow**
+   - nếu confidence thấp, cho user sửa transcript trước khi tiếp tục
 
-### Giá trị demo
-- Không chỉ nghe nội dung, mà còn chấm cách nói.
-- Đây là yếu tố rất thuyết phục cho interview coach.
+3. **Prosody scoring**
+   - pace
+   - pause ratio
+   - filler density
+   - confidence proxy
 
-## 2.2 CV Matcher hybrid
-### Model/service 1: Skill Graph Scorer
-- dùng graph/taxonomy để score prerequisite-aware
-- ví dụ candidate có FastAPI nhưng thiếu System Design thì score không thể bị inflate quá mức
+4. **Adaptive coaching response**
+   - dùng signals trên để điều chỉnh coaching hoặc phản hồi
 
-### Model/service 2: CV Inflation Classifier
-- phát hiện mô tả quá senior, mismatch giữa years/scope/tools
-- output tín hiệu giải thích được
+### 1.2 UI output nên có
+- transcript confidence card
+- speaking quality cards
+- visible “AI noticed this signal” behavior
 
-### Giá trị demo
-- Đây là phần chuyển SpeakCV từ “ATS keyword checker” sang “AI reasoning layer có structure”.
+### 1.3 Giá trị pitch
+Bạn có thể nói:
+> Our interview AI does not only analyze content. It also checks speaking quality and uses those signals to guide coaching behavior.
 
 ### Definition of done
-- Có ít nhất 2 specialist services nằm trong pipeline chính
-- Output hiển thị score thành phần, không chỉ final prose
+- Có transcript confidence chạy thật
+- Có ít nhất một speaking-signal block chạy thật
+- Có hành vi phản hồi thay đổi theo signals
+- Audience có thể hiểu proof point này trong vài giây
 
 ---
 
-## Phase 3 - Agentic workflow thật sự
-**Mục tiêu:** vượt khỏi dynamic prompting, tiến tới Level 4+ rõ ràng.
+## Phase 2 — Build Proof Point B: CV Reasoning Intelligence
+**Mục tiêu:** tạo ra bằng chứng Level 5 thứ hai trong luồng CV.
 
-## 3.1 CV Matcher multi-stage
-Pipeline đề xuất:
-1. **Extractor**: trích skill, project, years, signals từ CV/JD
-2. **Matcher**: score semantic + graph
-3. **Verifier**: tìm chỗ thiếu bằng chứng hoặc overclaim
-4. **Explainer**: sinh giải thích dễ đọc
-5. **Critic**: kiểm tra contradiction trước khi trả về
+### 2.1 Thành phần cần build
+1. **Skill graph scoring**
+   - score theo prerequisite relationships
+   - không chỉ keyword overlap
 
-## 3.2 Interview Coach multi-stage
-Pipeline đề xuất:
-1. **Listener**: lấy transcript + quality
-2. **Behavior Analyzer**: intent/confidence/nervousness
-3. **Topic Planner**: chọn topic tiếp theo từ graph/rubric
-4. **Coach Generator**: sinh câu hỏi/feedback
-5. **Reviewer**: kiểm tra policy, language, clarity
+2. **Inflation-risk detection**
+   - phát hiện mismatch giữa role claim, years, scope, tools, evidence density
 
-## 3.3 Điều cần có để gọi là agentic thật
-- step-specific logs
-- retry ở từng bước
-- decision trace
-- verifier/critic stage hoạt động độc lập với generator
+3. **Evidence block**
+   - matched skills
+   - missing prerequisites
+   - inflation signals
+
+4. **Explanation layer**
+   - dùng LLM để giải thích từ structured signals
+
+### 2.2 UI output nên có
+- graph-informed score
+- missing skill / prerequisite list
+- inflation-risk label hoặc summary
+- explanation gắn với signals
+
+### 2.3 Giá trị pitch
+Bạn có thể nói:
+> Our CV engine does not only match keywords. It reasons over skill dependencies and signals possible overstatement risk before producing the final explanation.
 
 ### Definition of done
-- Có trace của từng bước trong một turn
-- Có ít nhất 1 critic/verifier step có thể chặn hoặc sửa output
+- Có ít nhất một graph-based score chạy thật
+- Có inflation-risk summary chạy thật
+- Có evidence block đủ rõ trên UI hoặc response
+- Người xem nhìn ra khác biệt so với ATS checker thông thường
 
 ---
 
-## Phase 4 - Evaluation, benchmark, defendability
-**Mục tiêu:** có số liệu để thuyết phục ban giám khảo.
+## Phase 3 — Explainability and presentation layer
+**Mục tiêu:** biến 2 proof points thành thứ dễ nhìn, dễ hiểu, dễ thuyết phục trên sân khấu.
 
-## 4.1 Eval cho CV Matcher
-Tạo bộ 100-300 cặp CV/JD có nhãn recruiter:
-- suitable / borderline / unsuitable
-- matched skills
-- missing prerequisites
-- inflation risk
+### Việc cần làm
+1. Tạo signal cards hoặc score blocks cho interview flow.
+2. Tạo evidence block cho CV flow.
+3. Tách `raw signal` khỏi `natural-language explanation`.
+4. Chuẩn hóa wording để output nghe chuyên nghiệp, không gimmicky.
 
-### Metric nên báo cáo
-- precision@k
-- ranking agreement với recruiter
-- hallucination rate
-- explanation usefulness score
-
-## 4.2 Eval cho Interview Coach
-Tạo bộ audio/text eval:
-- EN/VI accents khác nhau
-- nervous vs confident
-- skip vs answer vs reverse question
-
-### Metric nên báo cáo
-- transcript capture quality
-- confidence detection accuracy
-- topic routing correctness
-- human rating cho feedback usefulness
-
-## 4.3 Observability dashboard
-Cần có:
-- provider mix
-- latency p50/p95
-- fallback rate
-- step error rate
-- cost/session
-- cache hit rate nếu có caching
+### Vì sao phase này quan trọng
+Nhiều hệ thống có kỹ thuật tốt nhưng demo không thuyết phục vì audience không “thấy” được AI layer. Phase này biến kỹ thuật thành thứ có thể kể được.
 
 ### Definition of done
-- Có bảng before/after so với baseline prompt-only
-- Có biểu đồ để đưa thẳng lên slide demo
+- Có UI hoặc output format giúp audience hiểu proof points ngay
+- Mỗi proof point có thể giải thích bằng 1-2 câu rất ngắn
 
 ---
 
-## Phase 5 - Korean-specific differentiation
-**Mục tiêu:** biến SpeakCV thành sản phẩm có câu chuyện riêng với doanh nghiệp Hàn.
+## Phase 4 — Lightweight evaluation and credibility layer
+**Mục tiêu:** có vài con số và operational signals để hệ thống trông đáng tin hơn.
 
-## 5.1 Dữ liệu cần bổ sung
-- Korean business etiquette corpus
-- interview etiquette by seniority
-- honorific/formality examples
-- onboarding communication norms
+### Việc cần làm
+1. Log:
+   - latency
+   - fallback rate
+   - step success/failure
+   - score visibility
+2. Chuẩn bị một bộ demo-grade test cases:
+   - interview: audio tốt / audio xấu / trả lời run / trả lời tự tin
+   - CV: CV tốt / CV thiếu prerequisite / CV có tín hiệu overclaim
+3. Nếu kịp, làm admin/demo metrics view đơn giản.
 
-## 5.2 Khả năng nên thêm
-1. formality adaptation
-2. Korea-specific feedback for answer tone
-3. company-culture-aware guidance
-4. explainability có trích nguồn Korean norms
+### Vì sao phase này quan trọng
+Khách mời thực dụng thường bị thuyết phục mạnh hơn khi bạn có thể nói:
+- hệ thống fallback ra sao
+- tại sao score này xuất hiện
+- latency có được kiểm soát không
 
-## 5.3 Giá trị sân khấu
-Đây là phần làm judge cảm thấy sản phẩm không phải generic AI coach, mà là product hiểu ngữ cảnh target market.
-
----
-
-## 6. Quick wins nên làm ngay
-
-## Quick win 1 - AI Orchestrator
-- tạo layer trung gian giữa router và AI services
-- tác động lớn nhất lên kiến trúc
-
-## Quick win 2 - Transcript confirmation
-- nếu transcript confidence thấp thì cho user sửa trước khi generate feedback
-- vừa tăng chất lượng vừa là demo dễ thấy
-
-## Quick win 3 - Skill graph scoring v1
-- chưa cần GNN
-- chỉ cần graph-based weighted scoring có explanation
-
-## Quick win 4 - Evidence block cho CV review
-- trả matched keywords, missing skills, source span
-- tăng explainability ngay cả khi chưa có full RAG
-
-## Quick win 5 - AI metrics admin tab
-- hiển thị latency, provider, fallback, error rate
-- giúp sản phẩm trông production-grade hơn nhiều
+### Definition of done
+- Có ít nhất vài metric có thể nhắc trong pitch
+- Có test cases rõ để diễn demo an toàn hơn
 
 ---
 
-## 7. Thứ tự ưu tiên khuyến nghị
+## Phase 5 — Optional Korean-compatible enhancements
+**Mục tiêu:** tăng mức phù hợp với audience người Hàn mà không biến dự án thành “Korea gimmick”.
 
-### Ưu tiên 1 - Bắt buộc
-1. orchestrator
-2. response schema chuẩn
-3. observability + metrics
-4. eval baseline
+### Nên thêm nếu còn thời gian
+1. professionalism presets cho interview tone
+2. formal / supportive / direct response modes
+3. curated workplace communication snippets
+4. future-ready section cho company-specific culture knowledge
 
-### Ưu tiên 2 - Tăng chất lượng lõi
-1. transcript quality
-2. prosody scoring
-3. skill graph scorer
-4. citation/evidence layer
+### Không nên làm
+1. claim hiểu sâu văn hóa Hàn khi chưa build thật
+2. biến Korean-specificity thành trọng tâm lớn hơn core AI proof
+3. nhồi quá nhiều yếu tố local nếu không phục vụ demo value
 
-### Ưu tiên 3 - Tăng khác biệt
-1. inflation classifier
-2. critic/verifier stage
-3. Korean-specific retrieval/policies
+### Cách dùng đúng
+Korean compatibility nên đóng vai trò:
+- trust layer
+- polish layer
+- presentation-quality layer
 
-### Ưu tiên 4 - Tối ưu trình diễn và scale
-1. caching
-2. async heavy scoring
-3. dashboard đẹp cho admin/demo
+chứ không nên là trụ cột duy nhất của câu chuyện sản phẩm.
 
 ---
 
-## 8. Kế hoạch pitch theo từng mốc nâng cấp
+## 6. Thứ tự ưu tiên thực tế
 
-### Sau Phase 1
-Có thể pitch:
-> "Our AI is grounded on recruiter rules and domain knowledge, not pure prompting."
+### Ưu tiên 1 — Bắt buộc phải có
+1. orchestrator layer
+2. interview proof point
+3. CV proof point
 
-### Sau Phase 2
-Có thể pitch:
-> "We combine LLM reasoning with specialist scoring models for transcript quality, prosody, and skill-graph matching."
+### Ưu tiên 2 — Làm cho proof points nhìn thấy được
+1. signal cards
+2. evidence block
+3. structured response shape
 
-### Sau Phase 3-4
-Có thể pitch:
-> "SpeakCV is an agentic hybrid AI system with evidence-backed evaluation, fallback, and measurable quality gains over prompt-only baselines."
+### Ưu tiên 3 — Tăng độ tin cậy
+1. fallback visibility
+2. latency logging
+3. demo-grade metrics
 
-### Sau Phase 5
-Có thể pitch:
-> "SpeakCV is optimized for Korean hiring and onboarding contexts, not just general interview practice."
+### Ưu tiên 4 — Tăng độ phù hợp với audience
+1. polished wording
+2. professional interaction style
+3. optional Korean-compatible additions
 
 ---
 
-## 9. Kết luận cuối
-Nếu chỉ tinh chỉnh prompt thêm nữa, SpeakCV sẽ mạnh hơn nhưng vẫn bị nhìn như một LLM wrapper cao cấp. Để thật sự tiến lên Level 5, dự án cần đầu tư vào bốn trụ cột:
+## 7. Cách kể roadmap này trong buổi pitch
+Roadmap không nên được kể theo kiểu:
+- chúng tôi sẽ thêm rất nhiều AI module
+- chúng tôi sẽ build một hệ multi-agent lớn
 
-1. **Grounding**
-2. **Specialized models**
-3. **Agentic orchestration**
-4. **Evaluation + observability**
+Roadmap nên được kể theo kiểu:
+1. **Today:** SpeakCV already supports interview and CV workflows.
+2. **Next:** we are transforming both into hybrid AI workflows with visible specialist scoring.
+3. **Proof:** we show two working Level 5 proof points, not just architecture slides.
+4. **Scale path:** from these proof points, we can grow toward deeper grounding, evaluation, and richer orchestration.
 
-Thứ tự hành động tốt nhất là:
-- **chuẩn hóa kiến trúc trước**
-- **thêm grounding và scoring services sau**
-- **cuối cùng mới tối ưu hóa câu chuyện Level 5 để demo và pitch**
+Cách kể này giúp audience tin rằng:
+- sản phẩm không viển vông
+- roadmap không quá rộng
+- đội ngũ hiểu rõ thứ gì cần build trước
 
-Nói ngắn gọn: SpeakCV đang ở vị trí rất tốt để nâng cấp, nhưng muốn được đánh giá cao theo chuẩn Level 5 thì phải chuyển từ “AI trả lời hay” sang “AI có hệ thống, có bằng chứng, có số liệu, và có chuyên môn hóa”.
+---
+
+## 8. Kết luận cuối
+Roadmap tốt nhất cho SpeakCV không phải là cố gắng build toàn bộ giấc mơ Level 5 ngay lập tức.
+
+Roadmap tốt nhất là:
+1. **xây kiến trúc đủ rõ**
+2. **build 2 proof points hybrid AI chạy thật**
+3. **làm cho chúng nhìn thấy được trong demo**
+4. **dùng chúng để justify claim Level 5-capable system**
+
+Nếu làm đúng theo hướng này, SpeakCV sẽ:
+- thoát khỏi framing “LLM wrapper”
+- có 2 bằng chứng kỹ thuật rất dễ kể
+- phù hợp với audience thực dụng
+- và có một câu chuyện Level 5 vừa mạnh vừa trung thực
+
+Nói ngắn gọn:
+- **đừng cố build mọi thứ**
+- **hãy build đúng 2 bằng chứng nhìn thấy được**
+- rồi dùng chúng để biến toàn bộ sản phẩm thành một câu chuyện Level 5 có sức nặng

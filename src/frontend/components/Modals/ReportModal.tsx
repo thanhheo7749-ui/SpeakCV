@@ -205,6 +205,17 @@ export default function ReportModal({
     : report.details?.questions || [];
   const dimensionScores = report.dimension_scores || report.details?.dimension_scores || [];
   const learningPlan = report.learning_plan || report.details?.learning_plan || {};
+  const finalScores = report.final_scores || {
+    correctness: null,
+    depth: null,
+    communication: null,
+    topic_relevance: null,
+  };
+  const topSkillsToImprove = Array.isArray(report.top_skills_to_improve)
+    ? report.top_skills_to_improve.slice(0, 3)
+    : [];
+  const strongTopics = Array.isArray(report.strong_topics) ? report.strong_topics : [];
+  const weakTopics = Array.isArray(report.weak_topics) ? report.weak_topics : [];
 
   const getScoreColor = (score: number) => {
     if (score >= 8) return "text-emerald-400 border-emerald-400";
@@ -270,6 +281,51 @@ export default function ReportModal({
             </div>
           </div>
 
+          {/* FINAL SCORES */}
+          {Object.values(finalScores).some((score) => score !== null && score !== undefined) && (
+            <div className="mb-10">
+              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <BarChart3 className="text-violet-400" size={22} /> Final 1-5 Scores
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {Object.entries(finalScores).map(([label, score]) => {
+                  const displayScore = typeof score === "number" || typeof score === "string" ? score : "—";
+
+                  return (
+                    <div
+                      key={label}
+                      className="rounded-2xl border border-slate-700 bg-slate-800/40 p-4 text-center"
+                    >
+                      <p className="text-xs uppercase text-slate-500">{label.replace(/_/g, " ")}</p>
+                      <p className="mt-2 text-3xl font-black text-white">{displayScore}</p>
+                      <p className="text-xs text-slate-500">/5</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* TOP SKILLS TO IMPROVE */}
+          {topSkillsToImprove.length > 0 && (
+            <div className="mb-10">
+              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-slate-800 pb-3">
+                <Brain className="text-pink-400" size={22} /> Top 3 Skills to Improve
+              </h3>
+              <div className="grid gap-3">
+                {topSkillsToImprove.map((skill: string, index: number) => (
+                  <div
+                    key={`${skill}-${index}`}
+                    className="rounded-2xl border border-pink-500/20 bg-pink-500/5 p-4 text-slate-200"
+                  >
+                    <span className="mr-2 font-bold text-pink-400">{index + 1}.</span>
+                    {skill}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* DIMENSION SCORES */}
           {dimensionScores && dimensionScores.length > 0 && (
             <div className="mb-10">
@@ -334,6 +390,75 @@ export default function ReportModal({
                       <span>{tip}</span>
                     </div>
                   ))}
+                </div>
+              )}
+              {(weakTopics.length > 0 || strongTopics.length > 0) && (
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {weakTopics.length > 0 && (
+                    <div className="bg-red-500/5 border border-red-500/20 p-5 rounded-2xl">
+                      <p className="text-xs font-bold text-red-400 uppercase mb-3">Weak Topics</p>
+                      <div className="flex flex-wrap gap-2">
+                        {weakTopics.map((topic: string, i: number) => (
+                          <span
+                            key={i}
+                            className="text-xs bg-red-500/10 text-red-300 px-3 py-1 rounded-full border border-red-500/20"
+                          >
+                            {topic}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {strongTopics.length > 0 && (
+                    <div className="bg-emerald-500/5 border border-emerald-500/20 p-5 rounded-2xl">
+                      <p className="text-xs font-bold text-emerald-400 uppercase mb-3">Strong Topics</p>
+                      <div className="flex flex-wrap gap-2">
+                        {strongTopics.map((topic: string, i: number) => (
+                          <span
+                            key={i}
+                            className="text-xs bg-emerald-500/10 text-emerald-300 px-3 py-1 rounded-full border border-emerald-500/20"
+                          >
+                            {topic}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {(weakTopics.length > 0 || strongTopics.length > 0) && !learningPlan && (
+            <div className="mb-10 grid grid-cols-1 md:grid-cols-2 gap-4">
+              {weakTopics.length > 0 && (
+                <div className="bg-red-500/5 border border-red-500/20 p-5 rounded-2xl">
+                  <p className="text-xs font-bold text-red-400 uppercase mb-3">Weak Topics</p>
+                  <div className="flex flex-wrap gap-2">
+                    {weakTopics.map((topic: string, i: number) => (
+                      <span
+                        key={i}
+                        className="text-xs bg-red-500/10 text-red-300 px-3 py-1 rounded-full border border-red-500/20"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {strongTopics.length > 0 && (
+                <div className="bg-emerald-500/5 border border-emerald-500/20 p-5 rounded-2xl">
+                  <p className="text-xs font-bold text-emerald-400 uppercase mb-3">Strong Topics</p>
+                  <div className="flex flex-wrap gap-2">
+                    {strongTopics.map((topic: string, i: number) => (
+                      <span
+                        key={i}
+                        className="text-xs bg-emerald-500/10 text-emerald-300 px-3 py-1 rounded-full border border-emerald-500/20"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

@@ -43,7 +43,7 @@ services:
     container_name: speakcv_db
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: "thanhhoang@123"
+      MYSQL_ROOT_PASSWORD: "123"
       MYSQL_DATABASE: "speakcv"
     volumes:
       - db_data:/var/lib/mysql

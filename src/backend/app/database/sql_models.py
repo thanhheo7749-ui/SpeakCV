@@ -33,6 +33,8 @@ class UserProfile(Base):
     summary = Column(Text, nullable=True)
     skills = Column(Text, nullable=True)
     avatar = Column(Text, nullable=True)
+    master_cv_text = Column(Text, nullable=True)
+    master_cv_structured = Column(JSON, nullable=True)
 
 # 3. Experience table
 class Experience(Base):
@@ -138,4 +140,90 @@ class CompanyQuestion(Base):
     difficulty = Column(String(50), default="medium")  # easy, medium, hard
     submitted_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     is_approved = Column(Boolean, default=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# 12. AI Brain versions
+class AIBrainVersion(Base):
+    __tablename__ = "ai_brain_versions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    version = Column(String(100), unique=True, index=True)
+    name = Column(String(255), default="speakcv-interviewer-brain")
+    status = Column(String(20), default="draft")  # draft | active | archived
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+
+# 13. AI Brain nodes
+class AIBrainNode(Base):
+    __tablename__ = "ai_brain_nodes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    version_id = Column(Integer, ForeignKey("ai_brain_versions.id"), index=True)
+    node_key = Column(String(150), index=True)
+    node_type = Column(String(50), index=True)
+    label = Column(String(255))
+    content = Column(Text)
+    tags = Column(JSON, default=[])
+    weight = Column(Float, default=0.7)
+    active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# 14. AI Brain edges
+class AIBrainEdge(Base):
+    __tablename__ = "ai_brain_edges"
+
+    id = Column(Integer, primary_key=True, index=True)
+    version_id = Column(Integer, ForeignKey("ai_brain_versions.id"), index=True)
+    edge_key = Column(String(150), index=True)
+    source_node_key = Column(String(150), index=True)
+    target_node_key = Column(String(150), index=True)
+    edge_type = Column(String(50), index=True)
+    weight = Column(Float, default=0.7)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# 15. AI Brain ingestion jobs
+class AIBrainIngestionJob(Base):
+    __tablename__ = "ai_brain_ingestion_jobs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    job_key = Column(String(120), unique=True, index=True)
+    version_id = Column(Integer, ForeignKey("ai_brain_versions.id"), index=True)
+    source_filename = Column(String(255))
+    source_type = Column(String(20))  # txt | md | docx
+    raw_text = Column(Text)
+    status = Column(String(30), default="uploaded")  # uploaded | parsing | ready_for_review | applied | rejected
+    summary = Column(JSON, default={})
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# 16. AI Brain ingestion candidates
+class AIBrainIngestionCandidate(Base):
+    __tablename__ = "ai_brain_ingestion_candidates"
+
+    id = Column(Integer, primary_key=True, index=True)
+    job_id = Column(Integer, ForeignKey("ai_brain_ingestion_jobs.id"), index=True)
+    candidate_kind = Column(String(10), index=True)  # node | edge
+    payload = Column(JSON)
+    confidence = Column(Float, default=0.0)
+    accepted = Column(Boolean, default=False)
+    rejected = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+# 17. AI Brain ingestion files
+class AIBrainIngestionFile(Base):
+    __tablename__ = "ai_brain_ingestion_files"
+
+    id = Column(Integer, primary_key=True, index=True)
+    file_key = Column(String(120), unique=True, index=True)
+    filename = Column(String(255))
+    content_type = Column(String(120))
+    raw_text = Column(Text)
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())

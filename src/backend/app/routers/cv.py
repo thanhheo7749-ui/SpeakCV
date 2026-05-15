@@ -12,6 +12,7 @@ from fastapi.responses import StreamingResponse
 
 from .. import models
 from ..ai_service import call_ai_chat, call_ai_chat_stream
+from ..services.interview_context import analyze_interview_context
 from .cv_prompts import CV_JSON_SYSTEM_PROMPT, CV_INDUSTRY_TONES, CV_TAILOR_SYSTEM_PROMPT
 
 router = APIRouter()
@@ -74,6 +75,29 @@ def parse_and_validate_cv(raw_text: str) -> dict:
     return validated.model_dump()
 
 
+@router.post("/api/cv/parse-master-cv")
+async def parse_master_cv_route(request: models.CVParseMasterCVRequest):
+    try:
+        cv_data = parse_and_validate_cv(request.raw_text)
+        return {"cv_data": cv_data}
+    except (json.JSONDecodeError, Exception) as parse_err:
+        print(f"⚠️ JSON parse/validation error: {parse_err}")
+        raise HTTPException(status_code=400, detail="CV JSON không hợp lệ. Vui lòng thử lại.")
+
+
+@router.post("/api/cv/interview-context", response_model=models.InterviewContextResponse)
+async def analyze_interview_context_route(request: models.InterviewContextRequest):
+    return {
+        "interview_context": analyze_interview_context(request.cv_text, request.jd_text),
+    }
+
+
+@router.post("/api/cv/extract-text")
+async def extract_cv_text(file: UploadFile = File(...)):
+    extracted_text = await extract_text_from_cv(file)
+    return {"extracted_text": extracted_text}
+
+
 # ──────────────────────────────────────────────
 # Routes — CV Generation (HTML)
 # ──────────────────────────────────────────────
@@ -86,7 +110,7 @@ async def generate_cv(request: models.CVGenRequest):
         system_prompt = f"Viết CV HTML cho {request.position} tại {request.company}. {request.style_instruction}"
         messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": request.user_info}]
         
-        result = call_ai_chat(messages=messages, model="gpt-4o", timeout=120)
+        result = call_ai_chat(messages=messages, model="gpt-4.1", timeout=120)
         
         print("✅ CV generated successfully!")
         return {"content": result.replace("```html","").replace("```","")}
@@ -121,7 +145,7 @@ async def review_cv(file: UploadFile = File(...), jd_text: str = Form("Không c�
 
         print("✅ Starting CV Review stream!")
         return StreamingResponse(
-            call_ai_chat_stream(messages=messages, model="gpt-4o", timeout=90),
+            call_ai_chat_stream(messages=messages, model="gpt-4.1", timeout=90),
             media_type="text/event-stream"
         )
             
@@ -154,7 +178,7 @@ async def upload_makeover_cv(file: UploadFile = File(...), industry: str = Form(
 
         result = call_ai_chat(
             messages=messages,
-            model="gpt-4o",
+            model="gpt-4.1",
             temperature=0.5,
             response_format={"type": "json_object"},
             timeout=120
@@ -203,7 +227,7 @@ async def tailor_cv(request: models.CVTailorRequest):
         
         result = call_ai_chat(
             messages=messages,
-            model="gpt-4o",
+            model="gpt-4.1",
             temperature=0.3,
             response_format={"type": "json_object"},
             timeout=120
