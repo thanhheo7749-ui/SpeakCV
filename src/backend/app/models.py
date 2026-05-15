@@ -18,6 +18,8 @@ class ProfileUpdate(BaseModel):
     summary: Optional[str] = None
     skills: Optional[str] = None
     avatar: Optional[str] = None
+    master_cv_text: Optional[str] = None
+    master_cv_structured: Optional[dict[str, Any]] = None
 
 class ExperienceCreate(BaseModel):
     company_name: str
@@ -44,13 +46,16 @@ class ChatRequest(BaseModel):
     mode: str = "general"
     chat_history: list = []
     interview_context: Optional[dict[str, Any]] = None
+    target_topics: List[str] = Field(default_factory=list)
     audio_meta: Optional[dict[str, Any]] = None
     current_topic: Optional[str] = None
     low_latency: bool = True
+    trace_id: Optional[str] = None
 
 class HintRequest(BaseModel):
     last_question: str
     jd_text: str = ""
+    lang: str = "vi"
 
 class ReportRequest(BaseModel):
     history: str
@@ -76,6 +81,9 @@ class CVRewriteRequest(BaseModel):
 class CVTailorRequest(BaseModel):
     master_cv_json: dict
     jd_text: str
+
+class CVParseMasterCVRequest(BaseModel):
+    raw_text: str
 
 class InterviewContextRequest(BaseModel):
     cv_text: str
@@ -2492,6 +2500,7 @@ class ApiBasicLogResponse(BaseModel):
 class HintRequest(BaseModel):
     last_question: str
     jd_text: str = ""
+    lang: str = "vi"
 
 class ReportRequest(BaseModel):
     history: str
@@ -2517,6 +2526,9 @@ class CVRewriteRequest(BaseModel):
 class CVTailorRequest(BaseModel):
     master_cv_json: dict
     jd_text: str
+
+class CVParseMasterCVRequest(BaseModel):
+    raw_text: str
 
 class InterviewContextRequest(BaseModel):
     cv_text: str

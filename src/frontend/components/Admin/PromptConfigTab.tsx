@@ -86,7 +86,7 @@ export function PromptConfigTab() {
           </label>
           <p className="text-xs text-slate-500 mb-4">
             This text is appended with Job Position and Interview Mode
-            before sending to the AI model (GPT-4o-mini).
+            before sending to the AI model (GPT-4.1-mini).
           </p>
           <textarea
             value={systemPrompt}

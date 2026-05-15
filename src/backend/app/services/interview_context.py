@@ -18,6 +18,8 @@ class InterviewContextResult(TypedDict):
     highlighted_strengths: list[str]
     skill_gaps: list[str]
     target_topics: list[str]
+    priority_topics: list[str]
+    question_plan_seed: dict[str, str | list[str]]
 
 
 
@@ -73,12 +75,20 @@ def build_interview_context(cv_skills: list[str], jd_skills: list[str]) -> Inter
     highlighted_strengths = [cv_map[key] for key in matched_keys[:3]]
     skill_gaps = [jd_map[key] for key in missing_keys]
     target_topics = skill_gaps[:3] if skill_gaps else highlighted_strengths[:3]
+    priority_topics = skill_gaps[:3] if skill_gaps else highlighted_strengths[:3]
+    question_plan_seed = {
+        "starter_topic": priority_topics[0] if priority_topics else "General Technical Fit",
+        "strength_topics": highlighted_strengths,
+        "gap_topics": skill_gaps,
+    }
 
     return {
         "match_score": round(len(matched_keys) / max(len(jd_map), 1), 2),
         "highlighted_strengths": highlighted_strengths,
         "skill_gaps": skill_gaps,
         "target_topics": target_topics,
+        "priority_topics": priority_topics,
+        "question_plan_seed": question_plan_seed,
     }
 
 

@@ -33,6 +33,8 @@ class UserProfile(Base):
     summary = Column(Text, nullable=True)
     skills = Column(Text, nullable=True)
     avatar = Column(Text, nullable=True)
+    master_cv_text = Column(Text, nullable=True)
+    master_cv_structured = Column(JSON, nullable=True)
 
 # 3. Experience table
 class Experience(Base):

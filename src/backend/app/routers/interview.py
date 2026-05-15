@@ -30,6 +30,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../'))
 from core.knowledge_graph import get_next_topic
 from core.nunchi_analyzer import analyze_candidate_response
 from ..services.turn_evaluator import build_turn_analysis, resolve_turn_target_topic
+from ..services.question_planner import plan_next_question
+from ..services.interview_report_builder import build_structured_report
 
 load_dotenv() 
 
@@ -318,12 +320,31 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
     print(f"[Knowledge Graph] Current: {current_topic}, Passed: {candidate_passed}, Next: {next_topic}")
 
     turn_scores = analysis["turn_evaluation"]
+    interview_context = request.interview_context or {}
+    planner_seed = interview_context.get("question_plan_seed", {})
+    planner_decision = plan_next_question(
+        planner_seed={
+            "priority_topics": planner_seed.get("gap_topics")
+            or interview_context.get("priority_topics", [])
+            or target_topics,
+        },
+        planner_state={},
+        previous_turn={"turn_evaluation": turn_scores},
+        transcript=transcript_analysis,
+    )
+    planned_topic = planner_decision["next_topic"]
+
     structured_analysis = analysis
     structured_analysis["turn_target_topic"] = turn_target_topic
     structured_analysis["turn_evaluation_ready"] = True
     structured_analysis["correctness"] = turn_scores["correctness"]
     structured_analysis["depth"] = turn_scores["depth"]
     structured_analysis["communication"] = turn_scores["communication"]
+    structured_analysis["planner_decision"] = planner_decision
+    structured_analysis["why_selected"] = planner_decision["why_selected"]
+    structured_analysis["topic_state"] = planner_decision["topic_state"]
+    structured_analysis["next_topic"] = planned_topic
+    structured_analysis["live_cues"] = analysis.get("live_cues", [])
     analysis = structured_analysis
 
     if analysis.get("prompt_hint"):
@@ -388,13 +409,13 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
 [REAL-TIME COGNITIVE SYSTEM DIRECTIVES]
 - Candidate's Intent: {analysis['intent']}
 - Candidate's Confidence: {analysis['confidence_level']}
-- Next Technical Topic to Evaluate: {next_topic}
+- Next Technical Topic to Evaluate: {planned_topic}
 
 [STRICT ACTIONS TO FOLLOW]
-1. If Intent is 'skipping' → Move on instantly without explaining the answer. Say "Let's move on" and ask about {next_topic}.
+1. If Intent is 'skipping' → Move on instantly without explaining the answer. Say "Let's move on" and ask about {planned_topic}.
 2. If Intent is 'asking_reverse_question' → Politely decline ("We'll do Q&A at the end") and redirect to the interview.
 3. If Confidence is 'Low Confidence / Nervous' → Soften your tone to encourage them. Use supportive language.
-4. You MUST end your response with exactly ONE question specifically about: {next_topic}.
+4. You MUST end your response with exactly ONE question specifically about: {planned_topic}.
 5. Keep your entire response extremely concise (UNDER 50 words total).
 6. Use natural conversational fill-ups like "Um...", "Well...", "Interesting..." to sound human, not robotic.
 """
@@ -407,10 +428,10 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
 - Chủ đề kỹ thuật tiếp theo: {next_topic}
 
 [HÀNH ĐỘNG BẮT BUỘC]
-1. Nếu Intent là 'skipping' → Chuyển ngay không giải thích. Nói "Chuyển sang câu khác" và hỏi về {next_topic}.
+1. Nếu Intent là 'skipping' → Chuyển ngay không giải thích. Nói "Chuyển sang câu khác" và hỏi về {planned_topic}.
 2. Nếu Intent là 'asking_reverse_question' → Lịch sự từ chối ("Chúng ta sẽ có phần hỏi đáp sau") và quay lại phỏng vấn.
 3. Nếu Confidence là 'Low Confidence / Nervous' → Dùng giọng điệu khuyến khích, hỗ trợ.
-4. Bạn PHẢI kết thúc bằng MỘT câu hỏi cụ thể về: {next_topic}.
+4. Bạn PHẢI kết thúc bằng MỘT câu hỏi cụ thể về: {planned_topic}.
 5. Giữ câu trả lời CỰC KỲ ngắn gọn (DƯỚI 50 từ).
 """
 
@@ -453,7 +474,7 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
             print(f"[*] Calling AI (attempt {attempt + 1})...")
             llm_result = call_ai_chat_with_meta(
                 messages=messages,
-                model="gpt-4o-mini",
+                model="gpt-4.1-mini",
                 temperature=temperature,
                 max_tokens=250,
                 timeout=90,
@@ -523,8 +544,15 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
 @router.post("/api/hint")
 async def get_hint(request: models.HintRequest):
     try:
-        messages = [{"role": "system", "content": "Gợi ý 3 ý ngắn."}, {"role": "user", "content": f"Câu hỏi: {request.last_question}. JD: {request.jd_text}"}]
-        result = call_ai_chat(messages=messages, model="gpt-4o", timeout=30)
+        is_en = (request.lang or "").strip().lower().startswith("en")
+        if is_en:
+            system_content = "Give 3 short bullet-point hints to help the candidate answer the interview question. Respond in English only."
+            user_content = f"Question: {request.last_question}. JD: {request.jd_text}"
+        else:
+            system_content = "Gợi ý 3 ý ngắn."
+            user_content = f"Câu hỏi: {request.last_question}. JD: {request.jd_text}"
+        messages = [{"role": "system", "content": system_content}, {"role": "user", "content": user_content}]
+        result = call_ai_chat(messages=messages, model="gpt-4.1", timeout=30)
         return {"hint": result}
     except: return {"hint": "Unable to fetch hints."}
 
@@ -565,7 +593,7 @@ async def end_interview(request: models.ReportRequest, current_user: sql_models.
 
         raw_content = call_ai_chat(
             messages=messages,
-            model="gpt-4o-mini",
+            model="gpt-4.1-mini",
             temperature=0.2,
             max_tokens=4000,
             response_format={"type": "json_object"},
@@ -577,6 +605,23 @@ async def end_interview(request: models.ReportRequest, current_user: sql_models.
             score = report_data.get("score", 0)
             overall_feedback = report_data.get("overall_feedback", "")
             details = report_data.get("details", [])
+
+            turn_records = [
+                {
+                    "topic": item.get("question", "General Technical Fit"),
+                    "correctness": 0.5,
+                    "depth": 0.5,
+                    "communication": 0.5,
+                    "topic_relevance": 0.5,
+                    "candidate_answer": item.get("candidate_answer", ""),
+                }
+                for item in details
+            ]
+            structured_report = build_structured_report(turn_records)
+            report_data["final_scores"] = structured_report["final_scores"]
+            report_data["top_skills_to_improve"] = structured_report["top_skills_to_improve"]
+            report_data["strong_topics"] = structured_report["strong_topics"]
+            report_data["weak_topics"] = structured_report["weak_topics"]
 
             inferred_position = report_data.get("inferred_position", "").strip()
 

@@ -23,12 +23,21 @@ export const chatWithAI = async (
   mode: string,
   chatHistory: any[],
   signal: AbortSignal,
-  lang: string = "vi"
+  lang: string = "vi",
+  interviewContext: Record<string, unknown> | null = null,
 ) => {
   const res = await fetch(`${API_URL}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_text: text, jd_text: jd, voice_id: voice, lang, mode: mode, chat_history: chatHistory }),
+    body: JSON.stringify({
+      user_text: text,
+      jd_text: jd,
+      voice_id: voice,
+      lang,
+      mode,
+      chat_history: chatHistory,
+      interview_context: interviewContext,
+    }),
     signal: signal
   });
   if (!res.ok) throw new Error("API Error");
@@ -69,11 +78,11 @@ export const endInterview = async (
 };
 
 // --- GET HINT ---
-export const getHint = async (lastQuestion: string, jdText: string) => {
+export const getHint = async (lastQuestion: string, jdText: string, lang: string = "vi") => {
   const res = await apiRequest(`${API_URL}/hint`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ last_question: lastQuestion, jd_text: jdText }),
+    body: JSON.stringify({ last_question: lastQuestion, jd_text: jdText, lang }),
   });
   return res.json();
 };
@@ -180,6 +189,37 @@ export const updateProfileInfo = async (data: any) => {
         body: JSON.stringify(data)
     });
     if (!res.ok) throw new Error("Failed to update profile");
+    return res.json();
+};
+
+export const extractCVText = async (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await fetch(`${API_URL}/cv/extract-text`, {
+        method: "POST",
+        body: formData,
+    });
+
+    if (!res.ok) throw new Error("Failed to extract CV text");
+    return res.json();
+};
+
+export const buildInterviewContext = async (cvText: string, jdText: string) => {
+    const res = await apiRequest(`${API_URL}/cv/interview-context`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cv_text: cvText, jd_text: jdText }),
+    });
+    return res.json();
+};
+
+export const parseMasterCV = async (cvText: string) => {
+    const res = await apiRequest(`${API_URL}/cv/parse-master-cv`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cv_text: cvText }),
+    });
     return res.json();
 };
 

@@ -16,6 +16,8 @@ import { ChatBox } from "@/components/Interview/ChatBox";
 import { SetupForm } from "@/components/Interview/SetupForm";
 import { TimerDisplay } from "@/components/Interview/TimerDisplay";
 import { InlineCameraWidget } from "@/components/Interview/InlineCameraWidget";
+import { PlannerSignals } from "@/components/Interview/PlannerSignals";
+import type { InterviewAnalysis } from "@/hooks/useChat";
 
 interface InterviewLayoutProps {
   config: any;
@@ -32,6 +34,9 @@ interface InterviewLayoutProps {
   setIsSidebarOpen: (v: boolean) => void;
   questionCount: number;
   timeLeft: number;
+  analysis?: InterviewAnalysis | null;
+  masterCvAvailable: boolean;
+  masterCvStatus: string;
   // Actions
   onMicClick: () => void;
   onHintClick: () => void;
@@ -61,6 +66,9 @@ export function InterviewLayout({
   setIsSidebarOpen,
   questionCount,
   timeLeft,
+  analysis,
+  masterCvAvailable,
+  masterCvStatus,
   onMicClick,
   onHintClick,
   onSend,
@@ -142,6 +150,8 @@ export function InterviewLayout({
           config={config}
           setConfig={setConfig}
           onStart={startTimedInterview}
+          masterCvAvailable={masterCvAvailable}
+          masterCvStatus={masterCvStatus}
         />
       ) : (
         <>
@@ -191,6 +201,13 @@ export function InterviewLayout({
               </div>
             )}
           </div>
+
+          <PlannerSignals
+            currentFocus={analysis?.next_topic}
+            whySelected={analysis?.why_selected}
+            nextSkill={analysis?.planner_decision?.next_topic || analysis?.next_topic}
+            liveCues={analysis?.live_cues || []}
+          />
 
           <ChatBox
             userText={userText}

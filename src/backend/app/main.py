@@ -13,15 +13,37 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
+from pathlib import Path
+from sqlalchemy import inspect, text
 
 from .routers import profile, auth, cv, admin, interview, support, payment, jobs, stats, questions
 from .database import sql_models          
 from .database.database import engine, SessionLocal
 from .auth.security import get_password_hash
 
-load_dotenv()
+# Load root project .env first, then local .env overrides
+_root_env = Path(__file__).resolve().parents[3] / ".env"
+load_dotenv(_root_env)
+load_dotenv(override=True)  # local src/backend/.env overrides
 
 sql_models.Base.metadata.create_all(bind=engine)
+
+
+def ensure_profile_master_cv_column():
+    inspector = inspect(engine)
+    columns = {column["name"] for column in inspector.get_columns("user_profiles")}
+
+    with engine.begin() as connection:
+        if "master_cv_text" not in columns:
+            connection.execute(text("ALTER TABLE user_profiles ADD COLUMN master_cv_text TEXT NULL"))
+            print("[MIGRATE] Added user_profiles.master_cv_text column")
+        if "master_cv_structured" not in columns:
+            connection.execute(text("ALTER TABLE user_profiles ADD COLUMN master_cv_structured JSON NULL"))
+            print("[MIGRATE] Added user_profiles.master_cv_structured column")
+
+        if "master_cv_text" not in columns or "master_cv_structured" not in columns:
+            return
+
 
 def seed_admin():
     """Create admin account if it doesn't exist, or reset password + role if it does."""
@@ -62,6 +84,7 @@ def seed_admin():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    ensure_profile_master_cv_column()
     seed_admin()
     yield
 

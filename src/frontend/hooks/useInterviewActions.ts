@@ -292,12 +292,20 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
       overall_feedback: h.overall_feedback,
       details: h.details || [],
       inferred_position: h.position || h.title || "Free",
+      final_scores: h.final_scores,
+      top_skills_to_improve: h.top_skills_to_improve,
+      strong_topics: h.strong_topics,
+      weak_topics: h.weak_topics,
     });
     setReportData({
       score: h.score,
       overall_feedback: h.overall_feedback,
       details: h.details || [],
       inferred_position: h.position || h.title || "Free",
+      final_scores: h.final_scores,
+      top_skills_to_improve: h.top_skills_to_improve,
+      strong_topics: h.strong_topics,
+      weak_topics: h.weak_topics,
     });
     toggleModal("report", true);
   };
@@ -340,6 +348,10 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
       overall_feedback: h.overall_feedback,
       details: h.details || [],
       inferred_position: h.position || "Free",
+      final_scores: h.final_scores,
+      top_skills_to_improve: h.top_skills_to_improve,
+      strong_topics: h.strong_topics,
+      weak_topics: h.weak_topics,
     });
 
     if (resumeSettings.interviewType === "timed") {
@@ -384,7 +396,8 @@ export function useInterviewActions(params: UseInterviewActionsParams) {
   const handleHintClick = async () => {
     setHint({ show: true, content: "Thinking..." });
     try {
-      const d = await getHint(aiText, config.jd);
+      const lang = config.voice?.startsWith("en-") ? "en" : "vi";
+      const d = await getHint(aiText, config.jd, lang);
       setHint({ show: true, content: d.hint });
     } catch (error) {
       setHint({ show: true, content: "Could not get hint." });

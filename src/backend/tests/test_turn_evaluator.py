@@ -97,7 +97,14 @@ def test_build_turn_analysis_keeps_existing_analysis_fields_without_mutating_inp
     assert result["intent"] == "answering"
     assert result["confidence_level"] == "Confident"
     assert result["filler_count"] == 0
-    assert set(result["turn_evaluation"].keys()) == {"correctness", "depth", "communication"}
+    assert set(result["turn_evaluation"]) >= {
+        "correctness",
+        "depth",
+        "communication",
+        "topic_relevance",
+    }
+    assert "live_cues" in result
+    assert isinstance(result["live_cues"], list)
 
 
 def test_build_turn_analysis_returns_structured_data_only_for_empty_answer():
@@ -107,13 +114,14 @@ def test_build_turn_analysis_returns_structured_data_only_for_empty_answer():
         {"intent": "answering", "confidence_level": "Confident"},
     )
 
-    assert set(result.keys()) == {"intent", "confidence_level", "turn_evaluation", "prompt_hint"}
-    assert result["turn_evaluation"] == {
-        "correctness": 0.0,
-        "depth": 0.0,
-        "communication": 0.0,
-    }
+    assert {"intent", "confidence_level", "turn_evaluation", "prompt_hint"} <= set(result)
+    assert result["turn_evaluation"]["correctness"] == 0.0
+    assert result["turn_evaluation"]["depth"] == 0.0
+    assert result["turn_evaluation"]["communication"] == 0.0
+    assert result["turn_evaluation"]["topic_relevance"] == 0.0
     assert result["prompt_hint"] == PROMPT_HINT
+    assert "live_cues" in result
+    assert isinstance(result["live_cues"], list)
     assert "TURN SIGNALS" not in str(result)
     assert "If the answer is shallow" not in str(result)
     assert "prompt_context" not in result
@@ -130,9 +138,17 @@ def test_build_turn_analysis_returns_scores_without_prompt_formatting_for_strong
         {"intent": "answering", "confidence_level": "Confident"},
     )
 
-    assert set(result.keys()) == {"intent", "confidence_level", "turn_evaluation"}
+    assert {"intent", "confidence_level", "turn_evaluation"} <= set(result)
     assert result["turn_evaluation"]["depth"] > 0.4
+    assert set(result["turn_evaluation"]) >= {
+        "correctness",
+        "depth",
+        "communication",
+        "topic_relevance",
+    }
     assert all(0.0 <= score <= 1.0 for score in result["turn_evaluation"].values())
+    assert "live_cues" in result
+    assert isinstance(result["live_cues"], list)
     assert "prompt_hint" not in result
     assert "TURN SIGNALS" not in str(result)
     assert "If the answer is shallow" not in str(result)
@@ -150,10 +166,18 @@ def test_build_turn_analysis_only_adds_small_hint_when_answer_is_shallow():
         {"intent": "answering", "confidence_level": "Confident"},
     )
 
-    assert set(result.keys()) == {"intent", "confidence_level", "turn_evaluation", "prompt_hint"}
+    assert {"intent", "confidence_level", "turn_evaluation", "prompt_hint"} <= set(result)
     assert result["prompt_hint"] == PROMPT_HINT
     assert result["turn_evaluation"]["depth"] <= 0.4
+    assert set(result["turn_evaluation"]) >= {
+        "correctness",
+        "depth",
+        "communication",
+        "topic_relevance",
+    }
     assert all(0.0 <= score <= 1.0 for score in result["turn_evaluation"].values())
+    assert "live_cues" in result
+    assert isinstance(result["live_cues"], list)
     assert "TURN SIGNALS" not in str(result)
     assert "If the answer is shallow" not in str(result)
     assert "prompt_context" not in result
@@ -161,3 +185,20 @@ def test_build_turn_analysis_only_adds_small_hint_when_answer_is_shallow():
     assert "target_topic" not in result
     assert "chat_history" not in result
     assert "next_topic" not in result
+
+
+def test_build_turn_analysis_adds_topic_relevance_and_live_cues():
+    result = build_turn_analysis(
+        "I used Redis caching to reduce latency and avoid repeated database hits.",
+        "Caching",
+        {"intent": "answering", "confidence_level": "Normal"},
+    )
+
+    assert set(result["turn_evaluation"]) >= {
+        "correctness",
+        "depth",
+        "communication",
+        "topic_relevance",
+    }
+    assert "live_cues" in result
+    assert isinstance(result["live_cues"], list)

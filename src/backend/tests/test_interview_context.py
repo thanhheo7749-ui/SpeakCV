@@ -22,6 +22,21 @@ def test_analyze_interview_context_builds_structured_summary_from_raw_text():
     assert result["target_topics"] == ["System Design"]
 
 
+def test_build_interview_context_returns_priority_topics_and_seed():
+    result = analyze_interview_context(
+        cv_text="Python, FastAPI, Redis",
+        jd_text="Python, Caching, System Design, Redis",
+    )
+
+    assert result["highlighted_strengths"] == ["Python", "Redis"]
+    assert result["priority_topics"] == ["Caching", "System Design"]
+    assert result["question_plan_seed"] == {
+        "starter_topic": "Caching",
+        "strength_topics": ["Python", "Redis"],
+        "gap_topics": ["Caching", "System Design"],
+    }
+
+
 def test_post_interview_context_returns_interview_context_only():
     response = client.post(
         "/api/cv/interview-context",

@@ -13,9 +13,17 @@ interface SetupFormProps {
   config: any;
   setConfig: (c: any) => void;
   onStart: () => void;
+  masterCvAvailable: boolean;
+  masterCvStatus: string;
 }
 
-export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
+export function SetupForm({
+  config,
+  setConfig,
+  onStart,
+  masterCvAvailable,
+  masterCvStatus,
+}: SetupFormProps) {
   const handleStart = () => {
     if (config.interviewType === "timed" && !config.position.trim()) {
       toast.error("Please enter the position you're applying for!");
@@ -68,6 +76,12 @@ export function SetupForm({ config, setConfig, onStart }: SetupFormProps) {
           value={config.jd}
           onChange={(e) => setConfig({ ...config, jd: e.target.value })}
         />
+      </div>
+      <div className="text-sm text-theme-text-secondary rounded-xl bg-theme-secondary/60 border border-theme-border px-4 py-3">
+        {masterCvStatus ||
+          (masterCvAvailable
+            ? "Using your structured Master CV as the default interview context source."
+            : "No saved Master CV yet — interview will use JD only.")}
       </div>
       <button
         id="tour-step-start"

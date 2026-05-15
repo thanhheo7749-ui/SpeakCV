@@ -6,7 +6,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -32,6 +32,36 @@ import { useInterviewTimer } from "@/hooks/useInterviewTimer";
 import { useInterviewState } from "@/hooks/useInterviewState";
 import { useInterviewActions } from "@/hooks/useInterviewActions";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { buildInterviewContext } from "@/services/api";
+
+const structuredCvToInterviewText = (cv: any) => {
+  const personal = cv?.personal_info || {};
+  const skills = Array.isArray(cv?.skills) ? cv.skills.join(", ") : "";
+  const experience = Array.isArray(cv?.experience)
+    ? cv.experience
+        .map(
+          (item: any) =>
+            `${item.role || ""} at ${item.company || ""}: ${Array.isArray(item.achievements) ? item.achievements.join("; ") : ""}`,
+        )
+        .join("\n")
+    : "";
+  const projects = Array.isArray(cv?.projects)
+    ? cv.projects
+        .map((item: any) => `${item.name || ""}: ${item.description || ""}`)
+        .join("\n")
+    : "";
+
+  return [
+    personal.name,
+    personal.title,
+    personal.summary,
+    skills,
+    experience,
+    projects,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+};
 
 export default function InterviewRoom() {
   const router = useRouter();
@@ -41,6 +71,8 @@ export default function InterviewRoom() {
   const [showCheckout, setShowCheckout] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isCameraModeOpen, setIsCameraModeOpen] = useState(false);
+  const [isBootstrappingContext, setIsBootstrappingContext] = useState(false);
+  const [interviewContextError, setInterviewContextError] = useState<string | null>(null);
 
   const {
     modals,
@@ -67,6 +99,52 @@ export default function InterviewRoom() {
     setPendingResumeData,
   } = useInterviewState();
 
+  const persistInterviewContext = useCallback((context: Record<string, unknown> | null) => {
+    if (!context) {
+      sessionStorage.removeItem("interview_context");
+      return;
+    }
+    sessionStorage.setItem("interview_context", JSON.stringify(context));
+  }, []);
+
+  const masterCvStructured = myProfileData?.info?.master_cv_structured || null;
+  const hasStructuredMasterCv = Boolean(masterCvStructured);
+  const hasJd = Boolean(config.jd?.trim());
+
+  const bootstrapInterviewContext = useCallback(async () => {
+    if (!hasStructuredMasterCv || !hasJd) {
+      persistInterviewContext(null);
+      setInterviewContextError(null);
+      return true;
+    }
+
+    setIsBootstrappingContext(true);
+    setInterviewContextError(null);
+
+    try {
+      const cvText = structuredCvToInterviewText(masterCvStructured);
+      const result = await buildInterviewContext(cvText, config.jd.trim());
+      persistInterviewContext((result?.interview_context as Record<string, unknown> | null) || null);
+      return true;
+    } catch {
+      persistInterviewContext(null);
+      setInterviewContextError("Could not prepare interview context from your structured Master CV.");
+      return false;
+    } finally {
+      setIsBootstrappingContext(false);
+    }
+  }, [config.jd, hasJd, hasStructuredMasterCv, masterCvStructured, persistInterviewContext]);
+
+  const masterCvStatus = interviewContextError
+    ? interviewContextError
+    : isBootstrappingContext
+      ? "Preparing interview context from your structured Master CV..."
+      : hasStructuredMasterCv
+        ? hasJd
+          ? "Using your structured Master CV as the default interview context source."
+          : "Structured Master CV ready — add a JD to build interview context before starting."
+        : "No saved Master CV yet — interview will use JD only.";
+
   const isEnglish = config.voice?.startsWith("en-");
   const micLang = isEnglish ? "en-US" : "vi-VN";
 
@@ -81,6 +159,7 @@ export default function InterviewRoom() {
     resetChat,
     interrupt: interruptChat,
     loadSession,
+    analysis,
   } = useChat();
 
   const {
@@ -152,7 +231,26 @@ export default function InterviewRoom() {
     advanceQuestion,
   });
 
-  // Keyboard shortcuts
+
+  const handleStartTimedInterview = async () => {
+    const canStart = await bootstrapInterviewContext();
+    if (!canStart) return;
+    actions.startTimedInterview();
+  };
+
+  useEffect(() => {
+    actions.loadInitialData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  useEffect(() => {
+    if (config.mode === "stress" && hasStarted) {
+      setIsCameraModeOpen(true);
+    }
+  }, [config.mode, hasStarted]);
+
+  if (!isPlaying && status === "AI Speaking") setStatus("Ready");
+
   const hasOpenModal = Object.values(modals).some(Boolean) || showSubscription || showCheckout;
   useKeyboardShortcuts({
     onToggleMic: actions.onMicClick,
@@ -163,29 +261,12 @@ export default function InterviewRoom() {
       if (showCheckout) setShowCheckout(false);
       else if (showSubscription) setShowSubscription(false);
       else {
-        // Close the first open modal
         const openKey = Object.entries(modals).find(([, v]) => v)?.[0];
         if (openKey) toggleModal(openKey, false);
       }
     },
     hasOpenModal,
   });
-
-  // Load initial data when user changes
-  useEffect(() => {
-    actions.loadInitialData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user]);
-
-  // Auto-activate camera in stress mode
-  useEffect(() => {
-    if (config.mode === "stress" && hasStarted) {
-      setIsCameraModeOpen(true);
-    }
-  }, [config.mode, hasStarted]);
-
-  // Sync audio playing with status
-  if (!isPlaying && status === "AI Speaking") setStatus("Ready");
 
   if (isLoading)
     return (
@@ -194,9 +275,44 @@ export default function InterviewRoom() {
       </div>
     );
 
+  const interviewLayoutProps = {
+    config,
+    setConfig,
+    hasStarted,
+    hint,
+    setHint,
+    status,
+    aiText,
+    userText,
+    tempText,
+    isEnglish,
+    isSidebarOpen,
+    setIsSidebarOpen,
+    questionCount,
+    timeLeft,
+    onMicClick: actions.onMicClick,
+    onHintClick: actions.handleHintClick,
+    onSend: actions.handleSend,
+    onUserTextChange: setUserText,
+    onClearText: resetText,
+    onRefreshMic: () => {
+      resetText();
+      actions.onMicClick();
+    },
+    startTimedInterview: handleStartTimedInterview,
+    isCameraModeOpen,
+    onCloseCamera: () => {
+      if (config.mode !== "stress") setIsCameraModeOpen(false);
+    },
+    audioElement,
+    isPlayingAudio: isPlaying,
+    analysis,
+    masterCvAvailable: hasStructuredMasterCv,
+    masterCvStatus,
+  } as React.ComponentProps<typeof InterviewLayout> & { analysis: typeof analysis };
+
   return (
     <div className="flex h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans">
-
       <Sidebar
         user={user}
         myProfileData={myProfileData}
@@ -217,40 +333,7 @@ export default function InterviewRoom() {
         onOpenCameraMode={() => setIsCameraModeOpen(true)}
       />
 
-      <InterviewLayout
-        config={config}
-        setConfig={setConfig}
-        hasStarted={hasStarted}
-        hint={hint}
-        setHint={setHint}
-        status={status}
-        aiText={aiText}
-        userText={userText}
-        tempText={tempText}
-        isEnglish={isEnglish}
-        isSidebarOpen={isSidebarOpen}
-        setIsSidebarOpen={setIsSidebarOpen}
-        questionCount={questionCount}
-        timeLeft={timeLeft}
-        onMicClick={actions.onMicClick}
-        onHintClick={actions.handleHintClick}
-        onSend={actions.handleSend}
-        onUserTextChange={setUserText}
-        onClearText={resetText}
-        onRefreshMic={() => {
-          resetText();
-          actions.onMicClick();
-        }}
-        startTimedInterview={actions.startTimedInterview}
-        isCameraModeOpen={isCameraModeOpen}
-        onCloseCamera={() => {
-          if (config.mode !== "stress") setIsCameraModeOpen(false);
-        }}
-        audioElement={audioElement}
-        isPlayingAudio={isPlaying}
-      />
-
-
+      <InterviewLayout {...interviewLayoutProps} />
 
       <SettingsModal
         show={modals.settings}

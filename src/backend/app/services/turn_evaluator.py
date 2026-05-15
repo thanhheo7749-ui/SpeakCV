@@ -1,5 +1,5 @@
 import re
-from typing import Dict
+from typing import Any, Dict
 
 
 def _tokenize(text: str) -> list[str]:
@@ -24,6 +24,28 @@ TECHNICAL_DEPTH_WORDS = {
 
 
 COMMUNICATION_FILLERS = {"um", "uh", "like", "youknow", "basically"}
+PROMPT_HINT = "Ask for one concrete example, technical detail, or measurable result to deepen the answer."
+
+
+def _build_live_cues(scores: Dict[str, float], transcript_low_quality: bool = False) -> list[str]:
+    cues: list[str] = []
+    if scores.get("topic_relevance", 0.0) >= 0.6:
+        cues.append("On-topic")
+    if scores.get("depth", 0.0) <= 0.4:
+        cues.append("Needs more depth")
+    if scores.get("communication", 0.0) >= 0.6:
+        cues.append("Clear communication")
+    if transcript_low_quality:
+        cues.append("Follow-up triggered")
+    return cues
+
+
+def _topic_relevance(answer_text: str, target_topic: str) -> float:
+    topic_tokens = [token for token in _tokenize(target_topic) if token not in STOP_WORDS]
+    answer_token_set = set(_tokenize(answer_text))
+    return _clamp(
+        sum(1 for token in set(topic_tokens) if token in answer_token_set) / max(len(set(topic_tokens)), 1)
+    )
 
 
 def evaluate_turn(answer_text: str, target_topic: str) -> Dict[str, float]:
@@ -65,17 +87,23 @@ def evaluate_turn(answer_text: str, target_topic: str) -> Dict[str, float]:
     }
 
 
-def build_turn_analysis(answer_text: str, target_topic: str, analysis: Dict[str, str]) -> Dict[str, object]:
+def build_turn_analysis(answer_text: str, target_topic: str, analysis: Dict[str, Any]) -> Dict[str, object]:
     turn_evaluation = evaluate_turn(answer_text, target_topic)
+    enriched_turn_evaluation = {
+        **turn_evaluation,
+        "topic_relevance": _topic_relevance(answer_text, target_topic),
+    }
     merged_analysis: Dict[str, object] = {
         **analysis,
-        "turn_evaluation": turn_evaluation,
+        "turn_evaluation": enriched_turn_evaluation,
+        "live_cues": _build_live_cues(
+            enriched_turn_evaluation,
+            bool(analysis.get("low_quality_flag", False)),
+        ),
     }
 
     if turn_evaluation["depth"] <= 0.4:
-        merged_analysis["prompt_hint"] = (
-            "Ask for one concrete example, technical detail, or measurable result to deepen the answer."
-        )
+        merged_analysis["prompt_hint"] = PROMPT_HINT
 
     return merged_analysis
 
