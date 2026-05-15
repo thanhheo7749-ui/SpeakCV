@@ -132,6 +132,107 @@ class AddCreditRequest(BaseModel):
 class SystemConfigUpdate(BaseModel):
     system_prompt: str
     temperature: float
+    ai_enable_brain_retrieval: Optional[bool] = None
+    ai_brain_ingestion_enrichment_enabled: Optional[bool] = None
+
+
+class AIBrainCreateVersionRequest(BaseModel):
+    version: str
+    name: str = "speakcv-interviewer-brain"
+
+
+class AIBrainIngestionStartRequest(BaseModel):
+    file_key: str
+    version: Optional[str] = None
+
+
+class AIBrainCandidateDecision(BaseModel):
+    candidate_ids: List[int] = []
+
+
+class AIBrainApplyDraftRequest(BaseModel):
+    accept_all_high_confidence: bool = True
+    confidence_threshold: float = 0.65
+
+
+class AIBrainPublishRequest(BaseModel):
+    version: str
+
+
+class AIBrainAssemblePromptRequest(BaseModel):
+    version: Optional[str] = None
+    job_role: str = ""
+    seniority: str = ""
+    interview_mode: str = "general"
+    skill_tags: List[str] = []
+    max_items: int = 12
+    max_chars: int = 3500
+
+
+class AIBrainNodePayload(BaseModel):
+    id: str
+    type: str
+    label: str
+    content: str
+    tags: List[str] = []
+    weight: float = 0.7
+    active: bool = True
+
+
+class AIBrainEdgePayload(BaseModel):
+    id: str
+    source: str
+    target: str
+    type: str
+    weight: float = 0.7
+
+
+class AIBrainImportRequest(BaseModel):
+    version: str
+    brain_name: str = "speakcv-interviewer-brain"
+    nodes: List[AIBrainNodePayload] = []
+    edges: List[AIBrainEdgePayload] = []
+
+
+class AIBrainTextPreviewRequest(BaseModel):
+    text: str
+    strict: bool = False
+    max_candidates: int = 300
+
+
+class AIBrainTextImportRequest(BaseModel):
+    version: str
+    text: str
+    strict: bool = False
+    max_candidates: int = 300
+
+
+class AIBrainUpdateNodeRequest(BaseModel):
+    label: Optional[str] = None
+    content: Optional[str] = None
+    tags: Optional[List[str]] = None
+    weight: Optional[float] = None
+    active: Optional[bool] = None
+
+
+class AIBrainUpdateEdgeRequest(BaseModel):
+    source: Optional[str] = None
+    target: Optional[str] = None
+    type: Optional[str] = None
+    weight: Optional[float] = None
+
+
+class AIBrainValidateRequest(BaseModel):
+    version: str
+
+
+class AIBrainRejectJobRequest(BaseModel):
+    reason: str = "manual_reject"
+
+
+class AIBrainUpdateCandidateDecision(BaseModel):
+    accepted_ids: List[int] = []
+    rejected_ids: List[int] = []
 
 # ── Support ──────────────────────────────────
 

@@ -20,6 +20,13 @@ from ..database import sql_models
 from ..database.database import get_db
 from .profile import get_current_user
 from ..ai_service import call_ai_chat
+from ..core.brain_retrieval import retrieve_subgraph_context
+
+
+AI_ENABLE_BRAIN_RETRIEVAL = os.getenv("AI_ENABLE_BRAIN_RETRIEVAL", "1").strip().lower() in {"1", "true", "yes", "on"}
+AI_BRAIN_RETRIEVAL_DEBUG = os.getenv("AI_BRAIN_RETRIEVAL_DEBUG", "0").strip().lower() in {"1", "true", "yes", "on"}
+AI_BRAIN_CONTEXT_MAX_CHARS = int(os.getenv("AI_BRAIN_CONTEXT_MAX_CHARS", "3200"))
+AI_TOKEN_CHAR_BUDGET = int(os.getenv("AI_TOKEN_CHAR_BUDGET", "12000"))
 
 # Import dynamic prompting modules
 import sys
@@ -264,10 +271,38 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
 5. Giữ câu trả lời CỰC KỲ ngắn gọn (DƯỚI 50 từ).
 """
 
-    # === STEP 3: Concatenate base prompt + cognitive rules ===
-    final_system_prompt = base_prompt + cognitive_rules
+    # === STEP 3: GraphRAG retrieval context (safe fallback) ===
+    retrieval = {"context": "", "node_count": 0, "edge_count": 0, "version": None}
+    brain_toggle_cfg = db.query(sql_models.SystemConfig).filter_by(setting_key="ai_enable_brain_retrieval").first()
+    brain_retrieval_enabled = AI_ENABLE_BRAIN_RETRIEVAL
+    if brain_toggle_cfg and brain_toggle_cfg.setting_value:
+        brain_retrieval_enabled = brain_toggle_cfg.setting_value.strip().lower() == "true"
+    if brain_retrieval_enabled:
+        retrieval = retrieve_subgraph_context(
+            db=db,
+            jd_text=request.jd_text or "",
+            mode=request.mode or "",
+            user_text=request.user_text or "",
+            max_chars=AI_BRAIN_CONTEXT_MAX_CHARS,
+        )
+    brain_context = retrieval.get("context", "")
 
-    print(f"[Dynamic Prompt] Base: {len(base_prompt)} chars, Cognitive: {len(cognitive_rules)} chars, Total: {len(final_system_prompt)} chars")
+    # === STEP 4: Concatenate base prompt + cognitive rules + brain context ===
+    final_system_prompt = base_prompt + cognitive_rules
+    if brain_context:
+        final_system_prompt += "\n\n" + brain_context
+
+    if AI_BRAIN_RETRIEVAL_DEBUG:
+        print(
+            f"[Dynamic Prompt] Base: {len(base_prompt)} chars, Cognitive: {len(cognitive_rules)} chars, "
+            f"BrainCtx: {len(brain_context)} chars, Total: {len(final_system_prompt)} chars, "
+            f"Nodes: {retrieval.get('node_count', 0)}, Edges: {retrieval.get('edge_count', 0)}"
+        )
+
+    # keep final prompt bounded for model stability
+    if len(final_system_prompt) > AI_TOKEN_CHAR_BUDGET:
+        final_system_prompt = final_system_prompt[:AI_TOKEN_CHAR_BUDGET]
+        print(f"[Dynamic Prompt] Truncated final_system_prompt to {AI_TOKEN_CHAR_BUDGET} chars")
     
     messages = [{"role": "system", "content": final_system_prompt}]
     if request.chat_history:
