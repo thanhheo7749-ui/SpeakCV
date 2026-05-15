@@ -216,8 +216,8 @@ export function PromptConfigTab() {
             Base Guardrail Prompt (v2)
           </label>
           <p className="text-xs text-slate-500 mb-4">
-            Used together with active Brain version output (principles, rubric,
-            and follow-up strategy) before sending to the AI model.
+            Used together with active Brain version output and interview metadata
+            (Job Position and Interview Mode) before sending to the AI model.
           </p>
           <textarea
             value={systemPrompt}

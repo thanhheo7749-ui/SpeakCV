@@ -67,7 +67,9 @@ def update_profile(data: models.ProfileUpdate, current_user: sql_models.User = D
     if data.github is not None: profile.github = data.github
     if data.linkedin is not None: profile.linkedin = data.linkedin
     if data.avatar is not None: profile.avatar = data.avatar
-    
+    if data.master_cv_text is not None: profile.master_cv_text = data.master_cv_text
+    if data.master_cv_structured is not None: profile.master_cv_structured = data.master_cv_structured
+
     db.commit()
     return {"message": "Profile updated successfully"}
 

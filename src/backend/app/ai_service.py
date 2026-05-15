@@ -6,21 +6,28 @@ Fallback: OpenAI (newapi.ccfilm.online)
 
 import os
 import json
+import time
 import requests
 import google.generativeai as genai
 from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+# Load root project .env first, then local .env overrides
+_root_env = Path(__file__).resolve().parents[3] / ".env"
+load_dotenv(_root_env)
+load_dotenv(override=True)  # local src/backend/.env overrides
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-OPENAI_MODEL_GPT4O_MINI = os.getenv("OPENAI_MODEL_GPT4O_MINI", "gpt-4o-mini")
-OPENAI_MODEL_GPT4O = os.getenv("OPENAI_MODEL_GPT4O", "gpt-4o")
+OPENAI_MODEL_GPT4O_MINI = os.getenv("OPENAI_MODEL_GPT4O_MINI", "gpt-4.1-mini")
+OPENAI_MODEL_GPT4O = os.getenv("OPENAI_MODEL_GPT4O", "gpt-4.1")
 
 # --- Model mapping: OpenAI model names → Gemini equivalents ---
 GEMINI_MODEL_MAP = {
+    "gpt-4.1-mini": "gemini-2.0-flash",
+    "gpt-4.1": "gemini-2.0-flash",
     "gpt-4o-mini": "gemini-2.0-flash",
     "gpt-4o": "gemini-2.0-flash",
     "gpt-4": "gemini-2.0-flash",
@@ -92,6 +99,8 @@ def _call_gemini(messages, model, temperature, max_tokens, response_format=None,
 def _call_openai(messages, model, temperature, max_tokens, response_format=None, timeout=90):
     """Call the fallback OpenAI-compatible API."""
     routed_model = {
+        "gpt-4.1-mini": OPENAI_MODEL_GPT4O_MINI,
+        "gpt-4.1": OPENAI_MODEL_GPT4O,
         "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
         "gpt-4o": OPENAI_MODEL_GPT4O,
     }.get(model, model)
@@ -120,7 +129,7 @@ def _call_openai(messages, model, temperature, max_tokens, response_format=None,
 
 def call_ai_chat(
     messages: list,
-    model: str = "gpt-4o-mini",
+    model: str = "gpt-4.1-mini",
     temperature: float = 0.7,
     max_tokens: int = None,
     response_format: dict = None,
@@ -146,6 +155,8 @@ def call_ai_chat(
     if OPENAI_API_KEY:
         try:
             routed_model = {
+                "gpt-4.1-mini": OPENAI_MODEL_GPT4O_MINI,
+                "gpt-4.1": OPENAI_MODEL_GPT4O,
                 "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
                 "gpt-4o": OPENAI_MODEL_GPT4O,
             }.get(model, model)
@@ -160,9 +171,38 @@ def call_ai_chat(
     raise Exception("No AI API keys configured (GEMINI_API_KEY and OPENAI_API_KEY are both missing).")
 
 
+def call_ai_chat_with_meta(
+    messages: list,
+    model: str = "gpt-4.1-mini",
+    temperature: float = 0.7,
+    max_tokens: int = None,
+    response_format: dict = None,
+    timeout: int = 90,
+) -> dict:
+    started_at = time.time()
+    content = call_ai_chat(
+        messages=messages,
+        model=model,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        response_format=response_format,
+        timeout=timeout,
+    )
+    provider = "gemini" if GEMINI_API_KEY else "openai"
+    return {
+        "content": content,
+        "provider": provider,
+        "model": model,
+        "latency_ms": int((time.time() - started_at) * 1000),
+    }
+
+
+__all__ = ["call_ai_chat", "call_ai_chat_stream", "call_ai_chat_with_meta"]
+
+
 def call_ai_chat_stream(
     messages: list,
-    model: str = "gpt-4o",
+    model: str = "gpt-4.1",
     temperature: float = 0.7,
     timeout: int = 90,
 ):
@@ -214,6 +254,8 @@ def call_ai_chat_stream(
     if OPENAI_API_KEY:
         try:
             routed_model = {
+                "gpt-4.1-mini": OPENAI_MODEL_GPT4O_MINI,
+                "gpt-4.1": OPENAI_MODEL_GPT4O,
                 "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
                 "gpt-4o": OPENAI_MODEL_GPT4O,
             }.get(model, model)

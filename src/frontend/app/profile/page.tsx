@@ -12,6 +12,8 @@ import {
   addExperience,
   deleteExperience,
   getHistory,
+  extractCVText,
+  parseMasterCV,
 } from "@/services/api";
 import { ReportModal } from "@/components/Modals";
 import {
@@ -34,6 +36,10 @@ export default function ProfilePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [cvInputMode, setCvInputMode] = useState<"upload" | "paste">("upload");
+  const [extractingCv, setExtractingCv] = useState(false);
+  const [parsingCv, setParsingCv] = useState(false);
+  const [masterCvParseError, setMasterCvParseError] = useState<string | null>(null);
 
   // General data
   const [info, setInfo] = useState<any>({});
@@ -119,6 +125,79 @@ export default function ProfilePage() {
       alert("❌ Có lỗi xảy ra khi lưu thông tin!");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleParseMasterCvText = async () => {
+    const rawText = (info.master_cv_text || "").trim();
+    if (!rawText) return;
+
+    setParsingCv(true);
+    setMasterCvParseError(null);
+    try {
+      const parsed = await parseMasterCV(rawText);
+      setInfo((prev: any) => ({
+        ...prev,
+        master_cv_structured: parsed.cv_data || null,
+      }));
+    } catch {
+      setInfo((prev: any) => ({
+        ...prev,
+        master_cv_structured: null,
+      }));
+      setMasterCvParseError(
+        "Không thể chuẩn hóa CV này thành dữ liệu có cấu trúc.",
+      );
+    } finally {
+      setParsingCv(false);
+    }
+  };
+
+  const handleMasterCvUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setExtractingCv(true);
+    setMasterCvParseError(null);
+    try {
+      const raw = await extractCVText(file);
+      const rawText = raw.extracted_text || "";
+
+      setInfo((prev: any) => ({
+        ...prev,
+        master_cv_text: rawText,
+      }));
+
+      if (!rawText.trim()) {
+        setInfo((prev: any) => ({
+          ...prev,
+          master_cv_structured: null,
+        }));
+        setMasterCvParseError("Không tìm thấy nội dung CV để chuẩn hóa.");
+        return;
+      }
+
+      setParsingCv(true);
+      const parsed = await parseMasterCV(rawText);
+      setInfo((prev: any) => ({
+        ...prev,
+        master_cv_text: rawText,
+        master_cv_structured: parsed.cv_data || null,
+      }));
+    } catch {
+      setInfo((prev: any) => ({
+        ...prev,
+        master_cv_structured: null,
+      }));
+      setMasterCvParseError(
+        "Không thể chuẩn hóa CV này thành dữ liệu có cấu trúc.",
+      );
+    } finally {
+      setExtractingCv(false);
+      setParsingCv(false);
+      e.target.value = "";
     }
   };
 
@@ -330,7 +409,131 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* --- SECTION 2: WORK EXPERIENCE --- */}
+        {/* --- SECTION 2: MASTER CV --- */}
+        <div className="bg-theme-primary p-6 md:p-8 rounded-3xl border border-theme-border shadow-xl">
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl font-bold text-white">Master CV</h2>
+              <p className="text-theme-text-secondary text-sm mt-2">
+                CV này sẽ được dùng làm nguồn context mặc định cho interview.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-3 mb-4">
+            <button
+              type="button"
+              onClick={() => setCvInputMode("upload")}
+              className={`px-4 py-2 rounded-xl font-bold transition-colors ${
+                cvInputMode === "upload"
+                  ? "bg-blue-600 text-white"
+                  : "bg-theme-secondary text-theme-text-secondary"
+              }`}
+            >
+              Upload file
+            </button>
+            <button
+              type="button"
+              onClick={() => setCvInputMode("paste")}
+              className={`px-4 py-2 rounded-xl font-bold transition-colors ${
+                cvInputMode === "paste"
+                  ? "bg-blue-600 text-white"
+                  : "bg-theme-secondary text-theme-text-secondary"
+              }`}
+            >
+              Paste text
+            </button>
+          </div>
+
+          {cvInputMode === "upload" && (
+            <div className="mb-4">
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleMasterCvUpload}
+                disabled={extractingCv}
+                className="block w-full text-sm text-theme-text-secondary file:mr-4 file:rounded-xl file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:font-bold file:text-white hover:file:bg-blue-700 disabled:opacity-60"
+              />
+              <p className="text-xs text-theme-text-secondary mt-2">
+                PDF hoặc DOCX. Nội dung sẽ được trích xuất thành text trước khi lưu.
+              </p>
+            </div>
+          )}
+
+          <textarea
+            className="w-full bg-theme-secondary border border-theme-border focus:border-blue-600 outline-none p-3 rounded-xl mt-2 h-48 custom-scrollbar"
+            value={info.master_cv_text || ""}
+            onChange={(e) =>
+              setInfo({
+                ...info,
+                master_cv_text: e.target.value,
+                master_cv_structured: null,
+              })
+            }
+            placeholder="Dán CV text vào đây hoặc upload file để tự động trích xuất..."
+          />
+
+          {cvInputMode === "paste" && (
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={handleParseMasterCvText}
+                disabled={parsingCv || !info.master_cv_text?.trim()}
+                className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-900/40 disabled:text-slate-400 px-4 py-2 rounded-xl font-bold flex items-center gap-2 transition-all"
+              >
+                {parsingCv ? (
+                  <Loader2 className="animate-spin" size={18} />
+                ) : (
+                  <Save size={18} />
+                )}
+                {parsingCv ? "Đang chuẩn hóa CV..." : "Phân tích CV đã dán"}
+              </button>
+            </div>
+          )}
+
+          {masterCvParseError && (
+            <div className="mt-4 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+              {masterCvParseError}
+            </div>
+          )}
+
+          {info.master_cv_structured && (
+            <div className="mt-4 rounded-2xl border border-theme-border bg-theme-secondary/50 p-4 space-y-2">
+              <div className="text-sm font-bold text-white">
+                Structured CV Summary
+              </div>
+              <div className="text-sm text-theme-text-secondary">
+                {info.master_cv_structured.personal_info?.name ||
+                  "Unnamed profile"}
+                {info.master_cv_structured.personal_info?.title
+                  ? ` — ${info.master_cv_structured.personal_info.title}`
+                  : ""}
+              </div>
+              <div className="text-sm text-theme-text-secondary">
+                Top skills: {(info.master_cv_structured.skills || [])
+                  .slice(0, 5)
+                  .join(", ") || "None detected"}
+              </div>
+              <div className="text-sm text-theme-text-secondary">
+                Experience items: {(info.master_cv_structured.experience || []).length} · Projects: {(info.master_cv_structured.projects || []).length}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-3 text-sm text-theme-text-secondary">
+            {extractingCv
+              ? "Đang trích xuất nội dung CV..."
+              : parsingCv
+                ? "Đang chuẩn hóa CV thành dữ liệu có cấu trúc..."
+                : info.master_cv_structured
+                  ? "Master CV đã được chuẩn hóa. Nhấn Lưu Hồ Sơ để lưu cả bản raw và structured."
+                  : info.master_cv_text
+                    ? "Đã có raw CV text. Hãy phân tích để tạo structured CV trước khi lưu."
+                    : "Chưa có Master CV nào được lưu."}
+          </div>
+        </div>
+
+        {/* --- SECTION 3: WORK EXPERIENCE --- */}
         <div className="bg-theme-primary p-6 md:p-8 rounded-3xl border border-theme-border shadow-xl">
           <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-yellow-400">
             <Briefcase /> Kinh nghiệm làm việc
