@@ -13,8 +13,10 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 # Load root project .env first, then local .env overrides
-_root_env = Path(__file__).resolve().parents[3] / ".env"
-load_dotenv(_root_env)
+_resolved = Path(__file__).resolve()
+_root_candidate = _resolved.parents[2] / ".env"
+if _root_candidate.exists():
+    load_dotenv(_root_candidate)
 load_dotenv(override=True)  # local src/backend/.env overrides
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
