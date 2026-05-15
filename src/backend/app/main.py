@@ -22,8 +22,10 @@ from .database.database import engine, SessionLocal
 from .auth.security import get_password_hash
 
 # Load root project .env first, then local .env overrides
-_root_env = Path(__file__).resolve().parents[3] / ".env"
-load_dotenv(_root_env)
+_resolved = Path(__file__).resolve()
+_root_candidate = _resolved.parents[2] / ".env"
+if _root_candidate.exists():
+    load_dotenv(_root_candidate)
 load_dotenv(override=True)  # local src/backend/.env overrides
 
 sql_models.Base.metadata.create_all(bind=engine)
