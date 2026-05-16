@@ -282,29 +282,32 @@ export default function ReportModal({
           </div>
 
           {/* FINAL SCORES */}
-          {Object.values(finalScores).some((score) => score !== null && score !== undefined) && (
-            <div className="mb-10">
-              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-slate-800 pb-3">
-                <BarChart3 className="text-violet-400" size={22} /> Final 1-5 Scores
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {Object.entries(finalScores).map(([label, score]) => {
-                  const displayScore = typeof score === "number" || typeof score === "string" ? score : "—";
+          <div className="mb-10">
+            <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-slate-800 pb-3">
+              <BarChart3 className="text-violet-400" size={22} /> Final 1-5 Scores
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {Object.entries(finalScores).map(([label, score]) => {
+                const displayScore = typeof score === "number" || typeof score === "string" ? score : "—";
 
-                  return (
-                    <div
-                      key={label}
-                      className="rounded-2xl border border-slate-700 bg-slate-800/40 p-4 text-center"
-                    >
-                      <p className="text-xs uppercase text-slate-500">{label.replace(/_/g, " ")}</p>
-                      <p className="mt-2 text-3xl font-black text-white">{displayScore}</p>
-                      <p className="text-xs text-slate-500">/5</p>
-                    </div>
-                  );
-                })}
-              </div>
+                return (
+                  <div
+                    key={label}
+                    className="rounded-2xl border border-slate-700 bg-slate-800/40 p-4 text-center"
+                  >
+                    <p className="text-xs uppercase text-slate-500">{label.replace(/_/g, " ")}</p>
+                    <p className="mt-2 text-3xl font-black text-white">{displayScore}</p>
+                    <p className="text-xs text-slate-500">/5</p>
+                  </div>
+                );
+              })}
             </div>
-          )}
+            {!Object.values(finalScores).some((score) => score !== null && score !== undefined) && (
+              <p className="mt-4 text-sm text-slate-400">
+                Not enough answer data to score this interview yet.
+              </p>
+            )}
+          </div>
 
           {/* TOP SKILLS TO IMPROVE */}
           {topSkillsToImprove.length > 0 && (
