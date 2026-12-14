@@ -40,24 +40,26 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# ===== Environment / Secrets =====
+# ===== Environment / Secrets / Databases =====
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
 !.env.example
 !src/backend/.env.example
 *.pem
 *.key
 *.cert
+*.db
+*.sqlite
+*.sqlite3
+backups/
+*.sql
 
 # ===== Docker =====
 db_data/
 mysql_data/
 postgres_data/
 
-# ===== IDE / Editors =====
+# ===== IDE / Editors / Local AI Tools =====
 .vscode/
 !.vscode/extensions.json
 .idea/
@@ -67,6 +69,9 @@ postgres_data/
 .project
 .settings/
 .classpath
+.claude/
+.agent/
+.omc/
 
 # ===== OS =====
 .DS_Store
@@ -74,7 +79,5 @@ Thumbs.db
 Desktop.ini
 
 # ===== Misc =====
-.omc/
-.agent/
 temp_*
 sample_cvs/DejaVuSans*.ttf
