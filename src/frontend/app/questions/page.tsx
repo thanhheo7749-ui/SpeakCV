@@ -8,6 +8,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { ThemeLangControls } from "@/components/Common/ThemeLangControls";
 import { getQuestions, submitQuestion } from "@/services/api";
 import {
   ArrowLeft,
@@ -43,6 +45,7 @@ const DIFFICULTY_MAP: Record<string, { label: string; color: string; icon: any }
 export default function QuestionsPage() {
   const router = useRouter();
   const { user, token } = useAuth();
+  const { t } = useLanguage();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchCompany, setSearchCompany] = useState("");
@@ -115,20 +118,20 @@ export default function QuestionsPage() {
   const companies = Object.keys(companyGroups).sort();
 
   return (
-    <div className="min-h-screen bg-theme-secondary text-slate-200">
+    <div className="min-h-screen bg-theme-secondary text-theme-text">
       {/* Header */}
-      <div className="bg-theme-primary/50 border-b border-theme-border/50 backdrop-blur-xl sticky top-0 z-30">
+      <div className="bg-theme-primary/80 border-b border-theme-border backdrop-blur-xl sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <button
             onClick={() => router.push("/interview")}
-            className="flex items-center gap-2 text-theme-text-secondary hover:text-theme-text transition-colors font-bold"
+            className="flex items-center gap-2 text-theme-text-secondary hover:text-theme-text transition-colors font-bold text-sm"
           >
-            <ArrowLeft size={18} /> Quay lại
+            <ArrowLeft size={18} /> {t.common.back}
           </button>
           <h1 className="text-lg font-bold text-theme-text flex items-center gap-2">
-            <HelpCircle size={20} className="text-emerald-400" /> Ngân hàng Câu hỏi
+            <HelpCircle size={20} className="text-emerald-500" /> {t.questions.title}
           </h1>
-          <div className="w-20" />
+          <ThemeLangControls compact />
         </div>
       </div>
 
@@ -136,11 +139,10 @@ export default function QuestionsPage() {
         {/* Hero Section */}
         <div className="text-center">
           <h2 className="text-2xl sm:text-3xl font-black text-theme-text">
-            📋 Câu hỏi phỏng vấn theo Công ty
+            {t.questions.heroTitle}
           </h2>
           <p className="text-theme-text-secondary mt-2 max-w-xl mx-auto">
-            Khám phá câu hỏi thực tế từ cộng đồng. Biết trước câu hỏi =
-            tự tin gấp 10 lần!
+            {t.questions.heroSubtitle}
           </p>
         </div>
 

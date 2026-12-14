@@ -160,6 +160,7 @@ export default function InterviewRoom() {
     interrupt: interruptChat,
     loadSession,
     analysis,
+    usage,
   } = useChat();
 
   const {
@@ -270,7 +271,7 @@ export default function InterviewRoom() {
 
   if (isLoading)
     return (
-      <div className="h-screen bg-slate-950 flex items-center justify-center text-white">
+      <div className="h-screen bg-theme-secondary flex items-center justify-center text-theme-text">
         Loading...
       </div>
     );
@@ -307,12 +308,13 @@ export default function InterviewRoom() {
     audioElement,
     isPlayingAudio: isPlaying,
     analysis,
+    aiProvider: usage?.provider,
     masterCvAvailable: hasStructuredMasterCv,
     masterCvStatus,
   } as React.ComponentProps<typeof InterviewLayout> & { analysis: typeof analysis };
 
   return (
-    <div className="flex h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans">
+    <div className="flex h-screen w-screen bg-theme-secondary text-theme-text overflow-hidden font-sans">
       <Sidebar
         user={user}
         myProfileData={myProfileData}

@@ -8,8 +8,9 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lightbulb, X, Menu, Sun, Moon } from "lucide-react";
-import { useTheme } from "@/context/ThemeContext";
+import { Lightbulb, X, Menu, Cpu } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { ThemeLangControls } from "@/components/Common/ThemeLangControls";
 
 import { MicroButton } from "@/components/Interview/MicroButton";
 import { ChatBox } from "@/components/Interview/ChatBox";
@@ -49,6 +50,7 @@ interface InterviewLayoutProps {
   onCloseCamera: () => void;
   audioElement?: HTMLAudioElement | null;
   isPlayingAudio: boolean;
+  aiProvider?: string;
 }
 
 export function InterviewLayout({
@@ -80,9 +82,10 @@ export function InterviewLayout({
   onCloseCamera,
   audioElement,
   isPlayingAudio,
+  aiProvider,
 }: InterviewLayoutProps) {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
 
   const isStressMode = config.mode === "stress";
 
@@ -109,15 +112,22 @@ export function InterviewLayout({
 
   return (
     <main className="flex-1 flex flex-col items-center justify-between py-8 px-6 relative bg-theme-secondary">
-      {/* Theme Toggle - Top Right */}
-      <button
-        onClick={toggleTheme}
-        className="absolute top-4 right-4 z-20 p-2.5 bg-theme-surface/80 border border-theme-border rounded-xl text-theme-text-secondary hover:text-yellow-400 backdrop-blur-sm shadow-lg transition-all hover:scale-105"
-        aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-        title={theme === "dark" ? "Light mode" : "Dark mode"}
-      >
-        {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-      </button>
+      {/* Theme & Language Toggle - Top Right */}
+      <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
+        {aiProvider && (
+          <span
+            className={`hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-xl border ${
+              aiProvider === "demo"
+                ? "bg-amber-500/10 border-amber-500/40 text-amber-500"
+                : "bg-emerald-500/10 border-emerald-500/40 text-emerald-500"
+            }`}
+          >
+            <Cpu size={13} />
+            {aiProvider === "demo" ? t.interview.aiProviderDemo : `${t.interview.aiProviderLive}: ${aiProvider.toUpperCase()}`}
+          </span>
+        )}
+        <ThemeLangControls />
+      </div>
 
       {/* Mobile Hamburger Menu */}
       <button

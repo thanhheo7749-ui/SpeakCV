@@ -14,11 +14,11 @@
   --foreground: 15 23 42;
   --bg-primary: 255 255 255;
   --bg-secondary: 241 245 249;
-  --bg-surface: 255 255 255;
+  --bg-surface: 248 250 252;
   --bg-disabled: 226 232 240;
   --text-primary: 15 23 42;
   --text-secondary: 71 85 105;
-  --text-muted: 148 163 184;
+  --text-muted: 100 116 139;
   --text-disabled: 148 163 184;
   --border: 203 213 225;
   --border-light: 226 232 240;
@@ -31,8 +31,8 @@
   --background: 2 6 23;
   --foreground: 248 250 252;
   --bg-primary: 15 23 42;
-  --bg-secondary: 30 41 59;
-  --bg-surface: 15 23 42;
+  --bg-secondary: 9 14 30;
+  --bg-surface: 23 33 56;
   --bg-disabled: 51 65 85;
   --text-primary: 248 250 252;
   --text-secondary: 203 213 225;
@@ -48,7 +48,7 @@
 body {
   background: rgb(var(--background));
   color: rgb(var(--foreground));
-  font-family: 'Pretendard', 'Noto Sans KR', 'Inter', sans-serif;
+  font-family: var(--font-be-vietnam-pro), 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 button:disabled,

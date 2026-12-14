@@ -9,6 +9,7 @@
 import { useRouter } from "next/navigation";
 import { Check, Zap, Crown, Sparkles } from "lucide-react";
 import { useSubscription } from "@/context/SubscriptionContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface PricingSectionProps {
   onUpgrade: () => void;
@@ -17,148 +18,120 @@ interface PricingSectionProps {
 export default function PricingSection({ onUpgrade }: PricingSectionProps) {
   const router = useRouter();
   const { plan } = useSubscription();
-
-  const freeBenefits = [
-    "100 free interactions",
-    "5 interviews per day",
-    "Basic AI interview",
-    "Auto scoring",
-    "Community support",
-  ];
-
-  const proBenefits = [
-    "10,000 interactions per day",
-    "Unlimited interviews",
-    "Access all VIP features",
-    "Professional CV builder",
-    "Advanced CV scoring",
-    "Priority 24/7 support",
-  ];
+  const { t } = useLanguage();
 
   return (
     <section
       id="pricing"
-      className="py-24 bg-slate-950 relative overflow-hidden"
+      className="py-20 bg-theme-primary/40 border-y border-theme-border/60 relative overflow-hidden"
     >
-      {/* Background effects */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none" />
-
       <div className="max-w-7xl mx-auto px-6 relative z-10">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800/50 border border-slate-700/50 text-sm font-medium text-cyan-400 mb-6">
-            <Sparkles size={16} /> Simple, transparent pricing
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-theme-primary border border-theme-border text-sm font-semibold text-blue-500 mb-5">
+            <Sparkles size={16} /> {t.pricing.badge}
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black text-white mb-6">
-            Choose the plan that fits you
+          <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-4">
+            {t.pricing.title}
           </h2>
-          <p className="text-slate-400 text-lg sm:text-xl max-w-2xl mx-auto">
-            Start for free, upgrade when needed. No commitments, cancel
-            anytime.
+          <p className="text-theme-text-secondary text-base sm:text-lg max-w-2xl mx-auto">
+            {t.pricing.subtitle}
           </p>
         </div>
 
-        {/* Pricing Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* FREE Card */}
-          <div className="relative bg-slate-900/80 backdrop-blur-xl rounded-3xl border border-slate-700/50 p-8 hover:border-slate-600/80 transition-all duration-500 hover:-translate-y-1 group shadow-xl">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-slate-800 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <Zap className="text-slate-400" size={24} />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-white">Free</h3>
-                <p className="text-slate-500 text-sm font-medium">Basic</p>
-              </div>
-            </div>
-
-            <div className="mb-8">
-              <span className="text-5xl font-black text-white">0đ</span>
-              <span className="text-slate-500 text-sm font-medium ml-2">
-                / forever
-              </span>
-            </div>
-
-            <ul className="space-y-4 mb-10">
-              {freeBenefits.map((b, i) => (
-                <li key={i} className="flex items-center gap-3 text-slate-300">
-                  <div className="w-5 h-5 rounded-full bg-slate-800 flex items-center justify-center shrink-0">
-                    <Check size={12} className="text-slate-400" />
-                  </div>
-                  <span className="text-sm font-medium">{b}</span>
-                </li>
-              ))}
-            </ul>
-
-            <button
-              onClick={() => router.push("/register")}
-              className="w-full py-4 rounded-2xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition-all active:scale-[0.98]"
-            >
-              {plan === "free" ? "Currently Using" : "Sign Up Free"}
-            </button>
-          </div>
-
-          {/* PRO Card */}
-          <div className="relative bg-slate-900/80 backdrop-blur-xl rounded-3xl p-8 hover:-translate-y-1 transition-all duration-500 group shadow-2xl">
-            {/* Animated gradient border */}
-            <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-500 via-cyan-500 to-emerald-500 opacity-20 group-hover:opacity-30 transition-opacity duration-500" />
-            <div className="absolute inset-[1px] rounded-[1.45rem] bg-slate-900/95 backdrop-blur-xl" />
-
-            {/* Popular badge */}
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
-              <div className="px-5 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-blue-500/30">
-                🔥 Most Popular
-              </div>
-            </div>
-
-            <div className="relative z-10">
+          <div className="relative bg-theme-primary rounded-3xl border border-theme-border p-8 hover:border-blue-500/40 transition-all duration-300 shadow-lg flex flex-col justify-between">
+            <div>
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Crown className="text-yellow-400" size={24} />
+                <div className="w-12 h-12 bg-theme-secondary border border-theme-border rounded-2xl flex items-center justify-center">
+                  <Zap className="text-theme-text-secondary" size={24} />
                 </div>
                 <div>
-                  <h3 className="text-xl font-black text-white">Pro</h3>
-                  <p className="text-cyan-400 text-sm font-medium">Advanced</p>
+                  <h3 className="text-xl font-black text-theme-text">{t.pricing.freeTitle}</h3>
+                  <p className="text-theme-muted text-sm font-medium">{t.pricing.freeSub}</p>
                 </div>
               </div>
 
-              <div className="mb-8">
-                <span className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">
-                  99.000đ
-                </span>
-                <span className="text-slate-500 text-sm font-medium ml-2">
-                  / month
+              <div className="mb-7">
+                <span className="text-5xl font-black text-theme-text">0đ</span>
+                <span className="text-theme-muted text-sm font-medium ml-2">
+                  {t.pricing.freePeriod}
                 </span>
               </div>
 
-              <ul className="space-y-4 mb-10">
-                {proBenefits.map((b, i) => (
-                  <li
-                    key={i}
-                    className="flex items-center gap-3 text-slate-200"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center shrink-0">
-                      <Check size={12} className="text-blue-400" />
+              <ul className="space-y-3.5 mb-8">
+                {t.pricing.freeBenefits.map((b, i) => (
+                  <li key={i} className="flex items-center gap-3 text-theme-text-secondary">
+                    <div className="w-5 h-5 rounded-full bg-theme-secondary border border-theme-border flex items-center justify-center shrink-0">
+                      <Check size={12} className="text-blue-500" />
                     </div>
                     <span className="text-sm font-medium">{b}</span>
                   </li>
                 ))}
               </ul>
-
-              <button
-                onClick={onUpgrade}
-                className="w-full py-4 rounded-2xl font-bold text-sm bg-gradient-to-r from-blue-600 to-cyan-500 hover:opacity-90 text-white transition-all shadow-lg shadow-blue-500/30 active:scale-[0.98] flex items-center justify-center gap-2"
-              >
-                {plan === "pro" ? (
-                  "Currently Using Pro ✓"
-                ) : (
-                  <>
-                    <Sparkles size={16} /> Upgrade Now
-                  </>
-                )}
-              </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => router.push("/register")}
+              className="w-full py-3.5 rounded-2xl font-bold text-sm bg-theme-secondary hover:bg-theme-surface text-theme-text border border-theme-border transition-all active:scale-[0.98]"
+            >
+              {plan === "free" ? t.pricing.freeCtaCurrent : t.pricing.freeCtaSignup}
+            </button>
+          </div>
+
+          {/* PRO Card */}
+          <div className="relative bg-theme-primary rounded-3xl border-2 border-blue-500/70 p-8 transition-all duration-300 shadow-2xl flex flex-col justify-between">
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
+              <div className="px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-black uppercase tracking-wider shadow-lg">
+                {t.pricing.proBadge}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-2xl flex items-center justify-center">
+                  <Crown className="text-amber-400" size={24} />
+                </div>
+                <div>
+                  <h3 className="text-xl font-black text-theme-text">{t.pricing.proTitle}</h3>
+                  <p className="text-blue-500 text-sm font-semibold">{t.pricing.proSub}</p>
+                </div>
+              </div>
+
+              <div className="mb-7">
+                <span className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-cyan-400">
+                  99.000đ
+                </span>
+                <span className="text-theme-muted text-sm font-medium ml-2">
+                  {t.pricing.proPeriod}
+                </span>
+              </div>
+
+              <ul className="space-y-3.5 mb-8">
+                {t.pricing.proBenefits.map((b, i) => (
+                  <li key={i} className="flex items-center gap-3 text-theme-text">
+                    <div className="w-5 h-5 rounded-full bg-blue-500/15 flex items-center justify-center shrink-0">
+                      <Check size={12} className="text-blue-500" />
+                    </div>
+                    <span className="text-sm font-medium">{b}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              onClick={onUpgrade}
+              disabled={plan === "pro"}
+              className={`w-full py-3.5 rounded-2xl font-bold text-sm transition-all active:scale-[0.98] ${
+                plan === "pro"
+                  ? "bg-emerald-600/15 text-emerald-500 border border-emerald-500/40 cursor-default"
+                  : "bg-gradient-to-r from-blue-600 to-cyan-500 hover:opacity-95 text-white shadow-lg shadow-blue-500/25"
+              }`}
+            >
+              {plan === "pro" ? t.pricing.proCtaCurrent : t.pricing.proCtaUpgrade}
+            </button>
           </div>
         </div>
       </div>

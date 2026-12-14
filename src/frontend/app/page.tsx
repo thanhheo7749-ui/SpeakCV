@@ -5,10 +5,12 @@
  */
 
 "use client";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useSubscription } from "@/context/SubscriptionContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { ThemeLangControls } from "@/components/Common/ThemeLangControls";
 import PricingSection from "@/components/Landing/PricingSection";
 import { CheckoutModal } from "@/components/Modals";
 import {
@@ -17,13 +19,13 @@ import {
   FileText,
   Star,
   ChevronRight,
-  PlayCircle,
   CheckCircle2,
   Sparkles,
   Upload,
   MessageSquare,
   Award,
   ArrowRight,
+  Zap,
 } from "lucide-react";
 
 function ScrollReveal({
@@ -51,7 +53,7 @@ function ScrollReveal({
           observer.unobserve(el);
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -60px 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
     );
 
     observer.observe(el);
@@ -59,9 +61,9 @@ function ScrollReveal({
   }, []);
 
   const translateMap = {
-    up: "translateY(50px)",
-    left: "translateX(-50px)",
-    right: "translateX(50px)",
+    up: "translateY(32px)",
+    left: "translateX(-32px)",
+    right: "translateX(32px)",
   };
 
   return (
@@ -71,8 +73,7 @@ function ScrollReveal({
       style={{
         opacity: isVisible ? 1 : 0,
         transform: isVisible ? "translate(0)" : translateMap[direction],
-        transition: `opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
-        willChange: "opacity, transform",
+        transition: `opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
       }}
     >
       {children}
@@ -83,546 +84,413 @@ function ScrollReveal({
 export default function LandingPage() {
   const router = useRouter();
   const { user, isLoading } = useAuth();
-  const { upgradeToPro } = useSubscription();
+  const { refreshSubscription } = useSubscription();
+  const { t } = useLanguage();
   const [showCheckout, setShowCheckout] = useState(false);
 
-  const handleStart = () => {
-    router.push("/interview");
-  };
-
-  const handleLogin = () => {
-    router.push("/login");
-  };
+  const handleStart = () => router.push("/interview");
+  const handleLogin = () => router.push("/login");
 
   const handleSmoothScroll = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const href = e.currentTarget.getAttribute("href");
     if (href && href.startsWith("#") && href.length > 1) {
-      const id = href.substring(1);
-      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(href.substring(1))?.scrollIntoView({ behavior: "smooth" });
     }
   };
 
-  if (isLoading) return <div className="min-h-screen bg-theme-secondary"></div>;
+  if (isLoading) return <div className="min-h-screen bg-theme-secondary" />;
 
   return (
-    <div className="min-h-screen bg-theme-secondary text-slate-200 font-sans selection:bg-blue-500/30 overflow-x-hidden">
-      {/* 1. NAVBAR (Sticky & Glassmorphism) */}
-      <nav className="fixed top-0 w-full z-50 bg-theme-secondary/60 backdrop-blur-xl border-b border-theme-border/50">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div
-            className="flex items-center gap-2 cursor-pointer group"
-            onClick={() => window.scrollTo(0, 0)}
+    <div className="min-h-screen bg-theme-secondary text-theme-text font-sans selection:bg-blue-500/30 overflow-x-hidden">
+      {/* 1. NAVBAR */}
+      <nav className="fixed top-0 w-full z-50 bg-theme-primary/80 backdrop-blur-xl border-b border-theme-border/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            className="flex items-center gap-2.5 cursor-pointer group"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
-              <Mic className="text-theme-text" size={24} />
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform duration-300">
+              <Mic className="text-white" size={22} />
             </div>
-            <span className="text-2xl font-black italic tracking-tight text-theme-text group-hover:text-blue-400 transition-colors duration-300">
+            <span className="text-2xl font-black italic tracking-tight text-theme-text group-hover:text-blue-500 transition-colors">
               Speak<span className="text-blue-500">CV</span>
             </span>
+          </button>
+
+          <div className="hidden lg:flex items-center gap-7 text-sm font-semibold text-theme-text-secondary">
+            <a href="#how-it-works" onClick={handleSmoothScroll} className="hover:text-theme-text transition-colors">
+              {t.nav.howItWorks}
+            </a>
+            <a href="#features" onClick={handleSmoothScroll} className="hover:text-theme-text transition-colors">
+              {t.nav.features}
+            </a>
+            <a href="#testimonials" onClick={handleSmoothScroll} className="hover:text-theme-text transition-colors">
+              {t.nav.testimonials}
+            </a>
+            <a href="#pricing" onClick={handleSmoothScroll} className="hover:text-theme-text transition-colors">
+              {t.nav.pricing}
+            </a>
+            <button
+              type="button"
+              onClick={() => router.push("/questions")}
+              className="hover:text-theme-text transition-colors"
+            >
+              {t.nav.questions}
+            </button>
           </div>
 
-          <div className="hidden md:flex items-center gap-8 text-sm font-bold text-theme-text-secondary">
-            <a
-              href="#features"
-              onClick={handleSmoothScroll}
-              className="hover:text-theme-text transition-colors"
-            >
-              Tính năng
-            </a>
-            <a
-              href="#testimonials"
-              onClick={handleSmoothScroll}
-              className="hover:text-theme-text transition-colors"
-            >
-              Đánh giá
-            </a>
-            <a
-              href="#pricing"
-              onClick={handleSmoothScroll}
-              className="hover:text-theme-text transition-colors"
-            >
-              Bảng giá
-            </a>
-          </div>
-
-          <div className="flex gap-4 items-center">
+          <div className="flex gap-2.5 sm:gap-3 items-center">
+            <ThemeLangControls compact />
             {user ? (
               <button
-                onClick={() => router.push("/interview")}
-                className="text-sm font-bold text-slate-300 hover:text-theme-text transition-colors hidden sm:block"
+                type="button"
+                onClick={() => router.push("/dashboard")}
+                className="text-sm font-semibold text-theme-text-secondary hover:text-theme-text transition-colors hidden sm:block px-2"
               >
-                Chào, {user}
+                {t.nav.hello}, {user}
               </button>
             ) : (
               <button
+                type="button"
                 onClick={handleLogin}
-                className="text-sm font-bold text-slate-300 hover:text-theme-text transition-colors hidden sm:block"
+                className="text-sm font-semibold text-theme-text-secondary hover:text-theme-text transition-colors hidden sm:block px-2"
               >
-                Đăng nhập
+                {t.nav.login}
               </button>
             )}
             <button
+              type="button"
               onClick={handleStart}
-              className="bg-gradient-to-r from-blue-600 to-cyan-500 text-theme-text px-6 py-2.5 rounded-full font-bold text-sm hover:opacity-90 transition-all shadow-lg shadow-blue-500/30 active:scale-95 flex items-center gap-2"
+              className="bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-4 sm:px-5 py-2.5 rounded-full font-bold text-sm hover:opacity-95 transition-all shadow-lg shadow-blue-500/25 active:scale-95 flex items-center gap-1.5"
             >
-              Bắt đầu <ChevronRight size={16} />
+              {t.nav.startNow} <ChevronRight size={16} />
             </button>
           </div>
         </div>
       </nav>
 
-      {/* 2. HERO SECTION – float up on page load */}
-      <section className="relative pt-40 pb-24 overflow-hidden">
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[800px] h-[400px] bg-blue-600/20 blur-[120px] rounded-full pointer-events-none"></div>
+      {/* 2. HERO SECTION */}
+      <section className="relative pt-36 pb-20 overflow-hidden">
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[600px] sm:w-[820px] h-[380px] bg-blue-600/15 blur-[120px] rounded-full pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center text-center">
-          <ScrollReveal delay={0}>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-theme-surface/50 border border-theme-border/50 text-sm font-medium text-cyan-400 mb-8">
-              <Sparkles size={16} /> Nền tảng Phỏng vấn giả lập AI hàng đầu
-            </div>
-          </ScrollReveal>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-theme-primary/90 border border-theme-border text-sm font-semibold text-blue-500 mb-7 shadow-sm">
+            <Sparkles size={16} /> {t.landing.badge}
+          </div>
 
-          <ScrollReveal delay={120}>
-            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-black text-theme-text leading-[1.1] tracking-tight mb-8 max-w-5xl">
-              Chinh phục kỳ phỏng vấn với{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-br from-blue-400 via-cyan-400 to-emerald-400">
-                AI
-              </span>
-            </h1>
-          </ScrollReveal>
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-theme-text leading-[1.12] tracking-tight mb-7 max-w-4xl">
+            {t.landing.heroTitlePrefix}{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-br from-blue-500 via-cyan-400 to-emerald-400">
+              {t.landing.heroTitleAccent}
+            </span>
+          </h1>
 
-          <ScrollReveal delay={240}>
-            <p className="text-lg sm:text-xl text-theme-text-secondary max-w-2xl mx-auto mb-12 leading-relaxed">
-              Luyện tập phỏng vấn thực tế, chấm điểm chi tiết tức thì và tạo CV
-              chuyên nghiệp tự động. Ngừng nghi ngờ, bắt đầu thành công.
-            </p>
-          </ScrollReveal>
+          <p className="text-base sm:text-xl text-theme-text-secondary max-w-2xl mx-auto mb-10 leading-relaxed">
+            {t.landing.heroSubtitle}
+          </p>
 
-          <ScrollReveal delay={360}>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20 w-full sm:w-auto">
-              <button
-                onClick={handleStart}
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-slate-900 font-bold text-lg hover:bg-slate-100 transition-all flex items-center justify-center gap-3 active:scale-95"
-              >
-                <Mic size={22} className="text-blue-600" /> Phỏng vấn miễn phí
-              </button>
-              <button
-                onClick={() =>
-                  document
-                    .getElementById("pricing")
-                    ?.scrollIntoView({ behavior: "smooth" })
-                }
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-theme-surface/80 hover:bg-theme-surface text-theme-text font-bold text-lg border border-theme-border/50 transition-all flex items-center justify-center gap-3 backdrop-blur-md active:scale-95"
-              >
-                Xem bảng giá
-              </button>
-            </div>
-          </ScrollReveal>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-16 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleStart}
+              className="w-full sm:w-auto px-7 py-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-base shadow-lg shadow-blue-500/30 transition-all flex items-center justify-center gap-2.5 active:scale-95"
+            >
+              <Mic size={20} /> {t.landing.ctaPrimary}
+            </button>
+            <button
+              type="button"
+              onClick={handleLogin}
+              className="w-full sm:w-auto px-7 py-4 rounded-full bg-theme-primary hover:bg-theme-surface text-theme-text font-bold text-base border border-theme-border transition-all flex items-center justify-center gap-2.5 shadow-sm active:scale-95"
+            >
+              <Zap size={18} className="text-amber-500" /> {t.landing.ctaDemo}
+            </button>
+          </div>
 
-          {/* Hero Visual Mockup */}
-          <ScrollReveal delay={500}>
-            <div className="relative w-full max-w-4xl mx-auto">
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent z-10 w-full h-full pointer-events-none"></div>
-              <div className="bg-theme-primary/80 backdrop-blur-2xl border border-theme-border/60 rounded-3xl p-6 sm:p-10 shadow-[0_0_50px_rgba(59,130,246,0.15)] relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-[80px] rounded-full"></div>
+          {/* Hero Live Interview Preview Card */}
+          <div className="relative w-full max-w-4xl mx-auto">
+            <div className="bg-theme-primary border border-theme-border rounded-3xl p-6 sm:p-9 shadow-2xl relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 blur-[80px] rounded-full pointer-events-none" />
 
-                <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-8 relative z-10">
-                  <div className="text-left flex-1">
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center">
-                        <Mic className="text-blue-400" size={24} />
+              <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8 relative z-10">
+                <div className="text-left flex-1">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-12 h-12 bg-blue-500/15 rounded-2xl flex items-center justify-center shrink-0">
+                      <Mic className="text-blue-500" size={24} />
+                    </div>
+                    <div>
+                      <h3 className="text-theme-text font-bold text-lg sm:text-xl">
+                        {t.landing.mockupRole}
+                      </h3>
+                      <p className="text-theme-text-secondary text-sm">
+                        {t.landing.mockupMeta}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="flex gap-3">
+                      <div className="w-8 h-8 rounded-full bg-theme-surface border border-theme-border flex items-center justify-center shrink-0">
+                        <span className="text-xs font-bold text-blue-500">AI</span>
                       </div>
-                      <div>
-                        <h3 className="text-theme-text font-bold text-xl">
-                          Lập trình viên React Native
-                        </h3>
-                        <p className="text-theme-text-secondary text-sm">
-                          Công ty TechCorp • Chế độ tính giờ
-                        </p>
+                      <div className="bg-theme-secondary p-4 rounded-2xl rounded-tl-sm text-sm text-theme-text border border-theme-border">
+                        {t.landing.mockupAiMsg}
                       </div>
                     </div>
-                    <div className="space-y-4">
-                      <div className="flex gap-3">
-                        <div className="w-8 h-8 rounded-full bg-theme-surface flex items-center justify-center shrink-0">
-                          <span className="text-xs font-bold text-blue-400">
-                            AI
-                          </span>
-                        </div>
-                        <div className="bg-theme-surface/50 p-4 rounded-2xl rounded-tl-sm text-sm text-slate-300 border border-theme-border/50">
-                          Bạn có thể giải thích điểm khác biệt giữa useMemo và
-                          useCallback trong React không?
-                        </div>
+                    <div className="flex gap-3 flex-row-reverse">
+                      <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+                        <span className="text-xs font-bold text-white">{t.landing.mockupYou}</span>
                       </div>
-                      <div className="flex gap-3 flex-row-reverse">
-                        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
-                          <span className="text-xs font-bold text-theme-text">
-                            Bạn
-                          </span>
-                        </div>
-                        <div className="bg-blue-600/20 p-4 rounded-2xl rounded-tr-sm text-sm text-blue-100 border border-blue-500/30">
-                          Chắc chắn rồi! useMemo được dùng để ghi nhớ giá trị,
-                          trong khi useCallback ghi nhớ hàm...
-                        </div>
+                      <div className="bg-blue-600/15 p-4 rounded-2xl rounded-tr-sm text-sm text-theme-text border border-blue-500/30">
+                        {t.landing.mockupUserMsg}
                       </div>
                     </div>
                   </div>
+                </div>
 
-                  <div className="w-full sm:w-64 bg-theme-secondary/80 p-6 rounded-2xl border border-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.15)] flex flex-col items-center justify-center text-center shrink-0">
-                    <p className="text-theme-text-secondary text-sm font-bold mb-2 uppercase tracking-wider">
-                      Điểm Phỏng vấn
-                    </p>
-                    <div className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-400 to-cyan-400 mb-2">
-                      95<span className="text-2xl text-theme-muted">/100</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-emerald-400 text-sm font-medium mt-2 bg-emerald-500/10 px-3 py-1.5 rounded-full">
-                      <CheckCircle2 size={16} /> Câu trả lời xuất sắc
-                    </div>
+                <div className="w-full md:w-64 bg-theme-secondary p-6 rounded-2xl border border-emerald-500/30 shadow-lg flex flex-col items-center justify-center text-center shrink-0">
+                  <p className="text-theme-text-secondary text-xs font-bold mb-2 uppercase tracking-wider">
+                    {t.landing.mockupScoreLabel}
+                  </p>
+                  <div className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-br from-emerald-500 to-cyan-500 mb-2">
+                    95<span className="text-2xl text-theme-muted">/100</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-emerald-500 text-xs font-semibold mt-2 bg-emerald-500/10 px-3 py-1.5 rounded-full">
+                    <CheckCircle2 size={15} /> {t.landing.mockupScoreBadge}
                   </div>
                 </div>
               </div>
             </div>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
 
-      {/* 2.5. HOW IT WORKS SECTION (3 Steps) */}
-      <section className="py-24 relative">
+      {/* 3. HOW IT WORKS */}
+      <section id="how-it-works" className="py-20 relative">
         <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
-            <div className="text-center mb-16">
-              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-6">
-                Chỉ 3 bước đơn giản
+            <div className="text-center mb-14">
+              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-4">
+                {t.landing.stepsTitle}
               </h2>
-              <p className="text-theme-text-secondary text-lg sm:text-xl max-w-2xl mx-auto">
-                Bắt đầu hành trình chinh phục phỏng vấn trong vài phút.
+              <p className="text-theme-text-secondary text-lg max-w-2xl mx-auto">
+                {t.landing.stepsSubtitle}
               </p>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-4 relative">
-            {/* Step 1 */}
-            <ScrollReveal delay={0}>
-              <div className="relative flex flex-col items-center text-center p-8">
-                <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/25">
-                  <Upload className="text-theme-text" size={36} />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+            {[
+              {
+                num: 1,
+                icon: <Upload className="text-white" size={32} />,
+                gradient: "from-blue-600 to-cyan-500",
+                badgeBg: "bg-blue-600",
+                title: t.landing.step1Title,
+                desc: t.landing.step1Desc,
+              },
+              {
+                num: 2,
+                icon: <MessageSquare className="text-white" size={32} />,
+                gradient: "from-purple-600 to-pink-500",
+                badgeBg: "bg-purple-600",
+                title: t.landing.step2Title,
+                desc: t.landing.step2Desc,
+              },
+              {
+                num: 3,
+                icon: <Award className="text-white" size={32} />,
+                gradient: "from-emerald-600 to-teal-500",
+                badgeBg: "bg-emerald-600",
+                title: t.landing.step3Title,
+                desc: t.landing.step3Desc,
+              },
+            ].map((step, i) => (
+              <ScrollReveal key={step.num} delay={i * 120}>
+                <div className="relative flex flex-col items-center text-center p-8 bg-theme-primary rounded-3xl border border-theme-border h-full shadow-sm">
+                  <div className={`w-18 h-18 p-4 bg-gradient-to-br ${step.gradient} rounded-2xl flex items-center justify-center mb-6 shadow-lg`}>
+                    {step.icon}
+                  </div>
+                  <div className={`absolute top-5 left-5 w-8 h-8 ${step.badgeBg} rounded-full flex items-center justify-center text-white font-black text-sm shadow`}>
+                    {step.num}
+                  </div>
+                  <h3 className="text-xl font-bold text-theme-text mb-3">{step.title}</h3>
+                  <p className="text-theme-text-secondary leading-relaxed text-sm">{step.desc}</p>
                 </div>
-                <div className="absolute -top-2 -left-2 w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-theme-text font-black text-lg shadow-lg">
-                  1
-                </div>
-                <h3 className="text-xl font-bold text-theme-text mb-3">
-                  Nhập JD & Vị trí
-                </h3>
-                <p className="text-theme-text-secondary leading-relaxed text-sm">
-                  Dán mô tả công việc (JD) hoặc chọn từ mẫu có sẵn. Chọn phong cách phỏng vấn phù hợp.
-                </p>
-              </div>
-            </ScrollReveal>
-
-            {/* Arrow 1→2 (desktop only) */}
-            <div className="hidden md:flex absolute left-[33%] top-[60px] -translate-x-1/2 z-20">
-              <ArrowRight className="text-theme-text-secondary" size={28} />
-            </div>
-
-            {/* Step 2 */}
-            <ScrollReveal delay={150}>
-              <div className="relative flex flex-col items-center text-center p-8">
-                <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-400 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-purple-500/25">
-                  <MessageSquare className="text-theme-text" size={36} />
-                </div>
-                <div className="absolute -top-2 -left-2 w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-theme-text font-black text-lg shadow-lg">
-                  2
-                </div>
-                <h3 className="text-xl font-bold text-theme-text mb-3">
-                  Phỏng vấn cùng AI
-                </h3>
-                <p className="text-theme-text-secondary leading-relaxed text-sm">
-                  Trò chuyện bằng giọng nói với AI interviewer. Hệ thống hỏi đáp như phỏng vấn thực tế.
-                </p>
-              </div>
-            </ScrollReveal>
-
-            {/* Arrow 2→3 (desktop only) */}
-            <div className="hidden md:flex absolute left-[67%] top-[60px] -translate-x-1/2 z-20">
-              <ArrowRight className="text-theme-text-secondary" size={28} />
-            </div>
-
-            {/* Step 3 */}
-            <ScrollReveal delay={300}>
-              <div className="relative flex flex-col items-center text-center p-8">
-                <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-teal-400 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-emerald-500/25">
-                  <Award className="text-theme-text" size={36} />
-                </div>
-                <div className="absolute -top-2 -left-2 w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center text-theme-text font-black text-lg shadow-lg">
-                  3
-                </div>
-                <h3 className="text-xl font-bold text-theme-text mb-3">
-                  Nhận kết quả & CV
-                </h3>
-                <p className="text-theme-text-secondary leading-relaxed text-sm">
-                  Xem điểm số chi tiết, nhận xét từ AI và tạo CV chuyên nghiệp tự động từ câu trả lời.
-                </p>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 3. FEATURES SECTION (Grid of 3 Cards) */}
-      <section
-        id="features"
-        className="py-24 bg-theme-primary/30 border-y border-theme-border/50 relative"
-      >
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
+      {/* 4. FEATURES */}
+      <section id="features" className="py-20 bg-theme-primary/50 border-y border-theme-border/60">
+        <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
-            <div className="text-center mb-16">
-              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-6">
-                Tại sao chọn SpeakCV?
+            <div className="text-center mb-14">
+              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-4">
+                {t.landing.featuresTitle}
               </h2>
-              <p className="text-theme-text-secondary text-lg sm:text-xl max-w-2xl mx-auto">
-                Mọi thứ bạn cần để tự tin vượt qua kỳ phỏng vấn phần mềm và nhận
-                được lời mời làm việc.
+              <p className="text-theme-text-secondary text-lg max-w-2xl mx-auto">
+                {t.landing.featuresSubtitle}
               </p>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Card 1 */}
-            <ScrollReveal delay={0}>
-              <div className="bg-theme-primary/80 p-8 rounded-3xl border border-theme-border/50 hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
-                <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-blue-700/20 transition-all duration-300">
-                  <Mic className="text-blue-400" size={32} />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {[
+              {
+                icon: <Mic className="text-blue-500" size={30} />,
+                iconBg: "bg-blue-500/10",
+                title: t.landing.feat1Title,
+                desc: t.landing.feat1Desc,
+              },
+              {
+                icon: <BarChart className="text-purple-500" size={30} />,
+                iconBg: "bg-purple-500/10",
+                title: t.landing.feat2Title,
+                desc: t.landing.feat2Desc,
+              },
+              {
+                icon: <FileText className="text-emerald-500" size={30} />,
+                iconBg: "bg-emerald-500/10",
+                title: t.landing.feat3Title,
+                desc: t.landing.feat3Desc,
+              },
+            ].map((feat, i) => (
+              <ScrollReveal key={feat.title} delay={i * 120}>
+                <div className="bg-theme-primary p-8 rounded-3xl border border-theme-border hover:border-blue-500/50 transition-all duration-300 hover:-translate-y-1 shadow-md h-full">
+                  <div className={`w-14 h-14 ${feat.iconBg} rounded-2xl flex items-center justify-center mb-6`}>
+                    {feat.icon}
+                  </div>
+                  <h3 className="text-xl font-bold text-theme-text mb-3">{feat.title}</h3>
+                  <p className="text-theme-text-secondary leading-relaxed text-sm">{feat.desc}</p>
                 </div>
-                <h3 className="text-2xl font-bold text-theme-text mb-4">
-                  Phỏng vấn Giọng nói AI thời gian thực
-                </h3>
-                <p className="text-theme-text-secondary leading-relaxed">
-                  Nói chuyện tự nhiên với người phỏng vấn AI có độ trễ thấp của
-                  chúng tôi. Hệ thống lắng nghe, xử lý ngữ cảnh và tự động điều
-                  chỉnh câu hỏi dựa trên ngành nghề chuyên biệt và các câu trả
-                  lời trước đó của bạn.
-                </p>
-              </div>
-            </ScrollReveal>
-
-            {/* Card 2 */}
-            <ScrollReveal delay={150}>
-              <div className="bg-theme-primary/80 p-8 rounded-3xl border border-theme-border/50 hover:border-purple-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
-                <div className="w-16 h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-purple-500/20 transition-all duration-300">
-                  <BarChart className="text-purple-400" size={32} />
-                </div>
-                <h3 className="text-2xl font-bold text-theme-text mb-4">
-                  Phân tích & Chấm điểm Sâu
-                </h3>
-                <p className="text-theme-text-secondary leading-relaxed">
-                  Được chấm điểm tức thì về chuyên môn, kỹ năng mềm và kỹ năng
-                  giao tiếp. Xem lại phản hồi chi tiết, lịch sử trò chuyện và
-                  câu trả lời mẫu lí tưởng.
-                </p>
-              </div>
-            </ScrollReveal>
-
-            {/* Card 3 */}
-            <ScrollReveal delay={300}>
-              <div className="bg-theme-primary/80 p-8 rounded-3xl border border-theme-border/50 hover:border-emerald-500/50 transition-all duration-300 hover:-translate-y-2 group shadow-xl h-full">
-                <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-emerald-500/20 transition-all duration-300">
-                  <FileText className="text-emerald-400" size={32} />
-                </div>
-                <h3 className="text-2xl font-bold text-theme-text mb-4">
-                  Tạo CV Tự động 1-Chạm
-                </h3>
-                <p className="text-theme-text-secondary leading-relaxed">
-                  Tự động biến những câu trả lời xuất sắc của bạn thành một bản
-                  CV chuyên nghiệp, chuẩn ATS. Chúng tôi trích xuất những kỹ
-                  năng và kinh nghiệm của bạn để tạo ra file PDF tải liền tay.
-                </p>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 4. SOCIAL PROOF / TESTIMONIALS SECTION */}
-      <section
-        id="testimonials"
-        className="py-24 bg-theme-secondary relative overflow-hidden"
-      >
-        <div className="absolute top-1/2 left-0 w-[500px] h-[500px] bg-purple-600/10 blur-[120px] rounded-full pointer-events-none -translate-y-1/2"></div>
-
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
+      {/* 5. TESTIMONIALS */}
+      <section id="testimonials" className="py-20 bg-theme-secondary">
+        <div className="max-w-7xl mx-auto px-6">
           <ScrollReveal>
-            <div className="text-center mb-16">
-              <h2 className="text-3xl sm:text-5xl font-black text-theme-text mb-6">
-                Được yêu thích bởi hàng ngàn ứng viên
+            <div className="text-center mb-14">
+              <h2 className="text-3xl sm:text-5xl font-black text-theme-text">
+                {t.landing.testimonialsTitle}
               </h2>
             </div>
           </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Testimonial 1 */}
-            <ScrollReveal delay={0}>
-              <div className="bg-theme-primary border border-theme-border p-8 rounded-3xl relative h-full">
-                <div className="flex gap-1 mb-6">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star
-                      key={i}
-                      size={18}
-                      className="fill-yellow-500 text-yellow-500"
-                    />
-                  ))}
-                </div>
-                <p className="text-slate-300 mb-8 italic leading-relaxed text-lg">
-                  "Tôi đã vô cùng lo lắng trước buổi phỏng vấn React Native đầu
-                  tiên. Chế độ tính giờ của SpeakCV giúp tôi làm quen với áp
-                  lực. Phản hồi rất chuẩn xác, và tôi đã nhận được công việc!"
-                </p>
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-full flex items-center justify-center text-theme-text font-bold text-xl">
-                    M
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {[
+              { initial: "M", name: "Minh Phạm", role: t.landing.t1Role, quote: t.landing.t1Quote, grad: "from-blue-500 to-indigo-600" },
+              { initial: "T", name: "Trang Nguyễn", role: t.landing.t2Role, quote: t.landing.t2Quote, grad: "from-emerald-500 to-teal-600" },
+              { initial: "D", name: "Đức Trần", role: t.landing.t3Role, quote: t.landing.t3Quote, grad: "from-rose-500 to-orange-500" },
+            ].map((item, idx) => (
+              <ScrollReveal key={item.name} delay={idx * 120}>
+                <div className="bg-theme-primary border border-theme-border p-7 rounded-3xl h-full flex flex-col justify-between shadow-sm">
                   <div>
-                    <h4 className="text-theme-text font-bold">Minh Phạm</h4>
-                    <p className="text-theme-muted text-sm">
-                      Lập trình viên Frontend tại VNG
+                    <div className="flex gap-1 mb-5">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <Star key={i} size={17} className="fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-theme-text-secondary mb-7 italic leading-relaxed text-base">
+                      {item.quote}
                     </p>
                   </div>
-                </div>
-              </div>
-            </ScrollReveal>
-
-            {/* Testimonial 2 */}
-            <ScrollReveal delay={150}>
-              <div className="bg-theme-primary border border-theme-border p-8 rounded-3xl relative h-full">
-                <div className="flex gap-1 mb-6">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star
-                      key={i}
-                      size={18}
-                      className="fill-yellow-500 text-yellow-500"
-                    />
-                  ))}
-                </div>
-                <p className="text-slate-300 mb-8 italic leading-relaxed text-lg">
-                  "AI đặt những câu hỏi bám sát JD. Ban đầu tôi hơi bất ngờ,
-                  nhưng việc luyện tập giúp buổi phỏng vấn thực tế tại Shopee
-                  trở nên thật dễ dàng."
-                </p>
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-theme-text font-bold text-xl">
-                    T
-                  </div>
-                  <div>
-                    <h4 className="text-theme-text font-bold">Trang Nguyễn</h4>
-                    <p className="text-theme-muted text-sm">
-                      Chuyên viên Phân tích Dữ liệu tại Shopee
-                    </p>
+                  <div className="flex items-center gap-3.5">
+                    <div className={`w-11 h-11 bg-gradient-to-br ${item.grad} rounded-full flex items-center justify-center text-white font-bold text-lg`}>
+                      {item.initial}
+                    </div>
+                    <div>
+                      <h4 className="text-theme-text font-bold text-sm">{item.name}</h4>
+                      <p className="text-theme-muted text-xs">{item.role}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </ScrollReveal>
-
-            {/* Testimonial 3 */}
-            <ScrollReveal delay={300}>
-              <div className="bg-theme-primary border border-theme-border p-8 rounded-3xl relative h-full">
-                <div className="flex gap-1 mb-6">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star
-                      key={i}
-                      size={18}
-                      className="fill-yellow-500 text-yellow-500"
-                    />
-                  ))}
-                </div>
-                <p className="text-slate-300 mb-8 italic leading-relaxed text-lg">
-                  "Điều làm tôi bất ngờ nhất là tính năng tạo CV tự động. Hệ
-                  thống lấy câu trả lời từ các buổi phỏng vấn giả lập và cấu
-                  trúc hoàn hảo theo phương pháp STAR. Tiết kiệm cho tôi hàng
-                  giờ đồng hồ!"
-                </p>
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-rose-400 to-orange-500 rounded-full flex items-center justify-center text-theme-text font-bold text-xl">
-                    D
-                  </div>
-                  <div>
-                    <h4 className="text-theme-text font-bold">Đức Trần</h4>
-                    <p className="text-theme-muted text-sm">
-                      Kỹ sư Backend tại FPT
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </ScrollReveal>
+              </ScrollReveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 5. PRICING SECTION */}
+      {/* 6. PRICING */}
       <ScrollReveal>
-        <PricingSection onUpgrade={() => setShowCheckout(true)} />
+        <PricingSection
+          onUpgrade={() => {
+            if (!user) {
+              router.push("/login");
+              return;
+            }
+            setShowCheckout(true);
+          }}
+        />
       </ScrollReveal>
 
-      {/* 6. FINAL CALL TO ACTION & FOOTER */}
+      {/* 7. FINAL CTA */}
       <ScrollReveal>
-        <section className="py-24 relative px-6">
-          <div className="max-w-5xl mx-auto bg-gradient-to-br from-slate-900 to-slate-950 p-1 md:p-[1px] rounded-[2.5rem] relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-500 opacity-20"></div>
-
-            <div className="bg-theme-secondary rounded-[2.4rem] p-10 md:p-20 text-center relative z-10">
-              <h2 className="text-4xl md:text-5xl font-black text-theme-text mb-6">
-                Sẵn sàng nhận được công việc mơ ước?
+        <section className="py-20 px-6">
+          <div className="max-w-5xl mx-auto rounded-[2rem] p-[1px] bg-gradient-to-r from-blue-500/40 via-cyan-400/40 to-emerald-500/40 shadow-xl">
+            <div className="bg-theme-primary rounded-[1.95rem] p-10 md:p-16 text-center">
+              <h2 className="text-3xl md:text-5xl font-black text-theme-text mb-5">
+                {t.landing.ctaBottomTitle}
               </h2>
-              <p className="text-xl text-theme-text-secondary mb-10 max-w-2xl mx-auto">
-                Tham gia cùng hàng ngàn lập trình viên đã nâng cấp kỹ năng phỏng
-                vấn của họ. Nhận{" "}
-                <span className="text-cyan-400 font-bold">
-                  100 lượt miễn phí
-                </span>{" "}
-                ngay hôm nay.
+              <p className="text-lg text-theme-text-secondary mb-9 max-w-2xl mx-auto">
+                {t.landing.ctaBottomSubtitlePrefix}{" "}
+                <span className="text-blue-500 font-bold">{t.landing.ctaBottomHighlight}</span>.
               </p>
               <button
+                type="button"
                 onClick={handleStart}
-                className="px-10 py-5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-theme-text font-black text-xl hover:scale-105 transition-transform shadow-[0_0_40px_rgba(59,130,246,0.4)] flex items-center justify-center gap-3 mx-auto"
+                className="px-9 py-4 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white font-black text-lg hover:scale-[1.02] transition-transform shadow-xl shadow-blue-500/30 inline-flex items-center justify-center gap-2.5"
               >
-                Bắt đầu ngay <ChevronRight size={24} />
+                {t.landing.ctaBottomButton} <ArrowRight size={20} />
               </button>
             </div>
           </div>
         </section>
       </ScrollReveal>
 
-      {/* Footer */}
-      <ScrollReveal>
-        <footer className="border-t border-theme-border/60 bg-theme-secondary py-12">
-          <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <Mic className="text-blue-500" size={20} />
-              <span className="text-xl font-black italic tracking-tight text-theme-text">
-                Speak<span className="text-blue-500">CV</span>
-              </span>
-            </div>
-            <div className="flex gap-6 text-sm text-theme-muted font-medium">
-              <a href="#" className="hover:text-theme-text transition-colors">
-                Chính sách Bảo mật
-              </a>
-              <a href="#" className="hover:text-theme-text transition-colors">
-                Điều khoản Dịch vụ
-              </a>
-              <a href="#" className="hover:text-theme-text transition-colors">
-                Liên hệ Hỗ trợ
-              </a>
-            </div>
-            <p className="text-theme-muted text-sm">
-              © {new Date().getFullYear()} SpeakCV. Đã đăng ký Bản quyền.
-            </p>
+      {/* FOOTER */}
+      <footer className="border-t border-theme-border bg-theme-primary py-10">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <Mic className="text-blue-500" size={20} />
+            <span className="text-xl font-black italic tracking-tight text-theme-text">
+              Speak<span className="text-blue-500">CV</span>
+            </span>
           </div>
-        </footer>
-      </ScrollReveal>
+          <div className="flex gap-6 text-sm text-theme-muted font-medium">
+            <a href="#features" onClick={handleSmoothScroll} className="hover:text-theme-text transition-colors">
+              {t.nav.features}
+            </a>
+            <a href="#pricing" onClick={handleSmoothScroll} className="hover:text-theme-text transition-colors">
+              {t.nav.pricing}
+            </a>
+            <a
+              href="https://github.com/thanhheo7749-ui/SpeakCV"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-theme-text transition-colors"
+            >
+              {t.landing.footerGithub}
+            </a>
+          </div>
+          <p className="text-theme-muted text-xs">
+            © {new Date().getFullYear()} SpeakCV. {t.landing.footerCopyright}
+          </p>
+        </div>
+      </footer>
 
-      {/* Checkout Modal */}
       <CheckoutModal
         show={showCheckout}
         onClose={() => setShowCheckout(false)}
-        onSuccess={upgradeToPro}
+        onSuccess={() => {
+          refreshSubscription();
+        }}
       />
     </div>
   );

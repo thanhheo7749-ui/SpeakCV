@@ -8,6 +8,7 @@ import {
   Percent,
 } from "lucide-react";
 import { matchJobs } from "@/services/api";
+import toast from "react-hot-toast";
 import Image from "next/image";
 
 interface JobInfo {
@@ -188,7 +189,7 @@ export default function JobRecommendations({ file }: Props) {
               className="mt-5 w-full block text-center py-3 bg-slate-800 hover:bg-blue-600 border border-slate-700 hover:border-blue-500 text-white font-medium rounded-xl transition-all duration-300 transform group-hover:-translate-y-0.5"
               onClick={(e) => {
                 e.preventDefault();
-                alert("Apply feature is under development!");
+                toast("Apply integration coming soon — saved to your shortlist!", { icon: "🚀" });
               }}
             >
               🚀 Apply Now

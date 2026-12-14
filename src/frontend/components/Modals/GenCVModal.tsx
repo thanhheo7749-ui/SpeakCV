@@ -252,7 +252,7 @@ export default function GenCVModal({ show, onClose, userProfile }: any) {
         pdf.save(fileName);
       } catch (error) {
         console.error("Error creating PDF:", error);
-        alert("An error occurred while exporting the file!");
+        toast.error("An error occurred while exporting the PDF!");
       } finally {
         setIsDownloading(false);
       }

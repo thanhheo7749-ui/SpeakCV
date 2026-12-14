@@ -5,6 +5,7 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from "react";
+import toast from "react-hot-toast";
 
 export const useMicrophone = (lang: string = "en-US") => {
   const [text, setText] = useState("");
@@ -92,7 +93,7 @@ export const useMicrophone = (lang: string = "en-US") => {
         console.log("Mic is already active");
       }
     } else {
-      alert("Your browser does not support this feature (please use Chrome or Edge).");
+      toast.error("Your browser does not support voice recognition. Please use Chrome/Edge or type directly.");
     }
   };
 

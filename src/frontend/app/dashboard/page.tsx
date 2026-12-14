@@ -8,6 +8,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { ThemeLangControls } from "@/components/Common/ThemeLangControls";
 import { getMyStats } from "@/services/api";
 import {
   BarChart3,
@@ -77,6 +79,7 @@ interface StatsData {
 export default function DashboardPage() {
   const router = useRouter();
   const { user, token, isLoading: authLoading } = useAuth();
+  const { t } = useLanguage();
   const [stats, setStats] = useState<StatsData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -107,20 +110,20 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-theme-secondary text-slate-200">
+    <div className="min-h-screen bg-theme-secondary text-theme-text">
       {/* Header */}
-      <div className="bg-theme-primary/50 border-b border-theme-border/50 backdrop-blur-xl sticky top-0 z-30">
+      <div className="bg-theme-primary/80 border-b border-theme-border backdrop-blur-xl sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <button
             onClick={() => router.push("/interview")}
-            className="flex items-center gap-2 text-theme-text-secondary hover:text-theme-text transition-colors font-bold"
+            className="flex items-center gap-2 text-theme-text-secondary hover:text-theme-text transition-colors font-bold text-sm"
           >
-            <ArrowLeft size={18} /> Quay lại
+            <ArrowLeft size={18} /> {t.common.back}
           </button>
           <h1 className="text-lg font-bold text-theme-text flex items-center gap-2">
-            <BarChart3 size={20} className="text-blue-400" /> Dashboard
+            <BarChart3 size={20} className="text-blue-500" /> {t.dashboard.title}
           </h1>
-          <div className="w-20" />
+          <ThemeLangControls compact />
         </div>
       </div>
 
@@ -128,24 +131,24 @@ export default function DashboardPage() {
         {/* Welcome */}
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-theme-text">
-            Chào, {user} 👋
+            {t.dashboard.welcome}, {user}
           </h2>
           <p className="text-theme-text-secondary mt-1">
-            Đây là thống kê hành trình luyện phỏng vấn của bạn
+            {t.dashboard.subtitle}
           </p>
         </div>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            icon={<Target className="text-blue-400" size={22} />}
-            label="Tổng buổi"
+            icon={<Target className="text-blue-500" size={22} />}
+            label={t.dashboard.totalSessions}
             value={stats?.total_interviews || 0}
             color="blue"
           />
           <StatCard
-            icon={<TrendingUp className="text-emerald-400" size={22} />}
-            label="Điểm TB"
+            icon={<TrendingUp className="text-emerald-500" size={22} />}
+            label={t.dashboard.avgScore}
             value={stats?.avg_score || 0}
             suffix="/10"
             color="emerald"

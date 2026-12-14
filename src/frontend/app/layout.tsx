@@ -8,10 +8,10 @@ import "@/components/css/globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { SubscriptionProvider } from "@/context/SubscriptionContext";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { Toaster } from "react-hot-toast";
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
-
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -22,33 +22,31 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "SpeakCV – AI Interview Practice & Professional CV Builder",
+  title: "SpeakCV – AI Interview Practice & ATS CV Copilot",
   description:
-    "Practice realistic interviews with AI, get instant detailed scoring, and auto-generate professional CVs. The leading AI interview platform.",
+    "Practice realistic 1-on-1 interviews with AI, receive instant detailed scoring, and optimize ATS-ready CVs for every job description.",
   keywords: [
     "AI interview",
     "interview practice",
-    "CV builder",
+    "ATS CV builder",
     "SpeakCV",
-    "AI interview",
-    "CV builder",
     "mock interview",
     "interview scoring",
   ],
   authors: [{ name: "SpeakCV Team" }],
   openGraph: {
-    title: "SpeakCV – AI Interview Practice & Professional CV Builder",
+    title: "SpeakCV – AI Interview Practice & ATS CV Copilot",
     description:
-      "Practice realistic interviews with AI, get instant detailed scoring, and auto-generate professional CVs.",
+      "Practice realistic 1-on-1 interviews with AI, get instant detailed scoring, and build ATS-ready CVs.",
     type: "website",
-    locale: "en_US",
+    locale: "vi_VN",
     siteName: "SpeakCV",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SpeakCV – AI Interview Practice & Professional CV Builder",
+    title: "SpeakCV – AI Interview Practice & ATS CV Copilot",
     description:
-      "Practice realistic interviews with AI, get instant detailed scoring, and auto-generate professional CVs.",
+      "Practice realistic 1-on-1 interviews with AI, get instant detailed scoring, and build ATS-ready CVs.",
   },
   icons: {
     icon: [
@@ -58,48 +56,47 @@ export const metadata: Metadata = {
       { url: "/favicon/android-icon-192x192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: [
-      { url: "/favicon/apple-icon-57x57.png", sizes: "57x57" },
-      { url: "/favicon/apple-icon-60x60.png", sizes: "60x60" },
-      { url: "/favicon/apple-icon-72x72.png", sizes: "72x72" },
-      { url: "/favicon/apple-icon-76x76.png", sizes: "76x76" },
-      { url: "/favicon/apple-icon-114x114.png", sizes: "114x114" },
-      { url: "/favicon/apple-icon-120x120.png", sizes: "120x120" },
-      { url: "/favicon/apple-icon-144x144.png", sizes: "144x144" },
-      { url: "/favicon/apple-icon-152x152.png", sizes: "152x152" },
-      { url: "/favicon/apple-icon-180x180.png", sizes: "180x180" },
-    ],
-    other: [
-      { rel: "icon", url: "/favicon/android-icon-36x36.png", sizes: "36x36", type: "image/png" },
-      { rel: "icon", url: "/favicon/android-icon-48x48.png", sizes: "48x48", type: "image/png" },
-      { rel: "icon", url: "/favicon/android-icon-72x72.png", sizes: "72x72", type: "image/png" },
-      { rel: "icon", url: "/favicon/android-icon-96x96.png", sizes: "96x96", type: "image/png" },
-      { rel: "icon", url: "/favicon/android-icon-144x144.png", sizes: "144x144", type: "image/png" },
+      { url: "/favicon/apple-icon-180x180.png", sizes: "180x180", type: "image/png" },
     ],
   },
   manifest: "/favicon/manifest.json",
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var t = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    var l = localStorage.getItem('speakcv_lang') || 'vi';
+    document.documentElement.lang = l === 'en' ? 'en' : 'vi';
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "disabled-google-oauth";
+
   return (
-    <html lang="en">
+    <html lang="vi" data-theme="dark" suppressHydrationWarning className={beVietnamPro.variable}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className={beVietnamPro.className}>
-        <GoogleOAuthProvider
-          clientId={
-            process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "YOUR_GOOGLE_CLIENT_ID"
-          }
-        >
-        <AuthProvider>
-            <SubscriptionProvider>
-              <ThemeProvider>
-                <Toaster position="top-right" />
-                {children}
-              </ThemeProvider>
-            </SubscriptionProvider>
-          </AuthProvider>
+        <GoogleOAuthProvider clientId={googleClientId}>
+          <LanguageProvider>
+            <AuthProvider>
+              <SubscriptionProvider>
+                <ThemeProvider>
+                  <Toaster position="top-right" />
+                  {children}
+                </ThemeProvider>
+              </SubscriptionProvider>
+            </AuthProvider>
+          </LanguageProvider>
         </GoogleOAuthProvider>
       </body>
     </html>

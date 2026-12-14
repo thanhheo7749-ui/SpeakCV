@@ -29,13 +29,18 @@ import {
   Camera,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth, getStoredAuthToken } from "@/context/AuthContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { ThemeLangControls } from "@/components/Common/ThemeLangControls";
+import toast from "react-hot-toast";
 
 export default function ProfilePage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteExpId, setConfirmDeleteExpId] = useState<number | null>(null);
   const [cvInputMode, setCvInputMode] = useState<"upload" | "paste">("upload");
   const [extractingCv, setExtractingCv] = useState(false);
   const [parsingCv, setParsingCv] = useState(false);
@@ -58,7 +63,7 @@ export default function ProfilePage() {
 
   // Load data when page opens
   useEffect(() => {
-    const token = sessionStorage.getItem("token");
+    const token = getStoredAuthToken();
     if (!token) {
       router.push("/login");
       return;
@@ -70,9 +75,9 @@ export default function ProfilePage() {
         setExps(data.experiences || []);
         setHistories(historyData.histories || []);
       })
-      .catch(() => alert("Lỗi tải dữ liệu!"))
+      .catch(() => toast.error(t.profile.loadError))
       .finally(() => setLoading(false));
-  }, [router]);
+  }, [router, t.profile.loadError]);
 
   // COMPRESS AND SAVE AVATAR IMAGE
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -118,11 +123,13 @@ export default function ProfilePage() {
     setSaving(true);
     try {
       await updateProfileInfo(info);
-      if (info.full_name) sessionStorage.setItem("userName", info.full_name);
-      alert("🎉 Đã lưu thông tin thành công!");
-      window.location.reload();
+      if (info.full_name) {
+        localStorage.setItem("userName", info.full_name);
+        sessionStorage.setItem("userName", info.full_name);
+      }
+      toast.success(t.profile.savedSuccess);
     } catch {
-      alert("❌ Có lỗi xảy ra khi lưu thông tin!");
+      toast.error(t.profile.saveError);
     } finally {
       setSaving(false);
     }
@@ -203,8 +210,10 @@ export default function ProfilePage() {
 
   // Add experience handler
   const handleAddExp = async () => {
-    if (!newExp.company_name || !newExp.position)
-      return alert("Vui lòng điền đủ Tên công ty và Vị trí!");
+    if (!newExp.company_name || !newExp.position) {
+      toast.error(t.profile.expRequired);
+      return;
+    }
     try {
       await addExperience(newExp);
       const data = await getMyProfile();
@@ -215,19 +224,26 @@ export default function ProfilePage() {
         start_date: "",
         description: "",
       });
+      toast.success(t.profile.expAdded);
     } catch {
-      alert("Lỗi khi thêm kinh nghiệm!");
+      toast.error(t.profile.saveError);
     }
   };
 
-  // Delete experience handler
+  // Delete experience handler (2-click inline confirmation)
   const handleDeleteExp = async (id: number) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa kinh nghiệm này?")) return;
+    if (confirmDeleteExpId !== id) {
+      setConfirmDeleteExpId(id);
+      toast(t.interview.deleteConfirm, { icon: "⚠️" });
+      return;
+    }
+    setConfirmDeleteExpId(null);
     try {
       await deleteExperience(id);
       setExps(exps.filter((e) => e.id !== id));
+      toast.success(t.profile.expDeleted);
     } catch {
-      alert("Lỗi khi xóa!");
+      toast.error(t.profile.saveError);
     }
   };
 
@@ -245,11 +261,12 @@ export default function ProfilePage() {
         {/* --- HEADER WITH EXIT BUTTON --- */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end border-b border-theme-border pb-4 gap-4">
           <div>
-            <h1 className="text-3xl font-bold">Hồ sơ của tôi</h1>
+            <h1 className="text-3xl font-bold text-theme-text">{t.profile.title}</h1>
             <p className="text-theme-text-secondary mt-2">
-              Dữ liệu này sẽ được dùng để tự động tạo CV cho bạn.
+              {t.profile.subtitle}
             </p>
           </div>
+          <ThemeLangControls />
 
           {/* BACK TO HOME BUTTON */}
           <button

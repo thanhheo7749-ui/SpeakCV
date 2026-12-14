@@ -38,6 +38,7 @@ import {
   Camera,
 } from "lucide-react";
 import { useTheme } from "@/context/ThemeContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 import { renameInterview, deleteInterview } from "@/services/api";
 import toast from "react-hot-toast";
@@ -88,9 +89,11 @@ export function Sidebar({
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const { tokens, plan } = useSubscription();
   const { theme, toggleTheme } = useTheme();
+  const { t } = useLanguage();
 
   const handleRename = async (id: number) => {
     if (!editTitle.trim()) return;
@@ -119,12 +122,16 @@ export function Sidebar({
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this history?")) return;
-    // Optimistic: remove item immediately
+    if (confirmDeleteId !== id) {
+      setConfirmDeleteId(id);
+      return;
+    }
+    setConfirmDeleteId(null);
+    setOpenMenuId(null);
     const previousHistories = [...interviewHistories];
     const newHistories = interviewHistories.filter((h) => h.id !== id);
     setInterviewHistories(newHistories);
-    toast.success("Deleted successfully!");
+    toast.success(t.common.delete);
     if (currentHistoryId === id) {
       handleRetry();
     }
@@ -132,7 +139,6 @@ export function Sidebar({
     try {
       await deleteInterview(id);
     } catch {
-      // Rollback on failure
       setInterviewHistories(previousHistories);
       toast.error("Delete failed! Reverted.");
     }
@@ -194,7 +200,7 @@ export function Sidebar({
                   <div className="flex text-[11px] items-center gap-1 mt-0.5 font-medium text-theme-text-secondary">
                     <Sparkles size={10} className="text-yellow-400" />
                     <span>
-                      Interactions:{" "}
+                      {t.interview.interactions}:{" "}
                       <span className="text-yellow-400 font-bold">
                         {tokens}
                       </span>{" "}
@@ -219,7 +225,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-4 py-2 text-sm text-theme-text hover:bg-theme-border hover:text-theme-accent rounded-lg flex items-center gap-3"
                   >
-                    <User size={16} /> My Profile
+                    <User size={16} /> {t.interview.myProfile}
                   </button>
                   <button
                     onClick={() => {
@@ -228,7 +234,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-4 py-2 text-sm text-theme-text hover:bg-theme-border hover:text-blue-600 rounded-lg flex items-center gap-3"
                   >
-                    <CreditCard size={16} /> My Subscription
+                    <CreditCard size={16} /> {t.interview.mySubscription}
                   </button>
                   {isAdmin && (
                     <button
@@ -238,7 +244,7 @@ export function Sidebar({
                       }}
                       className="w-full text-left px-4 py-2 text-sm text-orange-400 hover:bg-theme-border rounded-lg flex items-center gap-3"
                     >
-                      <ShieldCheck size={16} /> Admin Panel
+                      <ShieldCheck size={16} /> {t.interview.adminPanel}
                     </button>
                   )}
                   <button
@@ -248,7 +254,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-theme-border rounded-lg flex items-center gap-3 mt-1"
                   >
-                    <LogOut size={16} /> Log Out
+                    <LogOut size={16} /> {t.interview.logout}
                   </button>
                 </div>
               )}
@@ -256,9 +262,9 @@ export function Sidebar({
           ) : (
             <button
               onClick={() => router.push("/login")}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-theme-text rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 active:scale-95 transition-all"
+              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 active:scale-95 transition-all"
             >
-              <LogIn size={18} /> Sign In / Sign Up
+              <LogIn size={18} /> {t.interview.signInSignUp}
             </button>
           )}
         </div>
@@ -270,7 +276,7 @@ export function Sidebar({
             className="w-full flex items-center justify-between p-3 bg-theme-primary border border-theme-border hover:border-theme-text-secondary rounded-xl text-theme-text font-bold transition-colors"
           >
             <span className="flex items-center gap-2 text-sm">
-              <Briefcase size={18} className="text-yellow-500" /> Tools
+              <Briefcase size={18} className="text-yellow-500" /> {t.interview.tools}
             </span>
             {showToolsMenu ? (
               <ChevronUp size={16} className="text-theme-muted" />
@@ -285,20 +291,20 @@ export function Sidebar({
                 onClick={() => toggleModal("cv", true)}
                 className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-yellow-400 rounded-lg flex items-center gap-3"
               >
-                <Sparkles size={16} /> Create CV (Demo)
+                <Sparkles size={16} /> {t.interview.createCv}
               </button>
               <button
                 id="tour-step-cv"
                 onClick={() => toggleModal("review", true)}
                 className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-purple-400 rounded-lg flex items-center gap-3"
               >
-                <FileText size={16} /> Review CV
+                <FileText size={16} /> {t.interview.reviewCv}
               </button>
               <button
                 onClick={() => toggleModal("makeover", true)}
                 className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-pink-400 rounded-lg flex items-center gap-3"
               >
-                <Wand2 size={16} /> Edit CV
+                <Wand2 size={16} /> {t.interview.editCv}
               </button>
               {user && (
                 <>
@@ -307,13 +313,13 @@ export function Sidebar({
                     onClick={() => router.push("/dashboard")}
                     className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-blue-400 rounded-lg flex items-center gap-3"
                   >
-                    <BarChart3 size={16} /> My Dashboard
+                    <BarChart3 size={16} /> {t.interview.myDashboard}
                   </button>
                   <button
                     onClick={() => router.push("/questions")}
                     className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-emerald-400 rounded-lg flex items-center gap-3"
                   >
-                    <HelpCircle size={16} /> Question Bank
+                    <HelpCircle size={16} /> {t.interview.questionBank}
                   </button>
                   <div className="border-t border-theme-border/50 my-1" />
                   <button
@@ -323,7 +329,7 @@ export function Sidebar({
                     }}
                     className="w-full text-left px-3 py-2.5 text-sm text-theme-text-secondary hover:bg-theme-surface hover:text-indigo-400 rounded-lg flex items-center gap-3"
                   >
-                    <Camera size={16} /> Camera Interview <span className="ml-auto text-[10px] bg-indigo-500/20 text-indigo-400 px-1.5 rounded">NEW</span>
+                    <Camera size={16} /> {t.interview.cameraMode} <span className="ml-auto text-[10px] bg-indigo-500/20 text-indigo-400 px-1.5 rounded">NEW</span>
                   </button>
                 </>
               )}
@@ -335,7 +341,7 @@ export function Sidebar({
         <div className="flex-1 overflow-y-auto custom-scrollbar relative">
           <div className="flex justify-between items-center sticky top-0 bg-theme-primary px-4 pt-4 pb-3 z-10 border-b border-theme-border/50">
             <h3 className="text-xs font-black text-theme-muted uppercase tracking-widest">
-              Practice History
+              {t.interview.historyTitle}
             </h3>
             <button
               onClick={handleRetry}
@@ -489,11 +495,10 @@ export function Sidebar({
                         <button
                           onClick={() => {
                             handleDelete(h.id);
-                            setOpenMenuId(null);
                           }}
                           className="w-full text-left px-3 py-1.5 text-xs text-red-400 hover:bg-theme-border flex items-center gap-2"
                         >
-                          <Trash2 size={12} /> Delete
+                          <Trash2 size={12} /> {confirmDeleteId === h.id ? t.interview.deleteConfirm : t.common.delete}
                         </button>
                       </div>
                     )}
@@ -524,9 +529,9 @@ export function Sidebar({
           <button
             onClick={() => toggleModal("settings", true)}
             className="flex-1 flex items-center justify-center gap-2 p-3 bg-theme-surface hover:bg-theme-border text-theme-text-secondary hover:text-theme-text rounded-xl transition-colors font-bold text-sm"
-            aria-label="Settings"
+            aria-label={t.interview.settings}
           >
-            <Settings size={18} /> Settings
+            <Settings size={18} /> {t.interview.settings}
           </button>
 
           <button

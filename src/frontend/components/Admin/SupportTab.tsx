@@ -114,10 +114,11 @@ export function SupportTab() {
 
   const connectAdminWebSocket = () => {
     const wsUrl = process.env.NEXT_PUBLIC_API_URL
-      ? process.env.NEXT_PUBLIC_API_URL.replace("http", "ws")
+      ? process.env.NEXT_PUBLIC_API_URL.replace(/^http/, "ws")
       : "ws://127.0.0.1:8000";
 
-    const socket = new WebSocket(`${wsUrl}/api/support/ws/admin`);
+    const authQuery = token ? `?token=${encodeURIComponent(token)}` : "";
+    const socket = new WebSocket(`${wsUrl}/api/support/ws/admin${authQuery}`);
 
     socket.onmessage = (event) => {
       try {

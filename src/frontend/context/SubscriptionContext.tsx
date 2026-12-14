@@ -14,12 +14,13 @@ import {
   ReactNode,
 } from "react";
 import { getMyProfile, upgradeToPro as upgradeApi } from "@/services/api";
+import { getStoredAuthToken } from "@/context/AuthContext";
 
 interface SubscriptionContextType {
   plan: "free" | "pro";
   tokens: number;
-  upgradeToPro: () => void;
-  refreshSubscription: () => void;
+  upgradeToPro: () => Promise<void>;
+  refreshSubscription: () => Promise<void>;
 }
 
 const SubscriptionContext = createContext<SubscriptionContextType>(
@@ -28,14 +29,13 @@ const SubscriptionContext = createContext<SubscriptionContextType>(
 
 export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
   const [plan, setPlan] = useState<"free" | "pro">("free");
-  const [tokens, setTokens] = useState(50);
+  const [tokens, setTokens] = useState(100);
 
   const refreshSubscription = useCallback(async () => {
-    const token = sessionStorage.getItem("token");
+    const token = getStoredAuthToken();
     if (!token) {
-      // Not logged in — reset to free defaults
       setPlan("free");
-      setTokens(50);
+      setTokens(100);
       return;
     }
 
@@ -43,24 +43,21 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       const profile = await getMyProfile();
       const userPlan = profile.plan === "pro" ? "pro" : "free";
       setPlan(userPlan);
-      setTokens(profile.credits ?? (userPlan === "pro" ? 10000 : 50));
+      setTokens(profile.credits ?? (userPlan === "pro" ? 10000 : 100));
     } catch {
       setPlan("free");
-      setTokens(50);
+      setTokens(100);
     }
   }, []);
 
-  // Refresh subscription on mount and when auth changes
   useEffect(() => {
     refreshSubscription();
 
-    // Listen for login/logout events
     const handleStorage = (e: StorageEvent) => {
       if (e.key === "token") {
         refreshSubscription();
       }
     };
-    // auth-changed fires in the same tab (StorageEvent only fires in other tabs)
     const handleAuthChanged = () => refreshSubscription();
     window.addEventListener("auth-changed", handleAuthChanged);
     window.addEventListener("storage", handleStorage);
@@ -75,6 +72,7 @@ export const SubscriptionProvider = ({ children }: { children: ReactNode }) => {
       await upgradeApi();
       setPlan("pro");
       setTokens(10000);
+      window.dispatchEvent(new Event("auth-changed"));
     } catch (e) {
       console.error("Failed to upgrade:", e);
     }

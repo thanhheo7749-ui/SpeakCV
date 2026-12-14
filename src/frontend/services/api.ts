@@ -4,13 +4,25 @@
  * See the LICENSE file in the project root for more information.
  */
 
-export const API_URL = `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/api`;
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+export const API_URL = `${API_BASE_URL}/api`;
+
+const getToken = (): string | null => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("token") || sessionStorage.getItem("token");
+};
+
+export const getPublicConfig = async () => {
+  const res = await fetch(`${API_URL}/config/public`);
+  if (!res.ok) return null;
+  return res.json();
+};
 
 // --- API REQUEST WRAPPER ---
 export async function apiRequest(url: string, options?: RequestInit): Promise<Response> {
   const res = await fetch(url, options);
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: 'Unknown error' }));
+    const error = await res.json().catch(() => ({ detail: "Unknown error" }));
     throw new Error(error.detail || `HTTP ${res.status}`);
   }
   return res;
@@ -26,9 +38,15 @@ export const chatWithAI = async (
   lang: string = "vi",
   interviewContext: Record<string, unknown> | null = null,
 ) => {
+  const token = getToken();
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const res = await fetch(`${API_URL}/chat`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({
       user_text: text,
       jd_text: jd,
@@ -38,9 +56,8 @@ export const chatWithAI = async (
       chat_history: chatHistory,
       interview_context: interviewContext,
     }),
-    signal: signal
+    signal: signal,
   });
-  if (!res.ok) throw new Error("API Error");
   return res;
 };
 
@@ -54,7 +71,7 @@ export const endInterview = async (
   questionLimit?: number,
   timeLimit?: number
 ) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const bodyData: any = { 
     history, 
     jd_text: jdText, 
@@ -88,7 +105,7 @@ export const getHint = async (lastQuestion: string, jdText: string, lang: string
 };
 
 export const upgradeToPro = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await apiRequest(`${API_URL}/upgrade-pro`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
@@ -167,7 +184,7 @@ export const loginGoogle = async (token: string) => {
 // --- PROFILE APIs ---
 
 const getAuthHeaders = () => {
-    const token = sessionStorage.getItem("token");
+    const token = getToken();
     return { 
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`
@@ -218,7 +235,7 @@ export const parseMasterCV = async (cvText: string) => {
     const res = await apiRequest(`${API_URL}/cv/parse-master-cv`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cv_text: cvText }),
+        body: JSON.stringify({ cv_text: cvText, raw_text: cvText }),
     });
     return res.json();
 };
@@ -244,7 +261,7 @@ export const deleteExperience = async (id: number) => {
 
 // --- GET HISTORY ---
 export const getHistory = async () => {
-    const token = sessionStorage.getItem("token");
+    const token = getToken();
     const res = await apiRequest(`${API_URL}/history`, {
         headers: { Authorization: `Bearer ${token}` },
     });
@@ -252,7 +269,7 @@ export const getHistory = async () => {
 };
 
 export const renameInterview = async (id: number, title: string) => {
-    const token = sessionStorage.getItem("token");
+    const token = getToken();
     const res = await fetch(`${API_URL}/history/${id}`, {
         method: "PUT",
         headers: { 
@@ -266,7 +283,7 @@ export const renameInterview = async (id: number, title: string) => {
 };
 
 export const deleteInterview = async (id: number) => {
-    const token = sessionStorage.getItem("token");
+    const token = getToken();
     const res = await fetch(`${API_URL}/history/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
@@ -279,7 +296,7 @@ export const updateInterviewConfig = async (
     historyId: number,
     data: { interview_type: string; question_limit: number; time_limit: number }
 ) => {
-    const token = sessionStorage.getItem("token");
+    const token = getToken();
     const res = await fetch(`${API_URL}/history/${historyId}/config`, {
         method: "PATCH",
         headers: {
@@ -294,7 +311,7 @@ export const updateInterviewConfig = async (
 
 // --- API ADMIN ---
 export const getAdminDashboard = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/dashboard`, {
       headers: { Authorization: `Bearer ${token}` },
   });
@@ -303,7 +320,7 @@ export const getAdminDashboard = async () => {
 };
 
 export const getSystemLogs = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/interviews`, {
       headers: { Authorization: `Bearer ${token}` },
   });
@@ -312,7 +329,7 @@ export const getSystemLogs = async () => {
 };
 
 export const getSystemConfig = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/config`, {
       headers: { Authorization: `Bearer ${token}` },
   });
@@ -326,7 +343,7 @@ export const updateSystemConfig = async (
   aiEnableBrainRetrieval: boolean,
   aiBrainIngestionEnrichmentEnabled: boolean
 ) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/config`, {
       method: "PUT",
       headers: {
@@ -345,7 +362,7 @@ export const updateSystemConfig = async (
 };
 
 export const uploadAIBrainFile = async (file: File) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const formData = new FormData();
   formData.append("file", file);
   const res = await fetch(`${API_URL}/admin/ai-brain/ingestion/upload`, {
@@ -361,7 +378,7 @@ export const uploadAIBrainFile = async (file: File) => {
 };
 
 export const createAIBrainIngestionJob = async (fileKey: string, version?: string) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/ai-brain/ingestion/jobs`, {
     method: "POST",
     headers: {
@@ -378,7 +395,7 @@ export const createAIBrainIngestionJob = async (fileKey: string, version?: strin
 };
 
 export const getAIBrainIngestionJob = async (jobId: string) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/ai-brain/ingestion/jobs/${jobId}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -390,7 +407,7 @@ export const getAIBrainIngestionJob = async (jobId: string) => {
 };
 
 export const applyAIBrainDraft = async (jobId: string, confidenceThreshold: number = 0.65) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/ai-brain/ingestion/jobs/${jobId}/apply-draft`, {
     method: "POST",
     headers: {
@@ -407,7 +424,7 @@ export const applyAIBrainDraft = async (jobId: string, confidenceThreshold: numb
 };
 
 export const publishAIBrainVersion = async (version: string) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/ai-brain/publish/${encodeURIComponent(version)}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
@@ -420,7 +437,7 @@ export const publishAIBrainVersion = async (version: string) => {
 };
 
 export const getAIBrainVersions = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/ai-brain/versions`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -438,7 +455,7 @@ export const assembleAIBrainPrompt = async (payload: {
   interview_mode?: string;
   skill_tags?: string[];
 }) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/ai-brain/assemble-prompt`, {
     method: "POST",
     headers: {
@@ -456,7 +473,7 @@ export const assembleAIBrainPrompt = async (payload: {
 
 // Add credits for a user (Admin only)
 export const addUserCredits = async (userId: number, amount: number) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/users/${userId}/add-credits`, {
     method: "POST",
     headers: { 
@@ -474,7 +491,7 @@ export const addUserCredits = async (userId: number, amount: number) => {
 
 // Get transaction history (Admin)
 export const getTransactionLogs = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/transactions`, {
       headers: { Authorization: `Bearer ${token}` },
   });
@@ -508,7 +525,7 @@ export const getJdTemplates = async () => {
 
 // Create a new JD template
 export const createJdTemplate = async (data: { title: string; description: string }) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/templates`, {
     method: "POST",
     headers: {
@@ -523,7 +540,7 @@ export const createJdTemplate = async (data: { title: string; description: strin
 
 // Update a JD template
 export const updateJdTemplate = async (id: number, data: { title: string; description: string }) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/templates/${id}`, {
     method: "PUT",
     headers: {
@@ -538,7 +555,7 @@ export const updateJdTemplate = async (id: number, data: { title: string; descri
 
 // Delete a JD template
 export const deleteJdTemplate = async (id: number) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/templates/${id}`, {
     method: "DELETE",
     headers: { 
@@ -551,7 +568,7 @@ export const deleteJdTemplate = async (id: number) => {
 
 // Delete a user
 export const deleteUser = async (userId: number) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/users/${userId}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
@@ -565,7 +582,7 @@ export const deleteUser = async (userId: number) => {
 
 // Create a user (Admin only)
 export const createUserAsAdmin = async (data: any) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/users`, {
     method: "POST",
     headers: {
@@ -583,7 +600,7 @@ export const createUserAsAdmin = async (data: any) => {
 
 // Update a user (Admin only)
 export const updateUserAsAdmin = async (userId: number, data: any) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/users/${userId}`, {
     method: "PUT",
     headers: {
@@ -601,7 +618,7 @@ export const updateUserAsAdmin = async (userId: number, data: any) => {
 
 // Get user detail (Admin only)
 export const getUserDetail = async (userId: number) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/admin/users/${userId}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -647,7 +664,7 @@ export const uploadMakeoverCV = async (file: File, industry: string) => {
 
 // --- PERSONAL DASHBOARD STATS ---
 export const getMyStats = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/my-stats`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -657,7 +674,7 @@ export const getMyStats = async () => {
 
 // --- AI INSIGHTS (User AI Profile) ---
 export const getAIInsights = async () => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/profile/ai-insights`, {
     headers: { Authorization: `Bearer ${token}` },
   });
@@ -679,7 +696,7 @@ export const submitQuestion = async (data: {
   question_text: string;
   difficulty: string;
 }) => {
-  const token = sessionStorage.getItem("token");
+  const token = getToken();
   const res = await fetch(`${API_URL}/questions`, {
     method: "POST",
     headers: {

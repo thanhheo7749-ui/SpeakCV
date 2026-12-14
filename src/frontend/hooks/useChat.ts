@@ -139,6 +139,31 @@ export const useChat = () => {
         readInterviewContextPayload(),
       );
 
+      if (res.status === 429) {
+        const errBody = await res.json().catch(() => ({}));
+        toast.error(errBody.detail || "You've used all free interactions. Please log in to continue!", {
+          duration: 5000,
+          position: "top-center",
+        });
+        setStatus("Ready");
+        return;
+      }
+
+      if (res.status === 403) {
+        const errBody = await res.json().catch(() => ({}));
+        toast.error(errBody.detail || "Out of daily AI credits. Upgrade to Pro to continue!", {
+          duration: 5000,
+          position: "top-center",
+        });
+        setStatus("Ready");
+        return;
+      }
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.detail || `Server error: ${res.status}`);
+      }
+
       const parsed = parseInterviewHeaders(res);
       if (parsed.analysis) {
         setAnalysis(parsed.analysis);
@@ -149,19 +174,6 @@ export const useChat = () => {
       }
       if (parsed.traceId) {
         setTraceId(parsed.traceId);
-      }
-      
-      if (res.status === 429) {
-        toast.error("You've used all free interactions. Please log in to continue!", {
-          duration: 5000,
-          position: "top-center"
-        });
-        setStatus("Ready");
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error(`Server error: ${res.status}`);
       }
 
       if (parsed.responseText) {

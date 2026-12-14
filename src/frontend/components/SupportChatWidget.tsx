@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useSubscription } from "@/context/SubscriptionContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { MessageCircle, X, Send, LogIn } from "lucide-react";
 
 interface ChatMessage {
@@ -18,6 +19,7 @@ interface ChatMessage {
 export default function SupportChatWidget() {
   const { token, role } = useAuth();
   const { plan } = useSubscription();
+  const { t } = useLanguage();
 
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -61,7 +63,9 @@ export default function SupportChatWidget() {
     const poll = async () => {
       if (document.hidden) return;
       try {
-        const res = await fetch(`${apiUrl}/api/support/unread-count/${uId}`);
+        const res = await fetch(`${apiUrl}/api/support/unread-count/${uId}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
         if (res.ok) {
           const data = await res.json();
           setUnreadCount(data.unread_count);
@@ -76,7 +80,9 @@ export default function SupportChatWidget() {
   // --- Fetch quota ---
   const fetchQuota = async (uId: number) => {
     try {
-      const res = await fetch(`${apiUrl}/api/support/quota/${uId}`);
+      const res = await fetch(`${apiUrl}/api/support/quota/${uId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       if (res.ok) {
         const data = await res.json();
         setQuota(data);
@@ -89,6 +95,7 @@ export default function SupportChatWidget() {
     try {
       await fetch(`${apiUrl}/api/support/messages/${uId}/read`, {
         method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
       });
     } catch {}
   };
@@ -101,10 +108,11 @@ export default function SupportChatWidget() {
     }
 
     const wsUrl = process.env.NEXT_PUBLIC_API_URL
-      ? process.env.NEXT_PUBLIC_API_URL.replace("http", "ws")
+      ? process.env.NEXT_PUBLIC_API_URL.replace(/^http/, "ws")
       : "ws://127.0.0.1:8000";
 
-    const socket = new WebSocket(`${wsUrl}/api/support/ws/${uId}`);
+    const authQuery = token ? `?token=${encodeURIComponent(token)}` : "";
+    const socket = new WebSocket(`${wsUrl}/api/support/ws/${uId}${authQuery}`);
 
     socket.onmessage = (event) => {
       try {
@@ -237,7 +245,7 @@ export default function SupportChatWidget() {
           {/* Header */}
           <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-4 flex justify-between items-center text-white">
             <h3 className="font-bold flex items-center gap-2">
-              <MessageCircle size={20} /> Live Support
+              <MessageCircle size={20} /> {t.support.title}
             </h3>
             <div className="flex items-center gap-2">
               {/* Quota indicator for free users */}
@@ -261,8 +269,7 @@ export default function SupportChatWidget() {
               <div className="flex-1 overflow-y-auto space-y-3 pb-2 scrollbar-thin scrollbar-thumb-gray-300">
                 {messages.length === 0 && (
                   <div className="text-center text-sm text-gray-400 mt-10">
-                    Send your first message. Our admin will respond as soon as
-                    possible.
+                    {t.support.empty}
                   </div>
                 )}
                 {messages.map((m, idx) => {
@@ -320,8 +327,8 @@ export default function SupportChatWidget() {
                   className="flex-1 bg-white border border-gray-300 rounded-full px-4 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   placeholder={
                     isQuotaExceeded
-                      ? "No chat turns left today..."
-                      : "Type a message..."
+                      ? t.support.quotaExceededPlaceholder
+                      : t.support.placeholder
                   }
                   disabled={isQuotaExceeded}
                 />

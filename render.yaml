@@ -1,0 +1,49 @@
+# Render Blueprint — 1-Click Free Cloud Deploy for SpeakCV Backend + PostgreSQL
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: speakcv-backend
+    runtime: python
+    plan: free
+    rootDir: src/backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        value: https://speakcv.vercel.app,http://localhost:3000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: speakcv-db
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_DEMO_FALLBACK
+        value: "1"
+      - key: ENABLE_DEMO_MODE
+        value: "true"
+      - key: ENABLE_DEMO_UPGRADE
+        value: "true"
+      - key: ADMIN_EMAIL
+        value: admin@speakcv.app
+      - key: ADMIN_PASSWORD
+        generateValue: true
+
+databases:
+  - name: speakcv-db
+    plan: free
+    databaseName: speakcv
+    user: speakcv
