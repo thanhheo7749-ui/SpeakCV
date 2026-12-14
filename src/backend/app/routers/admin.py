@@ -68,7 +68,10 @@ async def get_admin_dashboard(current_user: sql_models.User = Depends(get_curren
         sql_models.InterviewHistory,
         sql_models.InterviewHistory.user_id == sql_models.User.id
     ).group_by(
-        sql_models.User.id
+        sql_models.User.id,
+        sql_models.User.full_name,
+        sql_models.User.email,
+        sql_models.User.plan,
     ).order_by(
         func.count(sql_models.InterviewHistory.id).desc()
     ).limit(5).all()

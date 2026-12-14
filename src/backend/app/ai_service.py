@@ -1,117 +1,148 @@
+# Copyright (c) 2026 SpeakCV Team
+# This project is licensed under the MIT License.
+# See the LICENSE file in the project root for more information.
+
 """
 AI Service Module — Centralized AI API calls.
-Primary: Google Gemini (Gemini 2.0 Flash)
-Fallback: OpenAI (newapi.ccfilm.online)
+Primary: Google Gemini REST API v1beta (works cleanly across Python 3.10–3.14)
+Secondary: OpenAI-compatible Chat Completions API
+Tertiary: Bilingual Demo AI Fallback (when AI_DEMO_FALLBACK=1)
 """
 
-import os
 import json
+import os
 import time
+from typing import Iterator
+
 import requests
-import google.generativeai as genai
-from dotenv import load_dotenv
-from pathlib import Path
 
-# Load root project .env first, then local .env overrides
-_resolved = Path(__file__).resolve()
-_root_candidate = _resolved.parents[2] / ".env"
-if _root_candidate.exists():
-    load_dotenv(_root_candidate)
-load_dotenv(override=True)  # local src/backend/.env overrides
+from .core.config import settings
+from .services.demo_ai import generate_demo_response, generate_demo_stream
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-OPENAI_MODEL_GPT4O_MINI = os.getenv("OPENAI_MODEL_GPT4O_MINI", "gpt-4.1-mini")
-OPENAI_MODEL_GPT4O = os.getenv("OPENAI_MODEL_GPT4O", "gpt-4.1")
-
-# --- Model mapping: OpenAI model names → Gemini equivalents ---
 GEMINI_MODEL_MAP = {
-    "gpt-4.1-mini": "gemini-2.0-flash",
-    "gpt-4.1": "gemini-2.0-flash",
-    "gpt-4o-mini": "gemini-2.0-flash",
-    "gpt-4o": "gemini-2.0-flash",
-    "gpt-4": "gemini-2.0-flash",
+    "gpt-4.1-mini": settings.GEMINI_MODEL,
+    "gpt-4.1": settings.GEMINI_MODEL,
+    "gpt-4o-mini": settings.GEMINI_MODEL,
+    "gpt-4o": settings.GEMINI_MODEL,
+    "gpt-4": settings.GEMINI_MODEL,
 }
 
-# --- Configure Gemini SDK ---
-if GEMINI_API_KEY:
-    genai.configure(api_key=GEMINI_API_KEY)
+
+def _get_gemini_key() -> str:
+    return os.getenv("GEMINI_API_KEY", settings.GEMINI_API_KEY).strip()
 
 
-def _convert_messages_for_gemini(messages: list) -> tuple:
-    """
-    Convert OpenAI-style messages to Gemini format.
-    Returns (system_instruction, chat_history) tuple.
-    """
-    system_instruction = ""
-    chat_history = []
+def _get_openai_key() -> str:
+    return os.getenv("OPENAI_API_KEY", settings.OPENAI_API_KEY).strip()
+
+
+def _demo_fallback_enabled() -> bool:
+    raw = os.getenv("AI_DEMO_FALLBACK")
+    if raw is None or raw == "":
+        return settings.AI_DEMO_FALLBACK
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _convert_messages_for_gemini(messages: list) -> tuple[str, list]:
+    """Convert OpenAI-style messages into Gemini REST (systemInstruction, contents)."""
+    system_parts = []
+    contents = []
 
     for msg in messages:
         role = msg.get("role", "user")
-        content = msg.get("content", "")
+        content = str(msg.get("content", ""))
 
         if role == "system":
-            system_instruction += content + "\n"
+            system_parts.append(content)
         elif role == "assistant":
-            chat_history.append({"role": "model", "parts": [content]})
-        else:  # "user"
-            chat_history.append({"role": "user", "parts": [content]})
+            contents.append({"role": "model", "parts": [{"text": content}]})
+        else:
+            contents.append({"role": "user", "parts": [{"text": content}]})
 
-    return system_instruction.strip(), chat_history
+    if not contents:
+        contents.append({"role": "user", "parts": [{"text": "Hello"}]})
+
+    return "\n".join(system_parts).strip(), contents
 
 
-def _call_gemini(messages, model, temperature, max_tokens, response_format=None, timeout=90):
-    """Call Google Gemini API."""
-    gemini_model_name = GEMINI_MODEL_MAP.get(model, "gemini-2.0-flash")
-    system_instruction, chat_history = _convert_messages_for_gemini(messages)
-
-    generation_config = {
-        "temperature": temperature,
-    }
+def _build_gemini_payload(
+    messages: list,
+    temperature: float,
+    max_tokens: int | None = None,
+    response_format: dict | None = None,
+) -> dict:
+    system_instruction, contents = _convert_messages_for_gemini(messages)
+    generation_config: dict = {"temperature": temperature}
     if max_tokens:
-        generation_config["max_output_tokens"] = max_tokens
+        generation_config["maxOutputTokens"] = max_tokens
     if response_format and response_format.get("type") == "json_object":
-        generation_config["response_mime_type"] = "application/json"
+        generation_config["responseMimeType"] = "application/json"
 
-    model_instance = genai.GenerativeModel(
-        model_name=gemini_model_name,
-        system_instruction=system_instruction if system_instruction else None,
-        generation_config=generation_config,
-    )
-
-    # Build the conversation: all messages except the last one are history
-    if len(chat_history) > 1:
-        history = chat_history[:-1]
-        last_message = chat_history[-1]["parts"][0]
-    elif len(chat_history) == 1:
-        history = []
-        last_message = chat_history[0]["parts"][0]
-    else:
-        history = []
-        last_message = "Hello"
-
-    chat = model_instance.start_chat(history=history)
-    response = chat.send_message(last_message)
-
-    return response.text
+    payload: dict = {
+        "contents": contents,
+        "generationConfig": generation_config,
+    }
+    if system_instruction:
+        payload["system_instruction"] = {"parts": [{"text": system_instruction}]}
+    return payload
 
 
-def _call_openai(messages, model, temperature, max_tokens, response_format=None, timeout=90):
-    """Call the fallback OpenAI-compatible API."""
+def _extract_gemini_text(data: dict) -> str:
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise RuntimeError(f"Gemini returned no candidates: {str(data)[:200]}")
+    parts = candidates[0].get("content", {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+    if not text:
+        raise RuntimeError("Gemini returned an empty response.")
+    return text
+
+
+def _call_gemini(
+    messages: list,
+    model: str,
+    temperature: float,
+    max_tokens: int | None,
+    response_format: dict | None = None,
+    timeout: int = 90,
+) -> tuple[str, str]:
+    api_key = _get_gemini_key()
+    gemini_model = GEMINI_MODEL_MAP.get(model, settings.GEMINI_MODEL or "gemini-2.0-flash")
+    url = f"{GEMINI_BASE_URL}/{gemini_model}:generateContent?key={api_key}"
+    payload = _build_gemini_payload(messages, temperature, max_tokens, response_format)
+
+    res = requests.post(url, json=payload, timeout=timeout)
+    if res.status_code != 200:
+        raise RuntimeError(f"Gemini API error (status {res.status_code}): {res.text[:250]}")
+    return _extract_gemini_text(res.json()), gemini_model
+
+
+def _call_openai(
+    messages: list,
+    model: str,
+    temperature: float,
+    max_tokens: int | None,
+    response_format: dict | None = None,
+    timeout: int = 90,
+) -> tuple[str, str]:
+    api_key = _get_openai_key()
+    base_url = os.getenv("OPENAI_BASE_URL", settings.OPENAI_BASE_URL).rstrip("/")
+    mini_model = os.getenv("OPENAI_MODEL_GPT4O_MINI", settings.OPENAI_MODEL_GPT4O_MINI)
+    full_model = os.getenv("OPENAI_MODEL_GPT4O", settings.OPENAI_MODEL_GPT4O)
     routed_model = {
-        "gpt-4.1-mini": OPENAI_MODEL_GPT4O_MINI,
-        "gpt-4.1": OPENAI_MODEL_GPT4O,
-        "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
-        "gpt-4o": OPENAI_MODEL_GPT4O,
+        "gpt-4.1-mini": mini_model,
+        "gpt-4.1": full_model,
+        "gpt-4o-mini": mini_model,
+        "gpt-4o": full_model,
     }.get(model, model)
 
     headers = {
-        "Authorization": f"Bearer {OPENAI_API_KEY}",
-        "Content-Type": "application/json"
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
     }
-    data = {
+    data: dict = {
         "model": routed_model,
         "messages": messages,
         "temperature": temperature,
@@ -121,68 +152,56 @@ def _call_openai(messages, model, temperature, max_tokens, response_format=None,
     if response_format:
         data["response_format"] = response_format
 
-    res = requests.post(f"{OPENAI_BASE_URL.rstrip('/')}/chat/completions", headers=headers, json=data, timeout=timeout)
+    res = requests.post(f"{base_url}/chat/completions", headers=headers, json=data, timeout=timeout)
+    if res.status_code != 200:
+        raise RuntimeError(f"OpenAI API error (status {res.status_code}): {res.text[:250]}")
+    return res.json()["choices"][0]["message"]["content"], routed_model
 
-    if res.status_code == 200:
-        return res.json()["choices"][0]["message"]["content"]
-    else:
-        raise Exception(f"OpenAI API error (status {res.status_code}): {res.text[:200]}")
+
+def _execute_ai_chat(
+    messages: list,
+    model: str = "gpt-4.1-mini",
+    temperature: float = 0.7,
+    max_tokens: int | None = None,
+    response_format: dict | None = None,
+    timeout: int = 90,
+) -> tuple[str, str, str]:
+    """Returns (content, actual_provider, actual_model)."""
+    errors: list[str] = []
+
+    if _get_gemini_key():
+        try:
+            text, used_model = _call_gemini(messages, model, temperature, max_tokens, response_format, timeout)
+            return text, "gemini", used_model
+        except Exception as exc:
+            print(f"[AI] Gemini failed: {exc}")
+            errors.append(f"Gemini: {exc}")
+
+    if _get_openai_key():
+        try:
+            text, used_model = _call_openai(messages, model, temperature, max_tokens, response_format, timeout)
+            return text, "openai", used_model
+        except Exception as exc:
+            print(f"[AI] OpenAI failed: {exc}")
+            errors.append(f"OpenAI: {exc}")
+
+    if _demo_fallback_enabled():
+        print("[AI] Falling back to Demo AI provider.")
+        return generate_demo_response(messages, response_format=response_format), "demo", "speakcv-demo-v1"
+
+    detail = "; ".join(errors) if errors else "No AI API keys configured (GEMINI_API_KEY / OPENAI_API_KEY)."
+    raise RuntimeError(detail)
 
 
 def call_ai_chat(
     messages: list,
     model: str = "gpt-4.1-mini",
     temperature: float = 0.7,
-    max_tokens: int = None,
-    response_format: dict = None,
+    max_tokens: int | None = None,
+    response_format: dict | None = None,
     timeout: int = 90,
 ) -> str:
-    """
-    Call AI using Gemini (primary) or OpenAI (fallback).
-    Returns the AI response text.
-    """
-    # --- Try Gemini first ---
-    if GEMINI_API_KEY:
-        try:
-            gemini_model = GEMINI_MODEL_MAP.get(model, "gemini-2.0-flash")
-            print(f"🔄 Trying Gemini ({gemini_model})...")
-            result = _call_gemini(messages, model, temperature, max_tokens, response_format, timeout)
-            print(f"✅ Gemini responded successfully.")
-            return result
-        except Exception as e:
-            print(f"⚠️ Gemini failed: {e}")
-            # Fall through to OpenAI
-
-    # --- Fallback to OpenAI ---
-    if OPENAI_API_KEY:
-        try:
-            routed_model = {
-                "gpt-4.1-mini": OPENAI_MODEL_GPT4O_MINI,
-                "gpt-4.1": OPENAI_MODEL_GPT4O,
-                "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
-                "gpt-4o": OPENAI_MODEL_GPT4O,
-            }.get(model, model)
-            print(f"🔄 Falling back to OpenAI ({routed_model})...")
-            result = _call_openai(messages, model, temperature, max_tokens, response_format, timeout)
-            print(f"✅ OpenAI responded successfully.")
-            return result
-        except Exception as e:
-            print(f"⚠️ OpenAI also failed: {e}")
-            raise Exception("Both Gemini and OpenAI failed: " + str(e))
-
-    raise Exception("No AI API keys configured (GEMINI_API_KEY and OPENAI_API_KEY are both missing).")
-
-
-def call_ai_chat_with_meta(
-    messages: list,
-    model: str = "gpt-4.1-mini",
-    temperature: float = 0.7,
-    max_tokens: int = None,
-    response_format: dict = None,
-    timeout: int = 90,
-) -> dict:
-    started_at = time.time()
-    content = call_ai_chat(
+    content, _, _ = _execute_ai_chat(
         messages=messages,
         model=model,
         temperature=temperature,
@@ -190,16 +209,32 @@ def call_ai_chat_with_meta(
         response_format=response_format,
         timeout=timeout,
     )
-    provider = "gemini" if GEMINI_API_KEY else "openai"
+    return content
+
+
+def call_ai_chat_with_meta(
+    messages: list,
+    model: str = "gpt-4.1-mini",
+    temperature: float = 0.7,
+    max_tokens: int | None = None,
+    response_format: dict | None = None,
+    timeout: int = 90,
+) -> dict:
+    started_at = time.time()
+    content, provider, actual_model = _execute_ai_chat(
+        messages=messages,
+        model=model,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        response_format=response_format,
+        timeout=timeout,
+    )
     return {
         "content": content,
         "provider": provider,
-        "model": model,
+        "model": actual_model,
         "latency_ms": int((time.time() - started_at) * 1000),
     }
-
-
-__all__ = ["call_ai_chat", "call_ai_chat_stream", "call_ai_chat_with_meta"]
 
 
 def call_ai_chat_stream(
@@ -207,64 +242,55 @@ def call_ai_chat_stream(
     model: str = "gpt-4.1",
     temperature: float = 0.7,
     timeout: int = 90,
-):
-    """
-    Generator that yields text chunks.
-    Primary: Gemini streaming. Fallback: OpenAI streaming.
-    """
-    # --- Try Gemini streaming first ---
-    if GEMINI_API_KEY:
+) -> Iterator[str]:
+    """Yield text chunks: Gemini SSE -> OpenAI SSE -> Demo AI stream."""
+    if _get_gemini_key():
         try:
-            gemini_model_name = GEMINI_MODEL_MAP.get(model, "gemini-2.0-flash")
-            print(f"🔄 Trying Gemini streaming ({gemini_model_name})...")
-
-            system_instruction, chat_history = _convert_messages_for_gemini(messages)
-
-            generation_config = {
-                "temperature": temperature,
-            }
-
-            model_instance = genai.GenerativeModel(
-                model_name=gemini_model_name,
-                system_instruction=system_instruction if system_instruction else None,
-                generation_config=generation_config,
-            )
-
-            if len(chat_history) > 1:
-                history = chat_history[:-1]
-                last_message = chat_history[-1]["parts"][0]
-            elif len(chat_history) == 1:
-                history = []
-                last_message = chat_history[0]["parts"][0]
+            gemini_model = GEMINI_MODEL_MAP.get(model, settings.GEMINI_MODEL or "gemini-2.0-flash")
+            url = f"{GEMINI_BASE_URL}/{gemini_model}:streamGenerateContent?alt=sse&key={_get_gemini_key()}"
+            payload = _build_gemini_payload(messages, temperature=temperature)
+            res = requests.post(url, json=payload, stream=True, timeout=timeout)
+            if res.status_code == 200:
+                emitted = False
+                for raw_line in res.iter_lines():
+                    if not raw_line:
+                        continue
+                    line = raw_line.decode("utf-8", errors="ignore")
+                    if not line.startswith("data: "):
+                        continue
+                    try:
+                        chunk_json = json.loads(line[6:].strip())
+                        candidates = chunk_json.get("candidates") or []
+                        if candidates:
+                            parts = candidates[0].get("content", {}).get("parts") or []
+                            for part in parts:
+                                delta = part.get("text", "")
+                                if delta:
+                                    emitted = True
+                                    yield delta
+                    except json.JSONDecodeError:
+                        continue
+                if emitted:
+                    return
             else:
-                history = []
-                last_message = "Hello"
+                print(f"[AI] Gemini stream error ({res.status_code}): {res.text[:200]}")
+        except Exception as exc:
+            print(f"[AI] Gemini streaming failed: {exc}")
 
-            chat = model_instance.start_chat(history=history)
-            response = chat.send_message(last_message, stream=True)
-
-            print(f"✅ Gemini streaming started.")
-            for chunk in response:
-                if chunk.text:
-                    yield chunk.text
-            return  # Success, don't fallback
-        except Exception as e:
-            print(f"⚠️ Gemini streaming failed: {e}")
-            # Fall through to OpenAI
-
-    # --- Fallback to OpenAI streaming ---
-    if OPENAI_API_KEY:
+    if _get_openai_key():
         try:
+            base_url = os.getenv("OPENAI_BASE_URL", settings.OPENAI_BASE_URL).rstrip("/")
+            mini_model = os.getenv("OPENAI_MODEL_GPT4O_MINI", settings.OPENAI_MODEL_GPT4O_MINI)
+            full_model = os.getenv("OPENAI_MODEL_GPT4O", settings.OPENAI_MODEL_GPT4O)
             routed_model = {
-                "gpt-4.1-mini": OPENAI_MODEL_GPT4O_MINI,
-                "gpt-4.1": OPENAI_MODEL_GPT4O,
-                "gpt-4o-mini": OPENAI_MODEL_GPT4O_MINI,
-                "gpt-4o": OPENAI_MODEL_GPT4O,
+                "gpt-4.1-mini": mini_model,
+                "gpt-4.1": full_model,
+                "gpt-4o-mini": mini_model,
+                "gpt-4o": full_model,
             }.get(model, model)
-            print(f"🔄 Falling back to OpenAI streaming ({routed_model})...")
             headers = {
-                "Authorization": f"Bearer {OPENAI_API_KEY}",
-                "Content-Type": "application/json"
+                "Authorization": f"Bearer {_get_openai_key()}",
+                "Content-Type": "application/json",
             }
             data = {
                 "model": routed_model,
@@ -272,31 +298,32 @@ def call_ai_chat_stream(
                 "temperature": temperature,
                 "stream": True,
             }
-
-            res = requests.post(f"{OPENAI_BASE_URL.rstrip('/')}/chat/completions", headers=headers, json=data, stream=True, timeout=timeout)
-
+            res = requests.post(f"{base_url}/chat/completions", headers=headers, json=data, stream=True, timeout=timeout)
             if res.status_code == 200:
-                print(f"✅ OpenAI streaming started.")
-                for line in res.iter_lines():
-                    if line:
-                        line_text = line.decode("utf-8")
-                        if line_text.startswith("data: ") and line_text != "data: [DONE]":
-                            try:
-                                chunk_data = json.loads(line_text[6:].strip())
-                                choices = chunk_data.get("choices", [])
-                                if choices and len(choices) > 0:
-                                    delta = choices[0].get("delta", {}).get("content", "")
-                                    if delta:
-                                        yield delta
-                            except json.JSONDecodeError:
-                                continue
-                return  # Success
-            else:
-                print(f"⚠️ OpenAI streaming error (status {res.status_code})")
-        except Exception as e:
-            print(f"⚠️ OpenAI streaming failed: {e}")
-            yield f"\n\n**Error: OpenAI streaming failed.** {str(e)}"
-            return
+                for raw_line in res.iter_lines():
+                    if not raw_line:
+                        continue
+                    line_text = raw_line.decode("utf-8", errors="ignore")
+                    if line_text.startswith("data: ") and line_text != "data: [DONE]":
+                        try:
+                            chunk_data = json.loads(line_text[6:].strip())
+                            choices = chunk_data.get("choices", [])
+                            if choices:
+                                delta = choices[0].get("delta", {}).get("content", "")
+                                if delta:
+                                    yield delta
+                        except json.JSONDecodeError:
+                            continue
+                return
+            print(f"[AI] OpenAI stream error ({res.status_code})")
+        except Exception as exc:
+            print(f"[AI] OpenAI streaming failed: {exc}")
 
-    else:
-        yield "\n\n**Error: No AI API keys configured (GEMINI_API_KEY and OPENAI_API_KEY are both missing).**"
+    if _demo_fallback_enabled():
+        yield from generate_demo_stream(messages)
+        return
+
+    yield "\n\n**Error:** No AI provider available. Please configure GEMINI_API_KEY or OPENAI_API_KEY."
+
+
+__all__ = ["call_ai_chat", "call_ai_chat_stream", "call_ai_chat_with_meta"]

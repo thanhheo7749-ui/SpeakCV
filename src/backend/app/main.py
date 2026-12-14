@@ -2,37 +2,41 @@
 # This project is licensed under the MIT License.
 # See the LICENSE file in the project root for more information.
 
-import os
 import sys
+from contextlib import asynccontextmanager
 
 # Force UTF-8 encoding for standard output to avoid UnicodeEncodeError on Windows
-if sys.stdout.encoding.lower() != 'utf-8':
-    sys.stdout.reconfigure(encoding='utf-8')
+if hasattr(sys.stdout, "encoding") and sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    sys.stdout.reconfigure(encoding="utf-8")
 
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from dotenv import load_dotenv
-from pathlib import Path
-from sqlalchemy import inspect, text
+# Load centralized settings FIRST so .env is populated before DB/router imports
+from .core.config import settings  # noqa: E402
 
-from .routers import profile, auth, cv, admin, interview, support, payment, jobs, stats, questions
-from .database import sql_models          
-from .database.database import engine, SessionLocal
-from .auth.security import get_password_hash
+from fastapi import FastAPI  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from sqlalchemy import inspect, text  # noqa: E402
 
-# Load root project .env first, then local .env overrides
-_resolved = Path(__file__).resolve()
-_root_candidate = _resolved.parents[2] / ".env"
-if _root_candidate.exists():
-    load_dotenv(_root_candidate)
-load_dotenv(override=True)  # local src/backend/.env overrides
+from .database import sql_models  # noqa: E402
+from .database.database import SessionLocal, engine  # noqa: E402
+from .database.seed import run_startup_seeding  # noqa: E402
+from .routers import (  # noqa: E402
+    admin,
+    auth,
+    cv,
+    interview,
+    jobs,
+    payment,
+    profile,
+    questions,
+    stats,
+    support,
+)
 
-sql_models.Base.metadata.create_all(bind=engine)
 
-
-def ensure_profile_master_cv_column():
+def ensure_profile_master_cv_column() -> None:
     inspector = inspect(engine)
+    if "user_profiles" not in inspector.get_table_names():
+        return
     columns = {column["name"] for column in inspector.get_columns("user_profiles")}
 
     with engine.begin() as connection:
@@ -40,77 +44,80 @@ def ensure_profile_master_cv_column():
             connection.execute(text("ALTER TABLE user_profiles ADD COLUMN master_cv_text TEXT NULL"))
             print("[MIGRATE] Added user_profiles.master_cv_text column")
         if "master_cv_structured" not in columns:
-            connection.execute(text("ALTER TABLE user_profiles ADD COLUMN master_cv_structured JSON NULL"))
+            if engine.dialect.name == "sqlite":
+                connection.execute(text("ALTER TABLE user_profiles ADD COLUMN master_cv_structured TEXT NULL"))
+            else:
+                connection.execute(text("ALTER TABLE user_profiles ADD COLUMN master_cv_structured JSON NULL"))
             print("[MIGRATE] Added user_profiles.master_cv_structured column")
 
-        if "master_cv_text" not in columns or "master_cv_structured" not in columns:
-            return
-
-
-def seed_admin():
-    """Create admin account if it doesn't exist, or reset password + role if it does."""
-    admin_email = os.getenv("ADMIN_EMAIL", "admin@gmail.com")
-    admin_password = os.getenv("ADMIN_PASSWORD", "admin123")
-    admin_name = os.getenv("ADMIN_NAME", "Admin")
-
-    db = SessionLocal()
-    try:
-        existing = db.query(sql_models.User).filter(sql_models.User.email == admin_email).first()
-        if not existing:
-            new_admin = sql_models.User(
-                email=admin_email,
-                full_name=admin_name,
-                hashed_password=get_password_hash(admin_password),
-                role="admin"
-            )
-            db.add(new_admin)
-            db.commit()
-            print(f"[SEED] Admin account created: {admin_email}")
-        else:
-            # Always ensure admin has correct role, name, and password
-            changed = False
-            if existing.role != "admin":
-                existing.role = "admin"
-                changed = True
-            # Reset password to env value (fixes Google OAuth random password issue)
-            existing.hashed_password = get_password_hash(admin_password)
-            existing.full_name = admin_name
-            changed = True
-            if changed:
-                db.commit()
-                print(f"[SEED] Admin account reset for: {admin_email}")
-            else:
-                print(f"[SEED] Admin account already exists: {admin_email}")
-    finally:
-        db.close()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings.validate_for_startup()
+    sql_models.Base.metadata.create_all(bind=engine)
     ensure_profile_master_cv_column()
-    seed_admin()
+    db = SessionLocal()
+    try:
+        run_startup_seeding(db)
+    finally:
+        db.close()
     yield
 
-app = FastAPI(lifespan=lifespan)
 
-origins = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "http://localhost:3001",
-    "http://127.0.0.1:3001",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-    "http://localhost:8001",
-    "http://127.0.0.1:8001",
-]
+app = FastAPI(
+    title="SpeakCV API",
+    version=settings.APP_VERSION,
+    description="AI Interview Coach & ATS CV Copilot API",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,       
-    allow_credentials=True,      
-    allow_methods=["*"],       
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-AI-Response-Text"]
+    expose_headers=[
+        "X-AI-Response-Text",
+        "X-Interview-Trace-Id",
+        "X-Interview-Analysis",
+        "X-Interview-Usage",
+    ],
 )
+
+
+@app.get("/health", tags=["Health"])
+def health_check():
+    db_ok = True
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception:
+        db_ok = False
+
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "version": settings.APP_VERSION,
+        "environment": settings.ENVIRONMENT,
+        "db": "connected" if db_ok else "error",
+        "ai_provider": settings.active_ai_provider,
+        "demo_mode": settings.ENABLE_DEMO_MODE,
+        "demo_upgrade_enabled": settings.ENABLE_DEMO_UPGRADE,
+    }
+
+
+@app.get("/api/config/public", tags=["Health"])
+def get_public_config():
+    return {
+        "version": settings.APP_VERSION,
+        "ai_provider": settings.active_ai_provider,
+        "demo_mode": settings.ENABLE_DEMO_MODE,
+        "demo_upgrade_enabled": settings.ENABLE_DEMO_UPGRADE,
+        "demo_email": settings.DEMO_USER_EMAIL if settings.ENABLE_DEMO_MODE else None,
+        "demo_password": settings.DEMO_USER_PASSWORD if settings.ENABLE_DEMO_MODE else None,
+        "vnpay_configured": bool(settings.VNPAY_TMN_CODE and settings.VNPAY_HASH_SECRET),
+    }
+
 
 app.include_router(profile.router)
 app.include_router(auth.router)

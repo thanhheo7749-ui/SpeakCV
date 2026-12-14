@@ -4,6 +4,11 @@ from typing import Any
 
 DEFAULT_TOPIC = "General Technical Fit"
 DEFAULT_IMPROVEMENT = "Communication clarity"
+FALLBACK_IMPROVEMENTS = [
+    DEFAULT_IMPROVEMENT,
+    "Technical depth & trade-offs",
+    DEFAULT_TOPIC,
+]
 NO_ANSWER_VALUES = {"Ứng viên chưa trả lời", "Candidate did not answer", ""}
 EMPTY_FINAL_SCORES = {
     "correctness": None,
@@ -28,6 +33,9 @@ def _to_report_score(score: float) -> int:
 
 
 def _has_real_answer(turn: dict[str, Any]) -> bool:
+    # If candidate_answer is omitted (synthetic score record), treat as real turn.
+    if "candidate_answer" not in turn:
+        return True
     candidate_answer = str(turn.get("candidate_answer") or "").strip()
     return candidate_answer not in NO_ANSWER_VALUES
 
@@ -75,12 +83,11 @@ def build_structured_report(turn_records: list[dict[str, Any]]) -> dict[str, Any
     )
 
     top_skills_to_improve = weak_topics[:]
-    while len(top_skills_to_improve) < 3:
-        if DEFAULT_IMPROVEMENT not in top_skills_to_improve:
-            top_skills_to_improve.append(DEFAULT_IMPROVEMENT)
-        else:
-            top_skills_to_improve.append(DEFAULT_TOPIC)
-        top_skills_to_improve = list(dict.fromkeys(top_skills_to_improve))
+    for fallback in FALLBACK_IMPROVEMENTS:
+        if len(top_skills_to_improve) >= 3:
+            break
+        if fallback not in top_skills_to_improve:
+            top_skills_to_improve.append(fallback)
 
     return {
         "final_scores": final_scores,

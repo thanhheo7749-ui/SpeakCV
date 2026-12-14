@@ -1,30 +1,30 @@
-# 1. CORE WEB SERVER & API
-fastapi
-uvicorn[standard]
-python-multipart
-pydantic
+# 1. Core Web Server & API
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+python-multipart>=0.0.9
+pydantic>=2.7.0,<3.0.0
 
-# 2. DATABASE & ORM
-sqlalchemy
-pymysql
+# 2. Database & ORM (SQLite built-in, MySQL via pymysql, PostgreSQL via psycopg2-binary)
+sqlalchemy>=2.0.30,<3.0.0
+pymysql>=1.1.0
+psycopg2-binary>=2.9.9
 
 # 3. Authentication & Security
-passlib[argon2]     
-argon2-cffi         
-python-jose[cryptography]
+passlib[argon2]>=1.7.4
+argon2-cffi>=23.1.0
+python-jose[cryptography]>=3.3.0
 
-# 4. System Utilities
-python-dotenv       
-google-auth
-requests
+# 4. Utilities & HTTP
+python-dotenv>=1.0.1
+google-auth>=2.29.0
+requests>=2.32.0
 
-# 5. CV & AI Processing
-PyPDF2
-pdfplumber
-python-docx
-openai
-google-generativeai
-edge-tts
+# 5. CV Parsing, Speech & Knowledge Graph
+pdfplumber>=0.11.0
+python-docx>=1.1.0
+edge-tts>=6.1.12
+networkx>=3.3
 
-# 6. Knowledge Graph & Analysis
-networkx
+# 6. Testing
+pytest>=8.2.0
+httpx>=0.27.0

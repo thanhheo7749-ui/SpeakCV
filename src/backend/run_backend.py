@@ -6,20 +6,24 @@ import os
 import subprocess
 import sys
 
+
 def run_server():
-    # Fix UnicodeEncodeError for Windows console when printing emojis
     os.environ["PYTHONIOENCODING"] = "utf-8"
-    
-    port = os.environ.get("PORT", "8002")
-    
+
+    port = os.environ.get("PORT", "8000")
     host = "0.0.0.0"
 
-    print(f"\n[+] Dang khoi dong Backend Server tai http://{host}:{port} ...")
-    
+    print(f"\n[+] Starting SpeakCV Backend Server at http://{host}:{port} ...")
+
     command = [
-        sys.executable, "-m", "uvicorn", "app.main:app", 
-        "--host", host, 
-        "--port", str(port)
+        sys.executable,
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        host,
+        "--port",
+        str(port),
     ]
 
     if not os.environ.get("PORT"):
@@ -28,9 +32,10 @@ def run_server():
     try:
         subprocess.run(command, check=True, cwd=".")
     except KeyboardInterrupt:
-        print("\n🛑 Đã tắt Server thủ công.")
+        print("\n[!] Backend server stopped.")
     except Exception as e:
-        print(f"\n[!] Server bi loi: {e}")
+        print(f"\n[!] Server error: {e}")
+
 
 if __name__ == "__main__":
     run_server()

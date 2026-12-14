@@ -102,11 +102,18 @@ def delete_experience(exp_id: int, current_user: sql_models.User = Depends(get_c
     else:
         raise HTTPException(status_code=404, detail="Data not found or access denied")
 
+from ..core.config import settings
+
 PRO_CREDITS = 10000
 
 @router.post("/upgrade-pro")
 def upgrade_to_pro(current_user: sql_models.User = Depends(get_current_user), db: Session = Depends(database.get_db)):
-    current_user.credits = PRO_CREDITS
+    if not settings.ENABLE_DEMO_UPGRADE:
+        raise HTTPException(
+            status_code=403,
+            detail="Demo instant upgrade is disabled in this environment.",
+        )
+    current_user.credits = max(current_user.credits or 0, PRO_CREDITS)
     current_user.plan = "pro"
     db.commit()
-    return {"message": "Upgraded to Pro!", "credits": current_user.credits, "plan": current_user.plan}
+    return {"message": "Upgraded to Pro (Demo Sandbox)!", "credits": current_user.credits, "plan": current_user.plan}

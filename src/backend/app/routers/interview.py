@@ -4,6 +4,7 @@
 
 import os
 import io
+import tempfile
 import urllib.parse
 import requests
 import time
@@ -13,9 +14,10 @@ import edge_tts
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from dotenv import load_dotenv
 
 from .. import models
+from ..core.config import settings
+from ..core.rate_limit import enforce_rate_limit, enforce_upload_size, get_client_ip
 from ..database import sql_models
 from ..database.database import get_db
 from .profile import get_current_user
@@ -40,13 +42,9 @@ from ..services.turn_evaluator import build_turn_analysis, resolve_turn_target_t
 from ..services.question_planner import plan_next_question
 from ..services.interview_report_builder import build_structured_report
 
-load_dotenv() 
-
 router = APIRouter()
 
 guest_ip_tracker = {}
-
-api_key = os.getenv("GEMINI_API_KEY") or os.getenv("OPENAI_API_KEY")
 
 
 def is_english_voice(voice_id: str | None) -> bool:
@@ -92,21 +90,28 @@ def _english_transcript_is_low_quality(text: str) -> bool:
 
 @router.post("/api/transcribe")
 async def transcribe_audio(
+    http_req: Request,
     file: UploadFile = File(...),
     position: str = Form("Chung"),
     lang: str = Form("vi"),
     currentQuestion: str = Form("")
 ):
+    enforce_rate_limit(http_req, bucket="transcribe", limit=30, window_seconds=60)
+    temp_path = None
     try:
-        file_location = f"temp_{file.filename}"
-        with open(file_location, "wb+") as file_object:
-            file_object.write(file.file.read())
+        content = await file.read()
+        enforce_upload_size(content)
+
+        groq_key = os.getenv("GROQ_API_KEY", settings.GROQ_API_KEY).strip()
+        if not groq_key:
+            return {"text": "", "detail": "GROQ_API_KEY not configured; please use browser speech recognition or text input."}
+
+        with tempfile.NamedTemporaryFile(suffix=".webm", delete=False) as tmp:
+            tmp.write(content)
+            temp_path = tmp.name
 
         url = "https://api.groq.com/openai/v1/audio/transcriptions"
-        groq_key = os.getenv("GROQ_API_KEY")
-        if not groq_key: return {"text": "Error: GROQ_API_KEY not configured"}
-
-        headers = { "Authorization": f"Bearer {groq_key}" }
+        headers = {"Authorization": f"Bearer {groq_key}"}
 
         if lang == "en":
             dynamic_prompt = (
@@ -114,32 +119,24 @@ async def transcribe_audio(
                 "Keep technical terms exact: Python, FastAPI, backend, frontend, API, Docker, Redis, Kubernetes."
             )
         else:
-            dynamic_prompt = f"Chào bạn, tôi đang phỏng vấn cho vị trí {position}. Tôi sẽ chia sẻ về kinh nghiệm làm việc, kỹ năng chuyên môn, quá trình học tập, quản lý dự án, doanh số và định hướng nghề nghiệp của mình."
+            dynamic_prompt = (
+                f"Chào bạn, tôi đang phỏng vấn cho vị trí {position}. Tôi sẽ chia sẻ về kinh nghiệm làm việc, "
+                "kỹ năng chuyên môn, quá trình học tập, quản lý dự án, doanh số và định hướng nghề nghiệp của mình."
+            )
 
-        with open(file_location, "rb") as audio_file:
-            files = { "file": (file.filename, audio_file, "audio/webm") }
-
-        with open(file_location, "rb") as audio_file:
-            files = { "file": (file.filename, audio_file, "audio/webm") }
+        with open(temp_path, "rb") as audio_file:
+            files = {"file": ("recording.webm", audio_file, "audio/webm")}
             data = {
                 "model": "whisper-large-v3",
                 "language": lang,
                 "prompt": dynamic_prompt,
-                "temperature": 0.0
+                "temperature": 0.0,
             }
-
             res = requests.post(url, headers=headers, files=files, data=data, timeout=30)
-
-        if os.path.exists(file_location): os.remove(file_location)
 
         if res.status_code == 200:
             text = res.json().get("text", "").strip()
-
-            bad_phrases = [
-                "cảm ơn", "thank you",
-                "hẹn gặp lại", "bye bye", "tạm biệt"
-            ]
-
+            bad_phrases = ["cảm ơn", "thank you", "hẹn gặp lại", "bye bye", "tạm biệt"]
             lower_text = text.lower()
             if any(phrase in lower_text for phrase in bad_phrases) or len(text) < 2:
                 return {"text": ""}
@@ -148,19 +145,27 @@ async def transcribe_audio(
                 return {"text": "Please repeat that in English, I could not capture it clearly."}
 
             return {"text": text}
-        else:
-            return {"text": ""}
-
-    except Exception as e:
         return {"text": ""}
+
+    except HTTPException:
+        raise
+    except Exception:
+        return {"text": ""}
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            try:
+                os.remove(temp_path)
+            except OSError:
+                pass
 
 @router.post("/api/chat")
 async def chat(request: models.ChatRequest, http_req: Request, db: Session = Depends(get_db)):
-    client_ip = http_req.client.host
+    client_ip = get_client_ip(http_req)
+    enforce_rate_limit(http_req, bucket="chat", limit=40, window_seconds=60)
 
     user = None
     auth_header = http_req.headers.get("Authorization")
-    if not auth_header or auth_header == "Bearer null":
+    if not auth_header or auth_header in {"Bearer null", "Bearer undefined", "Bearer"}:
         current_count = guest_ip_tracker.get(client_ip, 0)
 
         if current_count >= 20:
@@ -182,15 +187,17 @@ async def chat(request: models.ChatRequest, http_req: Request, db: Session = Dep
 
                     if user.credits < 1:
                         raise HTTPException(status_code=403, detail="Bạn đã hết số lượng token trong ngày. Vui lòng thử lại vào ngày mai hoặc nâng cấp Pro.")
+        except HTTPException:
+            raise
         except Exception as e:
             print(f"Auth error in chat: {e}")
 
     safe_user_text = request.user_text.encode('ascii', 'ignore').decode('ascii')
     print(f"[User Msg] User: {safe_user_text} | Voice: {request.voice_id}")
 
-    if not api_key:
-        print("[CRITICAL ERROR] No AI API key found in .env (GEMINI_API_KEY or OPENAI_API_KEY)")
-        raise HTTPException(status_code=500, detail="API Key not configured")
+    if settings.active_ai_provider == "unconfigured":
+        print("[CRITICAL ERROR] No AI API key found and AI_DEMO_FALLBACK is disabled.")
+        raise HTTPException(status_code=503, detail="AI provider not configured")
 
     ai_text = ""
 
@@ -541,43 +548,57 @@ Bạn nghiêm khắc nhưng công bằng, chuyên nghiệp và trực tiếp. Tr
         trace_id=trace_id,
     )
 
+    # Keep HTTP header payload compact (<2KB) to prevent proxy/CDN header-size errors
+    full_analysis = final_result["analysis"] or {}
+    compact_analysis = {
+        "trace_id": final_result["trace_id"],
+        "next_topic": full_analysis.get("next_topic"),
+        "why_selected": full_analysis.get("why_selected"),
+        "topic_state": full_analysis.get("topic_state"),
+        "live_cues": full_analysis.get("live_cues", []),
+        "planner_decision": full_analysis.get("planner_decision"),
+        "turn_evaluation": full_analysis.get("turn_evaluation"),
+        "transcript": full_analysis.get("transcript"),
+        "speaking_signals": full_analysis.get("speaking_signals"),
+    }
+
     encoded_ai_text = urllib.parse.quote(ai_text)
     encoded_trace_id = urllib.parse.quote(final_result["trace_id"])
-    encoded_analysis = urllib.parse.quote(json.dumps(final_result["analysis"], ensure_ascii=False))
+    encoded_analysis = urllib.parse.quote(json.dumps(compact_analysis, ensure_ascii=False))
     encoded_usage = urllib.parse.quote(json.dumps(final_result["usage"], ensure_ascii=False))
+
+    response_headers = {
+        "X-AI-Response-Text": encoded_ai_text,
+        "X-Interview-Trace-Id": encoded_trace_id,
+        "X-Interview-Analysis": encoded_analysis,
+        "X-Interview-Usage": encoded_usage,
+    }
 
     try:
         voice = request.voice_id if not request.voice_id.startswith("openai-") else "en-US-AndrewMultilingualNeural"
         communicate = edge_tts.Communicate(ai_text, voice)
         audio_stream = io.BytesIO()
         async for chunk in communicate.stream():
-            if chunk["type"] == "audio": audio_stream.write(chunk["data"])
+            if chunk["type"] == "audio":
+                audio_stream.write(chunk["data"])
         audio_stream.seek(0)
         return StreamingResponse(
             audio_stream,
             media_type="audio/mpeg",
-            headers={
-                "X-AI-Response-Text": encoded_ai_text,
-                "X-Interview-Trace-Id": encoded_trace_id,
-                "X-Interview-Analysis": encoded_analysis,
-                "X-Interview-Usage": encoded_usage,
-            },
+            headers=response_headers,
         )
     except Exception as e:
-        print(f"[Error] TTS error: {e}")
+        # Preserve full AI text & Level-5 analysis headers even if TTS is unreachable
+        print(f"[Warning] TTS unavailable, returning text-only response: {e}")
         return StreamingResponse(
             io.BytesIO(),
             media_type="audio/mpeg",
-            headers={
-                "X-AI-Response-Text": urllib.parse.quote("Audio error."),
-                "X-Interview-Trace-Id": encoded_trace_id,
-                "X-Interview-Analysis": encoded_analysis,
-                "X-Interview-Usage": encoded_usage,
-            },
+            headers=response_headers,
         )
 
 @router.post("/api/hint")
-async def get_hint(request: models.HintRequest):
+async def get_hint(request: models.HintRequest, http_req: Request):
+    enforce_rate_limit(http_req, bucket="hint", limit=30, window_seconds=60)
     try:
         is_en = (request.lang or "").strip().lower().startswith("en")
         if is_en:
